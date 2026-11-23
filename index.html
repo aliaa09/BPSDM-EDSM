@@ -211,6 +211,12 @@
     </div>
 
     <script>
+        // Daftar email yang otomatis diberikan hak akses Admin Rumah Tangga
+        const ADMIN_EMAILS = [
+            'amalia9706@gmail.com',
+            'yusuf.admin@esdm.go.id'
+        ];
+
         function switchMainView(view) {
             const loginView = document.getElementById('loginFormView');
             const regView = document.getElementById('registerFormView');
@@ -240,11 +246,20 @@
 
         function handleManualLogin(event) {
             event.preventDefault();
-            const email = document.getElementById('loginEmail').value;
-            localStorage.setItem('profileName', 'Amalia Putri');
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            
+            let role = 'internal';
+            let unit = 'Sekretariat DEN';
+
+            if (ADMIN_EMAILS.includes(email) || email.includes('admin')) {
+                role = 'admin_rt';
+                unit = 'Admin Rumah Tangga';
+            }
+
+            localStorage.setItem('profileName', 'Amalia Zuliasri');
             localStorage.setItem('profileEmail', email);
-            localStorage.setItem('userRole', 'internal');
-            localStorage.setItem('profileUnit', 'Sekretariat DEN');
+            localStorage.setItem('userRole', role);
+            localStorage.setItem('profileUnit', unit);
             window.location.href = 'beranda.html';
         }
 
@@ -278,7 +293,7 @@
             let role = 'eksternal';
             let unit = 'Pengguna Eksternal';
 
-            if (email.includes('admin') && email.endsWith('@esdm.go.id')) {
+            if (ADMIN_EMAILS.includes(email) || (email.includes('admin') && email.endsWith('@esdm.go.id'))) {
                 role = 'admin_rt';
                 unit = 'Admin Rumah Tangga';
             } else if (email.endsWith('@esdm.go.id')) {
@@ -286,7 +301,7 @@
                 unit = 'Sekretariat DEN';
             }
 
-            // Simpan ke localStorage sesuai struktur beranda.html & profil.html
+            // Simpan ke localStorage (Nantinya di tahap database, bagian ini diganti kirim ke API/Backend)
             localStorage.setItem('profileName', userData.name);
             localStorage.setItem('profileEmail', userData.email);
             localStorage.setItem('profilePicture', userData.picture);
