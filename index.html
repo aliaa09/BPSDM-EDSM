@@ -9,6 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- Google Identity Services (Login Google Asli) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
     <script>
         tailwind.config = {
             theme: {
@@ -109,15 +112,26 @@
                     <span class="relative bg-white px-3 text-[11px] text-gray-400 uppercase tracking-wider font-medium">atau</span>
                 </div>
 
-                <button type="button" onclick="openGoogleChooser()" class="w-full bg-white hover:bg-gray-50 text-gray-700 font-semibold py-2.5 px-4 border border-gray-300 rounded-xl text-xs flex items-center justify-center gap-2.5 transition-all shadow-sm mb-4">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                    </svg>
-                    Masuk dengan Google
-                </button>
+                <!-- TOMBOL LOGIN GOOGLE ASLI -->
+                <div class="w-full flex justify-center mb-4">
+                    <div id="g_id_onload"
+                         data-client_id="723705987014-u4cr8ci4nuncgpln9vbvcovjhirsrla2.apps.googleusercontent.com"
+                         data-context="signin"
+                         data-ux_mode="popup"
+                         data-callback="handleGoogleCredentialResponse"
+                         data-auto_prompt="false">
+                    </div>
+
+                    <div class="g_id_signin w-full flex justify-center"
+                         data-type="standard"
+                         data-shape="rectangular"
+                         data-theme="outline"
+                         data-text="signin_with"
+                         data-size="large"
+                         data-logo_alignment="left"
+                         data-width="360">
+                    </div>
+                </div>
 
                 <!-- TOMBOL BUAT AKUN BARU -->
                 <div class="text-center text-xs text-gray-600 border-t border-gray-100 pt-3">
@@ -196,107 +210,7 @@
 
     </div>
 
-    <!-- MODAL POP-UP GOOGLE INTERAKTIF -->
-    <div id="googleModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-100 space-y-4">
-            
-            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                    </svg>
-                    <span class="text-xs font-bold text-gray-700">Sign in with Google</span>
-                </div>
-                <button onclick="closeGoogleChooser()" class="text-gray-400 hover:text-gray-600 text-sm">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <!-- VIEW 1: PILIHAN AKUN GOOGLE -->
-            <div id="googleAccountListView">
-                <div class="text-left mb-3">
-                    <div class="flex items-center gap-2 mb-1">
-                        <img src="img/logo-esdm.png" class="w-5 h-5 object-contain">
-                        <span class="text-xs font-bold text-esdmNavy">Smart Meeting BPSDM ESDM</span>
-                    </div>
-                    <h4 class="text-base font-extrabold text-gray-900">Choose an account</h4>
-                    <p class="text-[11px] text-gray-500">to continue to <span class="font-bold text-esdmNavy">Smart Meeting BPSDM ESDM</span></p>
-                </div>
-
-                <div id="googleAccountsContainer" class="space-y-1 divide-y divide-gray-100 max-h-56 overflow-y-auto pr-1">
-                </div>
-
-                <div class="pt-3 border-t border-gray-100 mt-2">
-                    <button onclick="showAddAccountForm()" class="w-full p-2.5 rounded-xl hover:bg-gray-50 flex items-center gap-3 text-left transition-colors text-gray-700">
-                        <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-xs border border-gray-200">
-                            <i class="fa-solid fa-user-plus"></i>
-                        </div>
-                        <p class="text-xs font-semibold">Use another account</p>
-                    </button>
-                </div>
-            </div>
-
-            <!-- VIEW 2: FORM TAMBAH AKUN GOOGLE BARU DENGAN PILIHAN ROLE -->
-            <div id="googleAddAccountView" class="hidden text-left space-y-3">
-                <div>
-                    <h4 class="text-base font-bold text-gray-900">Sign in & Set Access</h4>
-                    <p class="text-[11px] text-gray-500">Enter your google account details</p>
-                </div>
-
-                <form onsubmit="handleAddNewGoogleAccount(event)" class="space-y-3">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-gray-600 mb-1">Email or phone</label>
-                        <input type="email" id="newGoogleEmail" required placeholder="nama@esdm.go.id atau gmail.com" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-semibold text-gray-600 mb-1">Enter your password</label>
-                        <input type="password" id="newGooglePassword" required placeholder="••••••••" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                    </div>
-
-                    <!-- PILIHAN ROLE INTERNAL / EKSTERNAL / ADMIN -->
-                    <div>
-                        <label class="block text-[11px] font-semibold text-gray-600 mb-1">Pilih Akses Hak Akses Portal</label>
-                        <select id="newGoogleRole" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:border-blue-600">
-                            <option value="internal">Internal DEN (Lantai 4 & 5)</option>
-                            <option value="eksternal">Eksternal ESDM (Lantai 5 Rapat Besar)</option>
-                            <option value="admin_rt">Admin Rumah Tangga (Panel Monitoring)</option>
-                        </select>
-                    </div>
-
-                    <div class="pt-2 flex justify-between items-center">
-                        <button type="button" onclick="showAccountList()" class="text-xs text-blue-600 font-semibold hover:underline">
-                            Back
-                        </button>
-                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-lg text-xs shadow-sm">
-                            Next & Save
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <p class="text-[10px] text-gray-400 text-center pt-2 border-t border-gray-100">
-                Before using this app, you can review Smart Meeting's <a href="#" class="text-esdmNavy hover:underline">Privacy Policy</a> and <a href="#" class="text-esdmNavy hover:underline">Terms of Service</a>.
-            </p>
-
-        </div>
-    </div>
-
     <script>
-        const defaultAccounts = [
-            { name: "Amalia Zuliasri", email: "amalia@esdm.go.id", role: "internal", unit: "Sekretariat DEN" },
-            { name: "Amalia Z", email: "amalia9706@gmail.com", role: "eksternal", unit: "Pengguna Eksternal" },
-            { name: "Muhammad Yusuf", email: "yusuf.admin@esdm.go.id", role: "admin_rt", unit: "Admin Rumah Tangga" }
-        ];
-
-        function getSavedGoogleAccounts() {
-            const saved = localStorage.getItem('googleAccountsList');
-            return saved ? JSON.parse(saved) : defaultAccounts;
-        }
-
         function switchMainView(view) {
             const loginView = document.getElementById('loginFormView');
             const regView = document.getElementById('registerFormView');
@@ -349,87 +263,36 @@
             window.location.href = 'beranda.html';
         }
 
-        function openGoogleChooser() {
-            renderGoogleAccounts();
-            showAccountList();
-            document.getElementById('googleModal').classList.remove('hidden');
-        }
+        // HANDLER LOGIN GOOGLE ASLI (GOOGLE IDENTITY SERVICES)
+        function handleGoogleCredentialResponse(response) {
+            const base64Url = response.credential.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
 
-        function closeGoogleChooser() {
-            document.getElementById('googleModal').classList.add('hidden');
-        }
+            const userData = JSON.parse(jsonPayload);
+            const email = userData.email.toLowerCase();
 
-        function renderGoogleAccounts() {
-            const accounts = getSavedGoogleAccounts();
-            const container = document.getElementById('googleAccountsContainer');
-            container.innerHTML = '';
-
-            accounts.forEach(acc => {
-                const initial = acc.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-                
-                let badgeColor = 'bg-blue-100 text-blue-800';
-                let avatarBg = 'bg-blue-600';
-                
-                if (acc.role === 'internal') {
-                    badgeColor = 'bg-emerald-100 text-emerald-800';
-                    avatarBg = 'bg-emerald-700';
-                } else if (acc.role === 'admin_rt') {
-                    badgeColor = 'bg-amber-100 text-amber-800';
-                    avatarBg = 'bg-esdmNavy';
-                }
-
-                container.innerHTML += `
-                    <button onclick="selectGoogleAccount('${acc.name}', '${acc.email}', '${acc.role}', '${acc.unit}')" class="w-full p-2.5 rounded-xl hover:bg-gray-50 flex items-center gap-3 text-left transition-colors group">
-                        <div class="w-8 h-8 rounded-full ${avatarBg} text-white font-bold flex items-center justify-center text-xs shadow-sm flex-shrink-0">
-                            ${initial}
-                        </div>
-                        <div class="flex-grow overflow-hidden">
-                            <p class="text-xs font-bold text-gray-800 group-hover:text-esdmNavy truncate">${acc.name}</p>
-                            <p class="text-[11px] text-gray-500 truncate">${acc.email}</p>
-                        </div>
-                        <span class="text-[9px] ${badgeColor} font-bold px-2 py-0.5 rounded-md flex-shrink-0 capitalize">${acc.role.replace('_', ' ')}</span>
-                    </button>
-                `;
-            });
-        }
-
-        function showAddAccountForm() {
-            document.getElementById('googleAccountListView').classList.add('hidden');
-            document.getElementById('googleAddAccountView').classList.remove('hidden');
-        }
-
-        function showAccountList() {
-            document.getElementById('googleAddAccountView').classList.add('hidden');
-            document.getElementById('googleAccountListView').classList.remove('hidden');
-        }
-
-        function handleAddNewGoogleAccount(event) {
-            event.preventDefault();
-            const email = document.getElementById('newGoogleEmail').value.trim();
-            const selectedRole = document.getElementById('newGoogleRole').value;
-            if (!email) return;
-
-            const name = email.split('@')[0].replace(/[\._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            // Penentuan otomatis role & unit berdasarkan email Google yang login
+            let role = 'eksternal';
             let unit = 'Pengguna Eksternal';
-            if (selectedRole === 'internal') unit = 'Sekretariat DEN';
-            if (selectedRole === 'admin_rt') unit = 'Admin Rumah Tangga';
 
-            const accounts = getSavedGoogleAccounts();
-            if (!accounts.some(a => a.email.toLowerCase() === email.toLowerCase())) {
-                accounts.push({ name, email, role: selectedRole, unit });
-                localStorage.setItem('googleAccountsList', JSON.stringify(accounts));
+            if (email.includes('admin') && email.endsWith('@esdm.go.id')) {
+                role = 'admin_rt';
+                unit = 'Admin Rumah Tangga';
+            } else if (email.endsWith('@esdm.go.id')) {
+                role = 'internal';
+                unit = 'Sekretariat DEN';
             }
 
-            selectGoogleAccount(name, email, selectedRole, unit);
-        }
-
-        function selectGoogleAccount(name, email, role, unit) {
-            localStorage.setItem('profileName', name);
-            localStorage.setItem('profileEmail', email);
+            // Simpan ke localStorage sesuai struktur beranda.html & profil.html
+            localStorage.setItem('profileName', userData.name);
+            localStorage.setItem('profileEmail', userData.email);
+            localStorage.setItem('profilePicture', userData.picture);
             localStorage.setItem('userRole', role);
             localStorage.setItem('profileUnit', unit);
 
-            closeGoogleChooser();
             window.location.href = 'beranda.html';
         }
     </script>
