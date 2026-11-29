@@ -248,17 +248,20 @@
         }
 
         function saveSessionAndRedirect(userRecord) {
-            localStorage.setItem('profileName', userRecord.nama);
+            const displayName = userRecord.nama || userRecord.nama_lengkap || 'Pengguna';
+            const displayAvatar = userRecord.avatar || userRecord.foto_profil || '';
+
+            localStorage.setItem('profileName', displayName);
             localStorage.setItem('profileEmail', userRecord.email);
             localStorage.setItem('googleLinkedEmail', userRecord.google_email || '');
             localStorage.setItem('userRole', userRecord.role);
-            localStorage.setItem('profileUnit', userRecord.unit_kerja);
+            localStorage.setItem('profileUnit', userRecord.unit_kerja || '');
             if (userRecord.jabatan) {
                 localStorage.setItem('profileJabatan', userRecord.jabatan);
             }
-            if (userRecord.avatar) {
-                localStorage.setItem('profilePicture', userRecord.avatar);
-                localStorage.setItem('customAvatar', userRecord.avatar);
+            if (displayAvatar) {
+                localStorage.setItem('profilePicture', displayAvatar);
+                localStorage.setItem('customAvatar', displayAvatar);
             }
             window.location.href = 'beranda.html';
         }
@@ -274,6 +277,10 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
 
             try {
+                if (typeof db === 'undefined') {
+                    throw new Error('Koneksi Supabase (js/supabase-config.js) belum dimuat.');
+                }
+
                 const { data: user, error } = await db
                     .from('pengguna')
                     .select('*')
@@ -294,8 +301,8 @@
 
                 saveSessionAndRedirect(user);
             } catch (err) {
-                console.error(err);
-                alert('Gagal terhubung ke database Supabase. Pastikan koneksi internet aktif.');
+                console.error('Detail error login:', err);
+                alert('Gagal login: ' + (err.message || err.details || JSON.stringify(err)));
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = 'Masuk Ke Sistem <i class="fa-solid fa-arrow-right text-[10px]"></i>';
@@ -316,11 +323,17 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan Akun...';
 
             try {
-                const { data: existing } = await db
+                if (typeof db === 'undefined') {
+                    throw new Error('Koneksi Supabase (js/supabase-config.js) belum dimuat.');
+                }
+
+                const { data: existing, error: checkError } = await db
                     .from('pengguna')
                     .select('email')
                     .eq('email', email)
                     .maybeSingle();
+
+                if (checkError) throw checkError;
 
                 if (existing) {
                     alert('Email ini sudah terdaftar. Silakan langsung masuk melalui form Login.');
@@ -332,6 +345,7 @@
                     .from('pengguna')
                     .insert([{
                         nama: nama,
+                        nama_lengkap: nama,
                         email: email,
                         role: role,
                         unit_kerja: unit,
@@ -344,8 +358,8 @@
 
                 saveSessionAndRedirect(newUser);
             } catch (err) {
-                console.error(err);
-                alert('Gagal mendaftarkan akun ke database.');
+                console.error('Detail error register:', err);
+                alert('Gagal mendaftarkan akun: ' + (err.message || err.details || JSON.stringify(err)));
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = 'Buat Akun Sekarang <i class="fa-solid fa-check text-[10px]"></i>';
@@ -364,6 +378,10 @@
             const gEmail = googleData.email.toLowerCase();
 
             try {
+                if (typeof db === 'undefined') {
+                    throw new Error('Koneksi Supabase (js/supabase-config.js) belum dimuat.');
+                }
+
                 const { data: matchedUser, error: fetchError } = await db
                     .from('pengguna')
                     .select('*')
@@ -375,7 +393,7 @@
                 if (matchedUser) {
                     if (googleData.picture && !matchedUser.avatar) {
                         await db.from('pengguna')
-                            .update({ avatar: googleData.picture })
+                            .update({ avatar: googleData.picture, foto_profil: googleData.picture })
                             .eq('id_pengguna', matchedUser.id_pengguna);
                         matchedUser.avatar = googleData.picture;
                     }
@@ -398,11 +416,13 @@
                     .from('pengguna')
                     .insert([{
                         nama: googleData.name,
+                        nama_lengkap: googleData.name,
                         email: gEmail,
                         google_email: gEmail,
                         role: role,
                         unit_kerja: unit,
-                        avatar: googleData.picture
+                        avatar: googleData.picture,
+                        foto_profil: googleData.picture
                     }])
                     .select()
                     .single();
@@ -411,8 +431,8 @@
 
                 saveSessionAndRedirect(createdUser);
             } catch (err) {
-                console.error(err);
-                alert('Gagal memverifikasi akun Google dengan database Supabase.');
+                console.error('Detail error Google login:', err);
+                alert('Gagal verifikasi Google: ' + (err.message || err.details || JSON.stringify(err)));
             }
         }
     </script>
