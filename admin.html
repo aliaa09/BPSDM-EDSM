@@ -432,6 +432,7 @@
         let allRoomsCache = [];
         let allReservationsCache = [];
         let currentUploadedImgData = '';
+        let selectedPhotoFile = null;
 
         function getTodayISODate() {
             const now = new Date();
@@ -510,7 +511,7 @@
                 console.error('Gagal memuat data admin:', err);
                 document.getElementById('adminRoomGrid').innerHTML = `
                     <div class="col-span-full text-center py-6 text-xs text-red-500">
-                        Gagal terhubung ke database Supabase. Silakan muat ulang halaman.
+                        Gagal terhubung ke database Supabase: ${err.message || JSON.stringify(err)}
                     </div>
                 `;
             }
@@ -596,7 +597,6 @@
             const todayData = allReservationsCache.filter(item => item.tanggal_rapat === todayISO);
             todayTotalEl.innerText = todayData.length;
 
-            // Hitung jumlah ruangan unik yang sedang aktif digunakan pada jam saat ini
             const activeRoomIds = new Set();
             todayData.forEach(item => {
                 const startH = parseInt((item.jam_mulai || '00:00').split(':')[0], 10);
@@ -646,6 +646,7 @@
         function handleRoomPhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
+            selectedPhotoFile = file;
 
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -676,6 +677,7 @@
             document.getElementById('inputRoomCapacity').value = '';
             document.getElementById('inputRoomFile').value = '';
             currentUploadedImgData = '';
+            selectedPhotoFile = null;
 
             document.querySelectorAll('input[name="roomFacilityOpt"]').forEach(cb => {
                 cb.checked = ['Touchscreen TV', 'Sound System', 'Air Purifier', 'Camera Conf'].includes(cb.value);
@@ -700,6 +702,7 @@
             document.getElementById('inputRoomFloor').value = room.lantai;
             document.getElementById('inputRoomCapacity').value = room.kapasitas;
             document.getElementById('inputRoomFile').value = '';
+            selectedPhotoFile = null;
 
             const existingFacs = (room.fasilitas && room.fasilitas.length > 0)
                 ? room.fasilitas.map(f => f.nama_fasilitas)
@@ -730,7 +733,7 @@
                 alert('Ruangan berhasil dihapus dari database!');
             } catch (err) {
                 console.error(err);
-                alert('Gagal menghapus ruangan dari database.');
+                alert('Gagal menghapus ruangan: ' + (err.message || JSON.stringify(err)));
             }
         }
 
@@ -758,6 +761,27 @@
 
             try {
                 const targetRoomId = existingId || `${lantai === 'lantai4' ? '4' : '5'}.${Date.now().toString().slice(-2)}`;
+                let finalImageUrl = currentUploadedImgData;
+
+                // Coba upload file asli ke Supabase Storage bucket 'foto-ruang' jika user memilih file baru
+                if (selectedPhotoFile) {
+                    const fileExt = selectedPhotoFile.name.split('.').pop() || 'jpg';
+                    const fileName = `ruang_${targetRoomId}_${Date.now()}.${fileExt}`;
+
+                    const { error: uploadErr } = await db.storage
+                        .from('foto-ruang')
+                        .upload(fileName, selectedPhotoFile, { upsert: true });
+
+                    if (!uploadErr) {
+                        const { data: pubUrlData } = db.storage
+                            .from('foto-ruang')
+                            .getPublicUrl(fileName);
+                        if (pubUrlData && pubUrlData.publicUrl) {
+                            finalImageUrl = pubUrlData.publicUrl;
+                        }
+                    }
+                    // Jika bucket 'foto-ruang' belum dibuat di Supabase Storage, otomatis memakai Base64 terkompresi
+                }
 
                 if (existingId) {
                     const { error: upErr } = await db
@@ -766,7 +790,7 @@
                             nama_ruang: namaRuang,
                             lantai: lantai,
                             kapasitas: kapasitas,
-                            gambar: currentUploadedImgData
+                            gambar: finalImageUrl
                         })
                         .eq('id_ruang', existingId);
                     if (upErr) throw upErr;
@@ -778,7 +802,7 @@
                             nama_ruang: namaRuang,
                             lantai: lantai,
                             kapasitas: kapasitas,
-                            gambar: currentUploadedImgData
+                            gambar: finalImageUrl
                         }]);
                     if (insErr) throw insErr;
                 }
@@ -798,7 +822,7 @@
                 alert('Data ruangan dan fasilitas berhasil disimpan ke database Supabase!');
             } catch (err) {
                 console.error(err);
-                alert('Gagal menyimpan data ruangan ke database.');
+                alert('Gagal menyimpan data ruangan: ' + (err.message || err.details || JSON.stringify(err)));
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = 'Simpan Ruangan';
