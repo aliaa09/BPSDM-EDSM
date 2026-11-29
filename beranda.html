@@ -8,6 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase SDK & Konfigurasi Terpusat -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
     
     <script>
         tailwind.config = {
@@ -46,9 +50,9 @@
 
         <div class="flex items-center">
             <a href="profil.html" class="flex items-center gap-2.5 p-1 rounded-xl hover:bg-white/10 transition-colors group">
-                <img id="userAvatarHeader" src="https://ui-avatars.com/api/?name=Amalia+Zuliasri&background=CBD5E1&color=475569" alt="Foto Profil" class="w-9 h-9 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
+                <img id="userAvatarHeader" src="https://ui-avatars.com/api/?name=User&background=CBD5E1&color=475569" alt="Foto Profil" class="w-9 h-9 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
                 <div class="text-left hidden sm:block">
-                    <p id="userName" class="text-xs font-bold leading-tight group-hover:text-esdmYellow transition-colors">Amalia Zuliasri</p>
+                    <p id="userName" class="text-xs font-bold leading-tight group-hover:text-esdmYellow transition-colors">Pengguna</p>
                     <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-medium opacity-90">Pegawai Internal DEN</p>
                 </div>
             </a>
@@ -87,12 +91,12 @@
         <!-- FILTER BAR -->
         <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-gray-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 md:gap-4 mb-8">
             <div>
-                <label class="block text-[10px] md:text-[11px] font-semibold text-gray-500 uppercase mb-1">Kapasitas</label>
+                <label class="block text-[10px] md:text-[11px] font-semibold text-gray-500 uppercase mb-1">Kapasitas Minimal</label>
                 <select id="filterCapacity" onchange="applyFilters()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none">
                     <option value="all">Semua Kapasitas</option>
-                    <option value="15">15 Orang</option>
-                    <option value="30">30 Orang</option>
-                    <option value="80">80 Orang</option>
+                    <option value="15">Minimal 15 Orang</option>
+                    <option value="30">Minimal 30 Orang</option>
+                    <option value="80">Minimal 80 Orang</option>
                 </select>
             </div>
             <div>
@@ -127,7 +131,7 @@
             <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-4 md:mb-6">
                 <div>
                     <h2 class="text-sm md:text-base font-bold text-esdmNavy">Jadwal Real-Time Ruang Rapat</h2>
-                    <p id="matrixSubtitle" class="text-[11px] md:text-xs text-gray-500">Pemantauan ketersediaan slot jam secara langsung</p>
+                    <p id="matrixSubtitle" class="text-[11px] md:text-xs text-gray-500">Pemantauan ketersediaan slot jam langsung dari database</p>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-medium">
                     <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Tersedia</span>
@@ -138,7 +142,11 @@
             <div class="overflow-x-auto border border-gray-100 rounded-xl">
                 <table class="w-full text-center text-xs min-w-[650px]">
                     <thead id="matrixTableHead"></thead>
-                    <tbody id="matrixTableBody" class="divide-y divide-gray-50 font-medium"></tbody>
+                    <tbody id="matrixTableBody" class="divide-y divide-gray-50 font-medium">
+                        <tr>
+                            <td class="py-8 text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat jadwal dari database...</td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -161,18 +169,18 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mb-8">
                 <div class="bg-gray-50 rounded-xl p-4 md:p-5 border border-gray-100">
-                    <p class="text-[10px] md:text-[11px] font-semibold text-gray-500 uppercase mb-1">Total Rapat Bulan Ini</p>
-                    <p id="totalMeetingsCount" class="text-xl md:text-2xl font-bold text-esdmNavy">147 Rapat</p>
-                    <p class="text-[10px] text-gray-400 mt-1">Statistik per November 2026</p>
+                    <p class="text-[10px] md:text-[11px] font-semibold text-gray-500 uppercase mb-1">Total Rapat Terjadwal</p>
+                    <p id="totalMeetingsCount" class="text-xl md:text-2xl font-bold text-esdmNavy">0 Rapat</p>
+                    <p id="analyticsPeriodLabel" class="text-[10px] text-gray-400 mt-1">Berdasarkan data real-time</p>
                 </div>
                 <div class="bg-gray-50 rounded-xl p-4 md:p-5 border border-gray-100">
                     <p class="text-[10px] md:text-[11px] font-semibold text-gray-500 uppercase mb-1">Ruangan Terfavorit</p>
-                    <p id="favRoomName" class="text-xl md:text-2xl font-bold text-esdmNavy">Ruang 5.1 Dewan Utama</p>
+                    <p id="favRoomName" class="text-xl md:text-2xl font-bold text-esdmNavy">-</p>
                     <p class="text-[10px] text-gray-400 mt-1">Paling sering digunakan</p>
                 </div>
                 <div class="bg-gray-50 rounded-xl p-4 md:p-5 border border-gray-100">
                     <p class="text-[10px] md:text-[11px] font-semibold text-gray-500 uppercase mb-1">Hari Tersibuk</p>
-                    <p class="text-xl md:text-2xl font-bold text-esdmNavy">Hari Selasa</p>
+                    <p id="busiestDayName" class="text-xl md:text-2xl font-bold text-esdmNavy">-</p>
                     <p class="text-[10px] text-gray-400 mt-1">Okupansi rata-rata tertinggi</p>
                 </div>
             </div>
@@ -215,53 +223,9 @@
     <script>
         const timeSlots = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
 
-        // Jadwal sibuk berbeda tiap ruangan agar filter jam menghasilkan variasi ruangan yang tersedia
-        const roomOccupiedMap = {
-            '4.1': ['09:00', '11:00', '15:00'],
-            '4.2': ['10:00', '13:00', '16:00'],
-            '5.1': ['08:00', '10:00', '14:00'],
-            '5.2': ['09:00', '12:00', '15:00']
-        };
-
-        const defaultRoomsData = {
-            lantai4: [
-                {
-                    id: '4.1',
-                    name: 'Ruang 4.1 Cendrawasih',
-                    capacity: '15 Orang',
-                    facilities: ['Touchscreen TV', 'Sound System', 'Air Purifier', 'Camera Conf'],
-                    img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop'
-                },
-                {
-                    id: '4.2',
-                    name: 'Ruang 4.2 Garuda',
-                    capacity: '30 Orang',
-                    facilities: ['Projector HD', 'Sound System', 'Air Purifier', 'Wireless Mic'],
-                    img: 'https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=400&h=200&fit=crop'
-                }
-            ],
-            lantai5: [
-                {
-                    id: '5.1',
-                    name: 'Ruang 5.1 Dewan Utama',
-                    capacity: '80 Orang',
-                    facilities: ['Touchscreen TV', 'Sound System', 'Air Purifier', 'Camera Conf'],
-                    img: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=200&fit=crop'
-                },
-                {
-                    id: '5.2',
-                    name: 'Ruang 5.2 Nusantara',
-                    capacity: '30 Orang',
-                    facilities: ['Touchscreen TV', 'Sound System', 'Wireless Mic', 'Camera Conf'],
-                    img: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=400&h=200&fit=crop'
-                }
-            ]
-        };
-
-        function getRoomsData() {
-            const stored = localStorage.getItem('customRoomsData');
-            return stored ? JSON.parse(stored) : defaultRoomsData;
-        }
+        let allRoomsCache = [];
+        let allReservationsCache = [];
+        let currentActiveFloor = 'lantai4';
 
         function getFacilityIcon(facName) {
             const map = {
@@ -275,9 +239,7 @@
             return map[facName] || 'fa-circle-check';
         }
 
-        let currentActiveFloor = 'lantai4';
-
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             const dateInput = document.getElementById('filterDate');
             if (dateInput) {
                 const today = new Date();
@@ -289,18 +251,78 @@
                 dateInput.value = todayStr;
             }
 
+            await fetchDatabaseData();
             initDashboard();
+            setupRealtimeListeners();
         });
 
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'customRoomsData') {
-                renderContent(currentActiveFloor);
+        async function fetchDatabaseData() {
+            try {
+                // 1. Ambil daftar ruangan + fasilitas dari Supabase
+                const { data: roomsData, error: roomErr } = await db
+                    .from('ruang')
+                    .select('*, fasilitas(nama_fasilitas)')
+                    .order('id_ruang', { ascending: true });
+
+                if (roomErr) throw roomErr;
+                allRoomsCache = roomsData || [];
+
+                // 2. Ambil seluruh jadwal reservasi aktif (tidak dibatalkan)
+                const { data: resData, error: resErr } = await db
+                    .from('reservasi')
+                    .select('*')
+                    .neq('status', 'Dibatalkan');
+
+                if (resErr) throw resErr;
+                allReservationsCache = resData || [];
+            } catch (err) {
+                console.error('Gagal mengambil data dari Supabase:', err);
             }
-        });
+        }
+
+        function setupRealtimeListeners() {
+            const role = localStorage.getItem('userRole') || 'internal';
+            db.channel('beranda-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, async () => {
+                    await fetchDatabaseData();
+                    renderContent(currentActiveFloor);
+                    renderAnalytics(role);
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'fasilitas' }, async () => {
+                    await fetchDatabaseData();
+                    renderContent(currentActiveFloor);
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, async () => {
+                    await fetchDatabaseData();
+                    renderContent(currentActiveFloor);
+                    renderAnalytics(role);
+                })
+                .subscribe();
+        }
+
+        // Mengecek slot jam yang dipakai pada suatu ruangan di tanggal terpilih berdasarkan catatan tabel reservasi
+        function getOccupiedSlotsForRoomOnDate(roomId, targetDate) {
+            const roomBookings = allReservationsCache.filter(
+                r => r.id_ruang === roomId && r.tanggal_rapat === targetDate
+            );
+
+            const occupied = [];
+            roomBookings.forEach(booking => {
+                const startH = parseInt((booking.jam_mulai || '00:00').split(':')[0], 10);
+                const endH = parseInt((booking.jam_selesai || '00:00').split(':')[0], 10);
+                timeSlots.forEach(slot => {
+                    const slotH = parseInt(slot.split(':')[0], 10);
+                    if (slotH >= startH && slotH <= endH) {
+                        occupied.push(slot);
+                    }
+                });
+            });
+            return occupied;
+        }
 
         function initDashboard() {
             const role = localStorage.getItem('userRole') || 'internal';
-            const savedName = localStorage.getItem('profileName') || 'Amalia Zuliasri';
+            const savedName = localStorage.getItem('profileName') || 'Pengguna';
             const savedAvatar = localStorage.getItem('customAvatar');
             const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=CBD5E1&color=475569";
             
@@ -347,26 +369,26 @@
             if (userAvatarEl) userAvatarEl.src = (savedAvatar && savedAvatar !== 'none') ? savedAvatar : defaultAvatarUrl;
 
             if (role === 'eksternal') {
-                if(floorTabContainer) floorTabContainer.classList.add('hidden');
-                if(portalBadge) portalBadge.innerText = 'Portal Eksternal ESDM';
-                if(userRoleBadge) userRoleBadge.innerText = 'Pengguna Eksternal';
-                if(infoBannerText) infoBannerText.innerText = 'Akses Portal Eksternal — Hanya menampilkan Ruang Rapat Besar / Dewan (Lantai 5).';
+                if (floorTabContainer) floorTabContainer.classList.add('hidden');
+                if (portalBadge) portalBadge.innerText = 'Portal Eksternal ESDM';
+                if (userRoleBadge) userRoleBadge.innerText = 'Pengguna Eksternal';
+                if (infoBannerText) infoBannerText.innerText = 'Akses Portal Eksternal — Hanya menampilkan Ruang Rapat Besar / Dewan (Lantai 5).';
                 
                 switchFloor('lantai5');
                 renderAnalytics('eksternal');
             } else if (role === 'admin_rt') {
-                if(floorTabContainer) floorTabContainer.classList.remove('hidden');
-                if(portalBadge) portalBadge.innerText = 'Portal Internal DEN — Admin';
-                if(userRoleBadge) userRoleBadge.innerText = 'Admin Rumah Tangga';
-                if(infoBannerText) infoBannerText.innerText = 'Akses Portal Admin — Anda dapat memantau atau melakukan reservasi ruangan.';
+                if (floorTabContainer) floorTabContainer.classList.remove('hidden');
+                if (portalBadge) portalBadge.innerText = 'Portal Internal DEN — Admin';
+                if (userRoleBadge) userRoleBadge.innerText = 'Admin Rumah Tangga';
+                if (infoBannerText) infoBannerText.innerText = 'Akses Portal Admin — Anda dapat memantau atau melakukan reservasi ruangan.';
                 
                 switchFloor('lantai4');
                 renderAnalytics('internal');
             } else {
-                if(floorTabContainer) floorTabContainer.classList.remove('hidden');
-                if(portalBadge) portalBadge.innerText = 'Portal Internal DEN';
-                if(userRoleBadge) userRoleBadge.innerText = 'Pegawai Internal DEN';
-                if(infoBannerText) infoBannerText.innerText = 'Akses Portal Internal DEN (Lantai 4 & Lantai 5) — Silakan pilih lokasi lantai rapat Anda.';
+                if (floorTabContainer) floorTabContainer.classList.remove('hidden');
+                if (portalBadge) portalBadge.innerText = 'Portal Internal DEN';
+                if (userRoleBadge) userRoleBadge.innerText = 'Pegawai Internal DEN';
+                if (infoBannerText) infoBannerText.innerText = 'Akses Portal Internal DEN (Lantai 4 & Lantai 5) — Silakan pilih lokasi lantai rapat Anda.';
                 
                 switchFloor('lantai4');
                 renderAnalytics('internal');
@@ -379,20 +401,20 @@
             const btn5 = document.getElementById('btnLantai5');
 
             if (floor === 'lantai4') {
-                if(btn4) {
+                if (btn4) {
                     btn4.className = "flex-1 md:flex-none px-4 md:px-6 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-esdmNavy text-white shadow-sm transition-all";
                     btn4.querySelector('i').className = "fa-solid fa-building text-esdmYellow";
                 }
-                if(btn5) {
+                if (btn5) {
                     btn5.className = "flex-1 md:flex-none px-4 md:px-6 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all";
                     btn5.querySelector('i').className = "fa-solid fa-building text-gray-400";
                 }
             } else {
-                if(btn5) {
+                if (btn5) {
                     btn5.className = "flex-1 md:flex-none px-4 md:px-6 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-esdmNavy text-white shadow-sm transition-all";
                     btn5.querySelector('i').className = "fa-solid fa-building text-esdmYellow";
                 }
-                if(btn4) {
+                if (btn4) {
                     btn4.className = "flex-1 md:flex-none px-4 md:px-6 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-all";
                     btn4.querySelector('i').className = "fa-solid fa-building text-gray-400";
                 }
@@ -433,7 +455,7 @@
                 matrixSubtitle.innerText = `Filter Aktif: Hanya menampilkan jadwal & ruangan pada pukul ${hourFilter} WIB (${dateFilter})`;
                 cardsSectionTitle.innerText = `Daftar Ruang Rapat Tersedia (${hourFilter} WIB)`;
             } else {
-                matrixSubtitle.innerText = 'Pemantauan ketersediaan slot jam secara langsung';
+                matrixSubtitle.innerText = `Pemantauan ketersediaan slot jam langsung dari database (${dateFilter})`;
                 cardsSectionTitle.innerText = 'Daftar Ruang Rapat Tersedia';
             }
 
@@ -448,20 +470,19 @@
             matrixContainer.innerHTML = '';
             cardsContainer.innerHTML = '';
 
-            const roomsData = getRoomsData();
-            let rooms = roomsData[floor] || [];
+            let rooms = allRoomsCache.filter(r => r.lantai === floor);
 
             if (capFilter !== 'all') {
-                rooms = rooms.filter(r => r.capacity.includes(capFilter));
+                const minCap = parseInt(capFilter, 10);
+                rooms = rooms.filter(r => (r.kapasitas || 0) >= minCap);
             }
 
             let availableRoomCount = 0;
 
             rooms.forEach(room => {
-                const occupiedList = roomOccupiedMap[room.id] || ['09:00', '11:00', '15:00'];
+                const occupiedList = getOccupiedSlotsForRoomOnDate(room.id_ruang, dateFilter);
                 const isAvailableAtSelectedHour = hourFilter === 'all' || !occupiedList.includes(hourFilter);
 
-                // Baris tabel jadwal
                 const slotsCellsHtml = displayedSlots.map(slot => {
                     const isUsed = occupiedList.includes(slot);
                     const highlightBg = hourFilter !== 'all' ? 'bg-blue-50/30' : '';
@@ -472,35 +493,39 @@
 
                 matrixContainer.innerHTML += `
                     <tr>
-                        <td class="text-left py-3 px-4 font-bold text-esdmNavy">${room.name}<br><span class="text-[10px] font-normal text-gray-400">Kapasitas: ${room.capacity}</span></td>
+                        <td class="text-left py-3 px-4 font-bold text-esdmNavy">${room.nama_ruang}<br><span class="text-[10px] font-normal text-gray-400">Kapasitas: ${room.kapasitas} Orang</span></td>
                         ${slotsCellsHtml}
                     </tr>
                 `;
 
-                // Kartu ruangan di bawah hanya menampilkan ruangan yang TERSEDIA pada jam yang dipilih
                 if (isAvailableAtSelectedHour) {
                     availableRoomCount++;
-                    const facs = room.facilities || ['Touchscreen TV', 'Sound System', 'Air Purifier', 'Camera Conf'];
+                    const facs = (room.fasilitas && room.fasilitas.length > 0)
+                        ? room.fasilitas.map(f => f.nama_fasilitas)
+                        : ['Touchscreen TV', 'Sound System'];
+
                     const facilitiesHtml = facs.map(fac => `
                         <div><i class="fa-solid ${getFacilityIcon(fac)} text-gray-400 mr-1"></i> ${fac}</div>
                     `).join('');
 
                     const hourParam = hourFilter !== 'all' ? `&hour=${encodeURIComponent(hourFilter)}` : '';
                     const dateParam = dateFilter ? `&date=${encodeURIComponent(dateFilter)}` : '';
-                    const bookingUrl = `reservasi.html?id=${encodeURIComponent(room.id)}&floorKey=${encodeURIComponent(floor)}${hourParam}${dateParam}`;
+                    const bookingUrl = `reservasi.html?id=${encodeURIComponent(room.id_ruang)}&floorKey=${encodeURIComponent(floor)}${hourParam}${dateParam}`;
 
                     const slotBadgeHtml = hourFilter !== 'all'
                         ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold mb-1.5">● Tersedia ${hourFilter} WIB</span>`
                         : '';
 
+                    const imgSrc = room.gambar || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop';
+
                     cardsContainer.innerHTML += `
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div>
-                                <img src="${room.img}" alt="${room.name}" class="w-full h-36 object-cover">
+                                <img src="${imgSrc}" alt="${room.nama_ruang}" class="w-full h-36 object-cover">
                                 <div class="p-4">
                                     ${slotBadgeHtml}
-                                    <h3 class="font-bold text-esdmNavy text-sm mb-1">${room.name}</h3>
-                                    <p class="text-xs text-gray-500 mb-3"><i class="fa-regular fa-user text-[10px]"></i> Kapasitas: ${room.capacity}</p>
+                                    <h3 class="font-bold text-esdmNavy text-sm mb-1">${room.nama_ruang}</h3>
+                                    <p class="text-xs text-gray-500 mb-3"><i class="fa-regular fa-user text-[10px]"></i> Kapasitas: ${room.kapasitas} Orang</p>
                                     <div class="grid grid-cols-2 gap-2 text-[11px] text-gray-600 mb-4">
                                         ${facilitiesHtml}
                                     </div>
@@ -520,7 +545,7 @@
                 matrixContainer.innerHTML = `
                     <tr>
                         <td colspan="${displayedSlots.length + 1}" class="py-6 text-center text-gray-400 text-xs">
-                            Tidak ada ruangan dengan kapasitas tersebut di lantai ini.
+                            Tidak ada ruangan dengan kriteria tersebut di lantai ini.
                         </td>
                     </tr>
                 `;
@@ -530,8 +555,8 @@
                 cardsContainer.innerHTML = `
                     <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-sm">
                         <i class="fa-regular fa-calendar-xmark text-3xl text-gray-300 mb-2"></i>
-                        <p class="text-sm font-bold text-esdmNavy">Tidak Ada Ruangan Tersedia pada Pukul ${hourFilter} WIB</p>
-                        <p class="text-xs text-gray-500 mt-1">Seluruh ruangan pada filter yang dipilih sedang dipakai. Silakan pilih slot jam atau lantai lain.</p>
+                        <p class="text-sm font-bold text-esdmNavy">Tidak Ada Ruangan Tersedia</p>
+                        <p class="text-xs text-gray-500 mt-1">Seluruh ruangan pada filter yang dipilih sedang dipakai atau belum terdaftar. Silakan ubah filter atau lantai.</p>
                         <button type="button" onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-esdmNavy text-white text-xs font-semibold hover:bg-blue-900 transition-colors">
                             Tampilkan Semua Jam
                         </button>
@@ -544,47 +569,60 @@
             const subtitle = document.getElementById('analyticsSubtitle');
             const totalMeetings = document.getElementById('totalMeetingsCount');
             const favRoom = document.getElementById('favRoomName');
+            const busiestDay = document.getElementById('busiestDayName');
             const container = document.getElementById('occupancyListContainer');
 
-            if (role === 'eksternal') {
-                subtitle.innerText = "Statistik Penggunaan Ruang Rapat Lantai 5 (Akses Eksternal & Dewan)";
-                totalMeetings.innerText = "68 Rapat";
-                favRoom.innerText = "Ruang 5.1 Dewan Utama";
+            const relevantRooms = role === 'eksternal'
+                ? allRoomsCache.filter(r => r.lantai === 'lantai5')
+                : allRoomsCache;
 
-                container.innerHTML = `
-                    <div>
-                        <div class="flex justify-between mb-1.5"><span class="font-medium text-gray-700">Ruang 5.1 Dewan Utama</span> <span class="font-bold text-esdmNavy">92%</span></div>
-                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden"><div class="bg-esdmNavy h-full rounded-full" style="width: 92%"></div></div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between mb-1.5"><span class="font-medium text-gray-700">Ruang 5.2 Nusantara</span> <span class="font-bold text-esdmNavy">60%</span></div>
-                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden"><div class="bg-esdmNavy h-full rounded-full" style="width: 60%"></div></div>
-                    </div>
-                `;
+            const relevantRoomIds = new Set(relevantRooms.map(r => r.id_ruang));
+            const relevantBookings = allReservationsCache.filter(b => relevantRoomIds.has(b.id_ruang));
+
+            subtitle.innerText = role === 'eksternal'
+                ? 'Statistik Penggunaan Ruang Rapat Lantai 5 (Akses Eksternal & Dewan)'
+                : 'Statistik Penggunaan Ruang Rapat Seluruh Gedung (Lantai 4 & Lantai 5)';
+
+            totalMeetings.innerText = `${relevantBookings.length} Rapat`;
+
+            if (relevantBookings.length === 0) {
+                favRoom.innerText = relevantRooms[0] ? relevantRooms[0].nama_ruang : '-';
+                busiestDay.innerText = 'Belum ada data';
             } else {
-                subtitle.innerText = "Statistik Penggunaan Ruang Rapat Seluruh Gedung (Lantai 4 & Lantai 5)";
-                totalMeetings.innerText = "147 Rapat";
-                favRoom.innerText = "Ruang 5.1 Dewan Utama";
+                // Hitung ruangan dengan frekuensi reservasi terbanyak
+                const roomCounts = {};
+                const dayCounts = {};
+                relevantBookings.forEach(b => {
+                    roomCounts[b.id_ruang] = (roomCounts[b.id_ruang] || 0) + 1;
+                    if (b.tanggal_rapat) {
+                        const dayName = new Date(b.tanggal_rapat + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long' });
+                        dayCounts[dayName] = (dayCounts[dayName] || 0) + 1;
+                    }
+                });
 
-                container.innerHTML = `
+                const topRoomId = Object.keys(roomCounts).sort((a, b) => roomCounts[b] - roomCounts[a])[0];
+                const topRoomObj = relevantRooms.find(r => r.id_ruang === topRoomId);
+                favRoom.innerText = topRoomObj ? topRoomObj.nama_ruang : '-';
+
+                const topDay = Object.keys(dayCounts).sort((a, b) => dayCounts[b] - dayCounts[a])[0];
+                busiestDay.innerText = topDay ? `Hari ${topDay}` : '-';
+            }
+
+            // Render persentase okupansi tiap ruangan dari database
+            container.innerHTML = '';
+            const totalAll = relevantBookings.length || 1;
+
+            relevantRooms.forEach(room => {
+                const count = relevantBookings.filter(b => b.id_ruang === room.id_ruang).length;
+                const pct = relevantBookings.length === 0 ? 0 : Math.round((count / totalAll) * 100);
+
+                container.innerHTML += `
                     <div>
-                        <div class="flex justify-between mb-1.5"><span class="font-medium text-gray-700">Ruang 5.1 Dewan Utama</span> <span class="font-bold text-esdmNavy">92%</span></div>
-                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden"><div class="bg-esdmNavy h-full rounded-full" style="width: 92%"></div></div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between mb-1.5"><span class="font-medium text-gray-700">Ruang 4.2 Garuda</span> <span class="font-bold text-esdmNavy">75%</span></div>
-                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden"><div class="bg-esdmNavy h-full rounded-full" style="width: 75%"></div></div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between mb-1.5"><span class="font-medium text-gray-700">Ruang 5.2 Nusantara</span> <span class="font-bold text-esdmNavy">60%</span></div>
-                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden"><div class="bg-esdmNavy h-full rounded-full" style="width: 60%"></div></div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between mb-1.5"><span class="font-medium text-gray-700">Ruang 4.1 Cendrawasih</span> <span class="font-bold text-esdmNavy">45%</span></div>
-                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden"><div class="bg-esdmNavy h-full rounded-full" style="width: 45%"></div></div>
+                        <div class="flex justify-between mb-1.5"><span class="font-medium text-gray-700">${room.nama_ruang}</span> <span class="font-bold text-esdmNavy">${pct}% (${count}x)</span></div>
+                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden"><div class="bg-esdmNavy h-full rounded-full" style="width: ${pct}%"></div></div>
                     </div>
                 `;
-            }
+            });
         }
     </script>
 </body>

@@ -8,6 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase SDK & Konfigurasi Terpusat -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
     
     <script>
         tailwind.config = {
@@ -61,7 +65,7 @@
             <a href="profil.html" class="flex items-center gap-2.5 p-1 rounded-xl hover:bg-white/10 transition-colors group">
                 <img id="userAvatarHeader" src="https://ui-avatars.com/api/?name=User&background=CBD5E1&color=475569" alt="Foto Profil" class="w-9 h-9 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
                 <div class="text-left hidden sm:block">
-                    <p id="userNameHeader" class="text-xs font-bold leading-tight group-hover:text-esdmYellow transition-colors">Amalia Zuliasri</p>
+                    <p id="userNameHeader" class="text-xs font-bold leading-tight group-hover:text-esdmYellow transition-colors">Pengguna</p>
                     <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-medium opacity-90">Pegawai Internal DEN</p>
                 </div>
             </a>
@@ -118,8 +122,8 @@
                 <img id="roomImg" src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop" class="w-24 h-20 rounded-lg object-cover border border-gray-200">
                 <div>
                     <span id="roomFloorBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-esdmYellow/20 text-esdmNavy text-[10px] font-bold mb-1">Lantai 4</span>
-                    <h2 id="roomTitle" class="text-base font-bold text-esdmNavy">Ruang 4.1 Cendrawasih</h2>
-                    <p id="roomCapacity" class="text-xs text-gray-500"><i class="fa-regular fa-user text-[10px]"></i> Kapasitas: 15 Orang</p>
+                    <h2 id="roomTitle" class="text-base font-bold text-esdmNavy">Memuat ruangan...</h2>
+                    <p id="roomCapacity" class="text-xs text-gray-500"><i class="fa-regular fa-user text-[10px]"></i> Kapasitas: -</p>
                 </div>
             </div>
 
@@ -144,7 +148,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Rapat <span class="text-red-500">*</span></label>
-                        <input type="date" id="dateInput" value="2026-11-09" onchange="resetSlotSelection()" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                        <input type="date" id="dateInput" onchange="handleDateChange()" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Peserta (Orang) <span class="text-red-500">*</span></label>
@@ -152,7 +156,7 @@
                     </div>
                 </div>
 
-                <!-- PILIHAN SLOT JAM INTERAKTIF (ALA TIKET HOTEL) -->
+                <!-- PILIHAN SLOT JAM INTERAKTIF -->
                 <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 md:p-5">
                     <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
                         <div>
@@ -175,7 +179,7 @@
                         <div class="flex items-center gap-2">
                             <span class="text-gray-500 font-medium">Waktu Rapat Terpilih:</span>
                             <span id="selectedTimeSummary" class="font-extrabold text-esdmNavy bg-esdmYellow/30 px-3 py-1 rounded-lg border border-esdmYellow">
-                                08:00 - 08:59 WIB (1 Jam)
+                                Memuat slot...
                             </span>
                         </div>
                         <button type="button" onclick="resetSlotSelection()" class="text-[11px] font-semibold text-gray-500 hover:text-esdmNavy underline self-start sm:self-auto">
@@ -220,12 +224,12 @@
 
             <!-- TAHAP 2 -->
             <div id="stepSection2" class="space-y-5 hidden">
-                <h3 class="text-sm font-bold text-esdmNavy border-b border-gray-100 pb-3">Lampiran Nota Dinas / Surat Permohonan</h3>
+                <h3 class="text-sm font-bold text-esdmNavy border-b border-gray-100 pb-3">Lampiran Nota Dinas / Surat Permohonan (Opsional)</h3>
 
                 <div class="border-2 border-dashed border-gray-300 hover:border-esdmNavy rounded-2xl p-8 text-center transition-colors bg-gray-50/50">
                     <i class="fa-solid fa-file-pdf text-4xl text-gray-400 mb-3"></i>
                     <p class="text-xs font-bold text-gray-700 mb-1">Unggah Surat Nota Dinas (PDF)</p>
-                    <p class="text-[11px] text-gray-400 mb-4">Maksimal ukuran file 5 MB (.pdf)</p>
+                    <p class="text-[11px] text-gray-400 mb-4">Maksimal ukuran file 5 MB (.pdf) — Opsional, dapat dilanjutkan tanpa unggah file</p>
                     
                     <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handleFileSelected(event)">
                     <button type="button" onclick="document.getElementById('pdfFileInput').click()" class="bg-white border border-gray-300 text-gray-700 font-semibold px-4 py-2 rounded-xl text-xs hover:bg-gray-50 transition-colors">
@@ -233,7 +237,7 @@
                     </button>
 
                     <div id="fileStatus" class="hidden mt-4 text-xs font-bold text-emerald-600 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-circle-check"></i> <span id="fileNameDisplay">nota_dinas_2026.pdf</span>
+                        <i class="fa-solid fa-circle-check"></i> <span id="fileNameDisplay">-</span>
                     </div>
                 </div>
 
@@ -241,7 +245,7 @@
                     <button type="button" onclick="goToStep(1)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors">
                         <i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali
                     </button>
-                    <button type="button" onclick="goToStep(3)" class="bg-esdmNavy hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors">
+                    <button type="button" id="btnSubmitBooking" onclick="submitBookingToSupabase()" class="bg-esdmNavy hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
                         Konfirmasi & Ajukan Reservasi <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </button>
                 </div>
@@ -255,7 +259,7 @@
 
                 <div>
                     <h3 class="text-lg font-bold text-esdmNavy mb-1">Pengajuan Reservasi Berhasil!</h3>
-                    <p class="text-xs text-gray-500">E-Ticket resmi telah diterbitkan di bawah ini.</p>
+                    <p class="text-xs text-gray-500">E-Ticket resmi telah diterbitkan dan disimpan ke database.</p>
                 </div>
 
                 <div id="ticketPrintWrapper" class="overflow-x-auto pb-4">
@@ -271,21 +275,21 @@
                                 </div>
                             </div>
                             <div class="text-right">
-                                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-300">
-                                    ● DISETUJUI
+                                <span id="ticketStatusPill" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-300">
+                                    ● TERJADWAL
                                 </span>
-                                <p class="text-[10px] text-gray-400 mt-1">Status Sistem: Otomatis Verified</p>
+                                <p id="ticketValidationCode" class="text-[10px] text-gray-400 mt-1">Kode Validasi: -</p>
                             </div>
                         </div>
 
                         <div class="bg-blue-50 border-l-4 border-esdmNavy p-4 mb-6 flex justify-between items-center rounded-r-lg">
                             <div>
                                 <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">BUKTI RESERVASI RESMI (E-TICKET)</p>
-                                <h3 class="text-xl font-extrabold text-esdmNavy">#SM-2026-0928</h3>
+                                <h3 id="ticketReservationCode" class="text-xl font-extrabold text-esdmNavy">#SM-2026-0000</h3>
                             </div>
                             <div class="text-right">
                                 <p class="text-[10px] text-gray-500">Tanggal Diterbitkan:</p>
-                                <p class="text-xs font-bold text-gray-800">09 November 2026</p>
+                                <p id="ticketIssuedDate" class="text-xs font-bold text-gray-800">-</p>
                             </div>
                         </div>
 
@@ -294,20 +298,20 @@
                                 <h4 class="font-bold text-esdmNavy text-xs border-b border-gray-200 pb-1.5 uppercase tracking-wide">
                                     <i class="fa-solid fa-user-gear mr-1 text-esdmYellow"></i> Informasi Pemohon
                                 </h4>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Nama Lengkap:</span> <span id="summaryApplicant" class="font-bold text-gray-800">Amalia Zuliasri</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Unit / Instansi:</span> <span id="summaryUnit" class="font-semibold text-gray-800">Sekretariat DEN</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Jabatan:</span> <span id="summaryPos" class="font-semibold text-gray-800">Staf Analis Kebijakan</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Kontak Email:</span> <span id="summaryEmail" class="font-semibold text-gray-800">amalia@esdm.go.id</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Nama Lengkap:</span> <span id="summaryApplicant" class="font-bold text-gray-800">-</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Unit / Instansi:</span> <span id="summaryUnit" class="font-semibold text-gray-800">-</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Jabatan:</span> <span id="summaryPos" class="font-semibold text-gray-800">-</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Kontak Email:</span> <span id="summaryEmail" class="font-semibold text-gray-800">-</span></div>
                             </div>
 
                             <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2">
                                 <h4 class="font-bold text-esdmNavy text-xs border-b border-gray-200 pb-1.5 uppercase tracking-wide">
                                     <i class="fa-solid fa-location-dot mr-1 text-esdmYellow"></i> Detail Lokasi & Ruangan
                                 </h4>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Nama Ruangan:</span> <span id="summaryRoom" class="font-bold text-esdmNavy">Ruang 4.1 Cendrawasih</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Lantai Gedung:</span> <span id="summaryFloor" class="font-semibold text-gray-800">Lantai 4</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Kapasitas Maksimal:</span> <span id="summaryCap" class="font-semibold text-gray-800">15 Orang</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Estimasi Peserta:</span> <span id="summaryParticipants" class="font-bold text-esdmNavy">10 Orang</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Nama Ruangan:</span> <span id="summaryRoom" class="font-bold text-esdmNavy">-</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Lantai Gedung:</span> <span id="summaryFloor" class="font-semibold text-gray-800">-</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Kapasitas Maksimal:</span> <span id="summaryCap" class="font-semibold text-gray-800">-</span></div>
+                                <div class="flex justify-between py-1"><span class="text-gray-500">Estimasi Peserta:</span> <span id="summaryParticipants" class="font-bold text-esdmNavy">-</span></div>
                             </div>
                         </div>
 
@@ -325,9 +329,9 @@
                                 </thead>
                                 <tbody>
                                     <tr class="bg-white text-gray-800 font-medium">
-                                        <td id="summaryAgenda" class="p-3 border border-gray-200 font-bold">Rapat Koordinasi Evaluasi Program Kerja Q1</td>
-                                        <td id="summaryDate" class="p-3 border border-gray-200">09 November 2026</td>
-                                        <td id="summaryTime" class="p-3 border border-gray-200 font-bold text-esdmNavy">08:00 - 08:59 WIB</td>
+                                        <td id="summaryAgenda" class="p-3 border border-gray-200 font-bold">-</td>
+                                        <td id="summaryDate" class="p-3 border border-gray-200">-</td>
+                                        <td id="summaryTime" class="p-3 border border-gray-200 font-bold text-esdmNavy">-</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -359,8 +363,8 @@
                             </div>
                             <div>
                                 <p class="text-gray-500 mb-8">Pemohon / Penanggung Jawab Agenda,</p>
-                                <p id="summarySignatureName" class="font-bold text-esdmNavy underline">Amalia Zuliasri</p>
-                                <p id="summarySignatureUnit" class="text-[10px] text-gray-400">Sekretariat DEN</p>
+                                <p id="summarySignatureName" class="font-bold text-esdmNavy underline">-</p>
+                                <p id="summarySignatureUnit" class="text-[10px] text-gray-400">-</p>
                             </div>
                         </div>
 
@@ -387,91 +391,185 @@
     </footer>
 
     <script>
-        const defaultRoomsData = {
-            lantai4: [
-                { id: '4.1', name: 'Ruang 4.1 Cendrawasih', capacity: '15 Orang', img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop' },
-                { id: '4.2', name: 'Ruang 4.2 Garuda', capacity: '30 Orang', img: 'https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=400&h=200&fit=crop' }
-            ],
-            lantai5: [
-                { id: '5.1', name: 'Ruang 5.1 Dewan Utama', capacity: '80 Orang', img: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=200&fit=crop' },
-                { id: '5.2', name: 'Ruang 5.2 Nusantara', capacity: '30 Orang', img: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=400&h=200&fit=crop' }
-            ]
-        };
-
-        const occupiedHours = [9, 11, 14];
         const allHours = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+        let occupiedHours = [];
+        let currentRoomObj = null;
+        let uploadedPdfFile = null;
 
-        let selectionStart = 8;
-        let selectionEnd = 8;
+        let selectionStart = null;
+        let selectionEnd = null;
         let waitingForSecondClick = false;
 
-        function loadSelectedRoomData() {
+        function getTodayISODate() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatIndoDate(isoStr) {
+            if (!isoStr) return '-';
+            const dateObj = new Date(isoStr + 'T00:00:00');
+            return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+        }
+
+        async function loadSelectedRoomData() {
             const params = new URLSearchParams(window.location.search);
             const roomId = params.get('id') || '4.1';
-            const floorKey = params.get('floorKey') || 'lantai4';
 
-            const stored = localStorage.getItem('customRoomsData');
-            const roomsData = stored ? JSON.parse(stored) : defaultRoomsData;
+            try {
+                const { data: roomData, error } = await db
+                    .from('ruang')
+                    .select('*')
+                    .eq('id_ruang', roomId)
+                    .maybeSingle();
 
-            let selectedRoom = null;
-            if (roomsData[floorKey]) {
-                selectedRoom = roomsData[floorKey].find(r => r.id === roomId);
-            }
+                if (error) throw error;
 
-            // Fallback cari di semua lantai jika tidak ketemu di floorKey
-            if (!selectedRoom) {
-                selectedRoom = [...(roomsData.lantai4 || []), ...(roomsData.lantai5 || [])].find(r => r.id === roomId);
-            }
-
-            if (selectedRoom) {
-                document.getElementById('roomTitle').innerText = selectedRoom.name;
-                document.getElementById('roomCapacity').innerHTML = `<i class="fa-regular fa-user text-[10px]"></i> Kapasitas: ${selectedRoom.capacity}`;
-                document.getElementById('roomImg').src = selectedRoom.img;
-                document.getElementById('roomFloorBadge').innerText = floorKey === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+                if (roomData) {
+                    currentRoomObj = roomData;
+                    document.getElementById('roomTitle').innerText = roomData.nama_ruang;
+                    document.getElementById('roomCapacity').innerHTML = `<i class="fa-regular fa-user text-[10px]"></i> Kapasitas: ${roomData.kapasitas} Orang`;
+                    document.getElementById('roomImg').src = roomData.gambar || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop';
+                    document.getElementById('roomFloorBadge').innerText = roomData.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+                    document.getElementById('participantsInput').max = roomData.kapasitas || 100;
+                }
+            } catch (err) {
+                console.error('Gagal memuat detail ruangan dari Supabase:', err);
             }
         }
 
-        function checkDirectETicketMode() {
+        async function fetchOccupiedHoursForSelectedDate(preselectHour = null) {
+            const params = new URLSearchParams(window.location.search);
+            const roomId = currentRoomObj ? currentRoomObj.id_ruang : (params.get('id') || '4.1');
+            const targetDate = document.getElementById('dateInput').value;
+
+            occupiedHours = [];
+
+            try {
+                const { data: bookings, error } = await db
+                    .from('reservasi')
+                    .select('jam_mulai, jam_selesai')
+                    .eq('id_ruang', roomId)
+                    .eq('tanggal_rapat', targetDate)
+                    .neq('status', 'Dibatalkan');
+
+                if (error) throw error;
+
+                (bookings || []).forEach(b => {
+                    const startH = parseInt((b.jam_mulai || '00:00').split(':')[0], 10);
+                    const endH = parseInt((b.jam_selesai || '00:00').split(':')[0], 10);
+                    for (let h = startH; h <= endH; h++) {
+                        if (!occupiedHours.includes(h)) occupiedHours.push(h);
+                    }
+                });
+            } catch (err) {
+                console.error('Gagal memeriksa slot jam ruangan:', err);
+            }
+
+            if (preselectHour !== null && !occupiedHours.includes(preselectHour)) {
+                selectionStart = preselectHour;
+                selectionEnd = preselectHour;
+                waitingForSecondClick = true;
+            } else {
+                const firstAvailable = allHours.find(h => !occupiedHours.includes(h));
+                if (firstAvailable !== undefined) {
+                    selectionStart = firstAvailable;
+                    selectionEnd = firstAvailable;
+                    waitingForSecondClick = true;
+                } else {
+                    selectionStart = null;
+                    selectionEnd = null;
+                    waitingForSecondClick = false;
+                }
+            }
+
+            renderInteractiveSlots();
+        }
+
+        async function handleDateChange() {
+            document.getElementById('timeConflictAlert').classList.add('hidden');
+            await fetchOccupiedHoursForSelectedDate(null);
+        }
+
+        async function checkDirectETicketMode() {
             const params = new URLSearchParams(window.location.search);
             if (params.get('mode') !== 'eticket') return;
 
             const bookingId = params.get('bookingId');
-            const historyList = JSON.parse(localStorage.getItem('userBookingHistory') || '[]');
-            const booking = historyList.find(b => b.id === bookingId);
+            if (!bookingId) return;
 
-            // Ubah link kembali di pojok kiri atas mengarah ke Riwayat
             const backLink = document.querySelector('main > a');
             if (backLink) {
                 backLink.href = 'riwayat.html';
                 backLink.innerHTML = '<i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali ke Riwayat Pemesanan';
             }
 
-            // Langsung tampilkan Step 3 (E-Ticket)
             goToStep(3);
 
-            // Ubah header banner Step 3 agar sesuai konteks "Lihat E-Ticket"
             const step3Title = document.querySelector('#stepSection3 h3');
             const step3Sub = document.querySelector('#stepSection3 > div:nth-child(2) p');
             if (step3Title) step3Title.innerText = 'Detail Bukti Reservasi (E-Ticket)';
-            if (step3Sub) step3Sub.innerText = 'Berikut dokumen E-Ticket resmi untuk jadwal ruang rapat Anda.';
+            if (step3Sub) step3Sub.innerText = 'Berikut dokumen E-Ticket resmi yang tersimpan di database untuk jadwal ruang rapat Anda.';
 
-            // Isi data tiket sesuai riwayat yang diklik
-            if (booking) {
-                const ticketCodeEl = document.querySelector('#ticketPdfContent h3');
-                if (ticketCodeEl) ticketCodeEl.innerText = booking.id;
+            try {
+                const { data: booking, error } = await db
+                    .from('reservasi')
+                    .select('*, ruang(nama_ruang, lantai, kapasitas), e_ticket(kode_validasi, diterbitkan_pada)')
+                    .eq('id_reservasi', bookingId)
+                    .maybeSingle();
 
-                document.getElementById('summaryRoom').innerText = booking.room;
-                document.getElementById('summaryAgenda').innerText = booking.agenda;
-
-                const parts = booking.dateTime.split('·');
-                document.getElementById('summaryDate').innerText = parts[0] ? parts[0].trim() : booking.dateTime;
-                document.getElementById('summaryTime').innerText = parts[1] ? parts[1].trim() : '-';
+                if (error) throw error;
+                if (booking) {
+                    populateTicketView(booking);
+                }
+            } catch (err) {
+                console.error('Gagal memuat detail E-Ticket:', err);
             }
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        function populateTicketView(booking) {
+            const roomInfo = booking.ruang || currentRoomObj || {};
+            const ticketInfo = (booking.e_ticket && booking.e_ticket[0]) ? booking.e_ticket[0] : null;
+
+            document.getElementById('ticketReservationCode').innerText = booking.id_reservasi;
+            document.getElementById('ticketStatusPill').innerText = `● ${(booking.status || 'TERJADWAL').toUpperCase()}`;
+            document.getElementById('ticketValidationCode').innerText = ticketInfo
+                ? `Kode Validasi: ${ticketInfo.kode_validasi}`
+                : 'Status Sistem: Terverifikasi Database';
+
+            const issuedStr = ticketInfo && ticketInfo.diterbitkan_pada
+                ? new Date(ticketInfo.diterbitkan_pada).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+                : formatIndoDate(getTodayISODate());
+            document.getElementById('ticketIssuedDate').innerText = issuedStr;
+
+            document.getElementById('summaryApplicant').innerText = booking.nama_pengguna || '-';
+            document.getElementById('summaryUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
+            document.getElementById('summaryPos').innerText = localStorage.getItem('profilePos') || 'Pegawai / Pemohon';
+            document.getElementById('summaryEmail').innerText = booking.email_pengguna || '-';
+
+            document.getElementById('summaryRoom').innerText = roomInfo.nama_ruang || `Ruang ${booking.id_ruang}`;
+            document.getElementById('summaryFloor').innerText = roomInfo.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+            document.getElementById('summaryCap').innerText = `${roomInfo.kapasitas || '-'} Orang`;
+            document.getElementById('summaryParticipants').innerText = `${booking.jumlah_peserta || '-'} Orang`;
+
+            document.getElementById('summaryAgenda').innerText = booking.agenda || '-';
+            document.getElementById('summaryDate').innerText = formatIndoDate(booking.tanggal_rapat);
+            document.getElementById('summaryTime').innerText = `${booking.jam_mulai} - ${booking.jam_selesai} WIB`;
+
+            const facText = booking.fasilitas_tambahan
+                ? booking.fasilitas_tambahan.split(', ').map(f => `• ${f}`).join('<br>')
+                : '- Tidak ada permintaan fasilitas tambahan -';
+            document.getElementById('summaryFacilities').innerHTML = facText;
+
+            document.getElementById('summarySignatureName').innerText = booking.nama_pengguna || '-';
+            document.getElementById('summarySignatureUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
             const role = localStorage.getItem('userRole') || 'internal';
-            const savedName = localStorage.getItem('profileName') || 'Amalia Zuliasri';
+            const savedName = localStorage.getItem('profileName') || 'Pengguna';
             const savedAvatar = localStorage.getItem('customAvatar');
             const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=CBD5E1&color=475569";
 
@@ -480,7 +578,6 @@
             const portalBadge = document.getElementById('portalBadge');
             const userRoleBadge = document.getElementById('userRoleBadge');
 
-            // Inject Panel Admin di Navbar Desktop
             const navContainer = document.querySelector('header nav');
             if (role === 'admin_rt' && navContainer && !document.getElementById('adminNavLink')) {
                 const adminLink = document.createElement('a');
@@ -497,7 +594,6 @@
                 }
             }
 
-            // Inject Panel Admin di Bottom Bar Mobile (HP / Tablet)
             const mobileNav = document.getElementById('mobileBottomNav');
             if (role === 'admin_rt' && mobileNav && !document.getElementById('mobileAdminNavLink')) {
                 const mobileAdminLink = document.createElement('a');
@@ -528,16 +624,18 @@
                 if (userRoleBadge) userRoleBadge.innerText = 'Pegawai Internal DEN';
             }
 
-            loadSelectedRoomData();
-            renderInteractiveSlots();
-            checkDirectETicketMode();
-        });
+            const params = new URLSearchParams(window.location.search);
+            const dateInput = document.getElementById('dateInput');
+            const todayStr = getTodayISODate();
+            dateInput.min = todayStr;
+            dateInput.value = params.get('date') || todayStr;
 
-        // Auto-sync jika admin mengedit foto ruangan saat halaman reservasi terbuka
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'customRoomsData') {
-                loadSelectedRoomData();
-            }
+            const hourParam = params.get('hour');
+            const preselectH = hourParam ? parseInt(hourParam.split(':')[0], 10) : null;
+
+            await loadSelectedRoomData();
+            await fetchOccupiedHoursForSelectedDate(preselectH);
+            await checkDirectETicketMode();
         });
 
         function handleSlotClick(hour) {
@@ -592,6 +690,8 @@
             const endStr = `${String(selectionEnd).padStart(2, '0')}:59`;
             const duration = (selectionEnd - selectionStart) + 1;
             return {
+                startStr,
+                endStr,
                 text: `${startStr} - ${endStr} WIB`,
                 summary: `${startStr} - ${endStr} WIB (${duration} Jam)`
             };
@@ -712,46 +812,101 @@
 
                 c3.className = "w-10 h-10 rounded-full bg-esdmNavy text-white font-bold flex items-center justify-center text-xs shadow-md";
                 progress.style.width = "100%";
+            }
+        }
 
-                const savedName = localStorage.getItem('profileName') || 'Amalia Zuliasri';
-                const savedUnit = localStorage.getItem('profileUnit') || 'Sekretariat DEN';
-                const savedPos = localStorage.getItem('profilePos') || 'Staf Analis Kebijakan';
-                const savedEmail = localStorage.getItem('profileEmail') || 'amalia@esdm.go.id';
+        async function submitBookingToSupabase() {
+            const btn = document.getElementById('btnSubmitBooking');
+            const params = new URLSearchParams(window.location.search);
+            const roomId = currentRoomObj ? currentRoomObj.id_ruang : (params.get('id') || '4.1');
 
-                const roomTitle = document.getElementById('roomTitle').innerText;
-                const roomCapText = document.getElementById('roomCapacity').innerText.replace('Kapasitas: ', '');
-                const floorText = document.getElementById('roomFloorBadge').innerText;
-                const agenda = document.getElementById('agendaInput').value;
-                const date = document.getElementById('dateInput').value;
-                const participants = document.getElementById('participantsInput').value;
-                const timeData = getFormattedTimeRange();
+            const savedName = localStorage.getItem('profileName') || 'Pengguna';
+            const savedEmail = localStorage.getItem('profileEmail') || 'user@esdm.go.id';
+            const savedUnit = localStorage.getItem('profileUnit') || 'Sekretariat DEN';
 
-                const checkedFacs = Array.from(document.querySelectorAll('input[name="facilityOpt"]:checked')).map(cb => cb.value);
-                const facListText = checkedFacs.length > 0 ? "• " + checkedFacs.join("<br>• ") : "- Tidak ada permintaan fasilitas tambahan -";
+            const agenda = document.getElementById('agendaInput').value.trim();
+            const dateVal = document.getElementById('dateInput').value;
+            const participantsVal = parseInt(document.getElementById('participantsInput').value, 10) || 1;
+            const timeData = getFormattedTimeRange();
+            const checkedFacs = Array.from(document.querySelectorAll('input[name="facilityOpt"]:checked')).map(cb => cb.value);
 
-                document.getElementById('summaryApplicant').innerText = savedName;
-                document.getElementById('summaryUnit').innerText = savedUnit;
-                document.getElementById('summaryPos').innerText = savedPos;
-                document.getElementById('summaryEmail').innerText = savedEmail;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan Reservasi...';
 
-                document.getElementById('summaryRoom').innerText = roomTitle;
-                document.getElementById('summaryFloor').innerText = floorText;
-                document.getElementById('summaryCap').innerText = roomCapText;
-                document.getElementById('summaryParticipants').innerText = `${participants} Orang`;
+            try {
+                // Pastikan user tercatat di tabel pengguna (untuk relasi foreign key)
+                let userId = null;
+                const { data: userRec } = await db
+                    .from('pengguna')
+                    .select('id_pengguna')
+                    .eq('email', savedEmail)
+                    .maybeSingle();
+                if (userRec) userId = userRec.id_pengguna;
 
-                document.getElementById('summaryAgenda').innerText = agenda;
-                document.getElementById('summaryDate').innerText = date;
-                document.getElementById('summaryTime').innerText = timeData ? timeData.text : '-';
-                document.getElementById('summaryFacilities').innerHTML = facListText;
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                const newReservationId = `#SM-${new Date().getFullYear()}-${randomNum}`;
+                const validationCode = `ESDM-${Date.now().toString().slice(-6)}`;
 
-                document.getElementById('summarySignatureName').innerText = savedName;
-                document.getElementById('summarySignatureUnit').innerText = savedUnit;
+                // 1. Insert ke tabel reservasi
+                const newBookingPayload = {
+                    id_reservasi: newReservationId,
+                    id_pengguna: userId,
+                    id_ruang: roomId,
+                    nama_pengguna: savedName,
+                    email_pengguna: savedEmail,
+                    unit_kerja: savedUnit,
+                    agenda: agenda,
+                    tanggal_rapat: dateVal,
+                    jam_mulai: timeData.startStr,
+                    jam_selesai: timeData.endStr,
+                    jumlah_peserta: participantsVal,
+                    fasilitas_tambahan: checkedFacs.join(', '),
+                    status: 'Terjadwal'
+                };
+
+                const { error: resErr } = await db
+                    .from('reservasi')
+                    .insert([newBookingPayload]);
+
+                if (resErr) throw resErr;
+
+                // 2. Insert ke tabel dokumen jika ada file PDF nota dinas yang dilampirkan
+                if (uploadedPdfFile) {
+                    await db.from('dokumen').insert([{
+                        id_reservasi: newReservationId,
+                        nama_file: uploadedPdfFile.name,
+                        ukuran_file: `${(uploadedPdfFile.size / 1024).toFixed(1)} KB`,
+                        path_file: `uploads/${newReservationId}_${uploadedPdfFile.name}`
+                    }]);
+                }
+
+                // 3. Insert ke tabel e_ticket
+                await db.from('e_ticket').insert([{
+                    id_reservasi: newReservationId,
+                    kode_validasi: validationCode
+                }]);
+
+                // Render E-Ticket pada Tahap 3
+                populateTicketView({
+                    ...newBookingPayload,
+                    ruang: currentRoomObj,
+                    e_ticket: [{ kode_validasi: validationCode, diterbitkan_pada: new Date().toISOString() }]
+                });
+
+                goToStep(3);
+            } catch (err) {
+                console.error('Gagal menyimpan reservasi:', err);
+                alert('Gagal menyimpan pengajuan reservasi ke database Supabase. Silakan coba lagi.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Konfirmasi & Ajukan Reservasi <i class="fa-solid fa-arrow-right text-[10px]"></i>';
             }
         }
 
         function handleFileSelected(event) {
             const file = event.target.files[0];
             if (file) {
+                uploadedPdfFile = file;
                 document.getElementById('fileNameDisplay').innerText = file.name;
                 document.getElementById('fileStatus').classList.remove('hidden');
             }
