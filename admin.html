@@ -36,27 +36,16 @@
     </script>
 
     <style>
-        @view-transition {
-            navigation: auto;
-        }
-
         body {
-            opacity: 1;
-            transform: translateY(0);
-            transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 1 !important;
+            transform: none !important;
         }
 
-        body.page-leaving {
-            opacity: 0;
-            transform: translateY(-6px);
-        }
-
-        /* Kunci total scroll latar belakang saat ada pop-up aktif */
+        /* Kunci scroll latar belakang saat ada pop-up aktif */
         html.modal-open,
         body.modal-open {
             overflow: hidden !important;
             height: 100vh !important;
-            touch-action: none;
         }
 
         body.modal-open {
@@ -67,7 +56,7 @@
         }
 
         #leftSidebar {
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
         }
 
@@ -81,7 +70,7 @@
         #sidebarBackdrop {
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.28s ease;
+            transition: opacity 0.2s ease;
         }
 
         #sidebarBackdrop.active {
@@ -89,14 +78,13 @@
             pointer-events: auto;
         }
 
-        /* Backdrop & pop-up terkunci tanpa scroll */
+        /* Backdrop & pop-up: latar belakang terkunci, isi modal bisa di-scroll */
         .modal-backdrop {
             display: none;
             opacity: 0;
             pointer-events: none;
             overflow: hidden;
-            touch-action: none;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.18s ease;
         }
 
         .modal-backdrop.active {
@@ -106,11 +94,12 @@
         }
 
         .modal-card {
-            transform: scale(0.96);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: scale(0.97);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
             max-height: calc(100vh - 2rem);
-            overflow: hidden;
-            touch-action: none;
+            overflow-y: auto;
+            overflow-x: hidden;
+            touch-action: pan-y;
         }
 
         .modal-backdrop.active .modal-card {
@@ -118,7 +107,7 @@
         }
     </style>
 </head>
-<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex page-ready">
+<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
 
     <!-- BACKDROP SIDEBAR -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 lg:hidden"></div>
@@ -717,8 +706,8 @@
                     </div>
                     <span id="reportRowCounter" class="text-[11px] font-bold bg-white/10 px-2.5 py-1 rounded-lg">0 Data</span>
                 </div>
-                <div class="overflow-hidden">
-                    <table id="monthlyReportTable" class="w-full text-left text-xs">
+                <div class="overflow-x-auto">
+                    <table id="monthlyReportTable" class="w-full text-left text-xs min-w-[680px]">
                         <thead class="bg-slate-50 text-gray-600 font-bold border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">ID BOOKING</th>
@@ -761,6 +750,22 @@
         let selectedPhotoFile = null;
         let savedScrollY = 0;
 
+        function forceUnlockPage() {
+            const htmlEl = document.documentElement;
+            const bodyEl = document.body;
+            htmlEl.classList.remove('modal-open');
+            bodyEl.classList.remove('modal-open', 'page-leaving');
+            bodyEl.style.position = '';
+            bodyEl.style.top = '';
+            bodyEl.style.left = '';
+            bodyEl.style.right = '';
+            bodyEl.style.width = '';
+            bodyEl.style.overflow = '';
+            bodyEl.style.height = '';
+            bodyEl.style.opacity = '1';
+            bodyEl.style.transform = 'none';
+        }
+
         function syncBodyScrollLock() {
             const anyModalActive = document.querySelectorAll('.modal-backdrop.active').length > 0;
             const htmlEl = document.documentElement;
@@ -774,30 +779,19 @@
                     bodyEl.classList.add('modal-open');
                 }
             } else if (bodyEl.classList.contains('modal-open')) {
-                htmlEl.classList.remove('modal-open');
-                bodyEl.classList.remove('modal-open');
-                bodyEl.style.top = '';
-                window.scrollTo(0, savedScrollY);
+                const restoreY = savedScrollY;
+                forceUnlockPage();
+                requestAnimationFrame(() => window.scrollTo(0, restoreY));
             }
         }
-
-        document.addEventListener('wheel', (e) => {
-            if (document.body.classList.contains('modal-open')) {
-                e.preventDefault();
-            }
-        }, { passive: false });
-
-        document.addEventListener('touchmove', (e) => {
-            if (document.body.classList.contains('modal-open')) {
-                e.preventDefault();
-            }
-        }, { passive: false });
 
         function setModalState(modalId, open) {
             const modal = document.getElementById(modalId);
             if (!modal) return;
             if (open) {
                 modal.classList.add('active');
+                const card = modal.querySelector('.modal-card');
+                if (card) card.scrollTop = 0;
             } else {
                 modal.classList.remove('active');
             }
@@ -810,13 +804,6 @@
                 syncBodyScrollLock();
             }
         });
-
-        function resetPageVisibility() {
-            document.body.classList.remove('page-leaving');
-            document.body.classList.add('page-ready');
-            document.body.style.opacity = '1';
-            document.body.style.transform = 'translateY(0)';
-        }
 
         function cleanRoomName(rawName, fallbackId) {
             const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
@@ -846,28 +833,28 @@
             }
         }
 
-        function setupSmoothNavigation() {
-            resetPageVisibility();
+        function setupNavigationRecovery() {
+            forceUnlockPage();
 
             window.addEventListener('pageshow', () => {
-                resetPageVisibility();
-                syncBodyScrollLock();
+                forceUnlockPage();
+                document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
+            });
+
+            window.addEventListener('popstate', () => {
+                forceUnlockPage();
+                document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
             });
 
             document.querySelectorAll('a.nav-link').forEach(link => {
                 link.addEventListener('click', (e) => {
                     const href = link.getAttribute('href');
                     if (!href || href.startsWith('#') || link.target === '_blank') return;
+                    forceUnlockPage();
                     if (window.location.pathname.endsWith(href)) {
                         e.preventDefault();
                         if (window.innerWidth < 1024) toggleSidebar(false);
-                        return;
                     }
-                    e.preventDefault();
-                    document.body.classList.add('page-leaving');
-                    setTimeout(() => {
-                        window.location.href = href;
-                    }, 150);
                 });
             });
         }
@@ -881,11 +868,9 @@
         }
 
         function handleLogout() {
+            forceUnlockPage();
             localStorage.clear();
-            document.body.classList.add('page-leaving');
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 150);
+            window.location.href = 'index.html';
         }
 
         function getTodayISODate() {
@@ -980,7 +965,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            setupSmoothNavigation();
+            setupNavigationRecovery();
             updateLiveClock();
             setInterval(updateLiveClock, 15000);
 
@@ -1921,7 +1906,6 @@
             let currentY = 33;
             const headers = [['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Pemohon', 'Waktu', 'Status', 'Keterangan']];
 
-            // Bagian 1: Lantai 4
             doc.setFontSize(10);
             doc.setTextColor(26, 54, 93);
             doc.text(`Bagian A — Rekapitulasi Lantai 4 (${lt4Records.length} Data)`, 14, currentY);
@@ -1941,7 +1925,6 @@
 
             currentY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : currentY + 18) + 8;
 
-            // Bagian 2: Lantai 5
             doc.setFontSize(10);
             doc.setTextColor(26, 54, 93);
             doc.text(`Bagian B — Rekapitulasi Lantai 5 (${lt5Records.length} Data)`, 14, currentY);
