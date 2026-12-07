@@ -41,14 +41,9 @@
         }
 
         body {
-            opacity: 0;
-            transform: translateY(8px);
-            transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        body.page-ready {
             opacity: 1;
             transform: translateY(0);
+            transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         body.page-leaving {
@@ -79,28 +74,33 @@
             pointer-events: auto;
         }
 
+        /* Modal selalu terkunci di viewport saat aktif */
         .modal-backdrop {
+            display: none;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.24s ease;
+            transition: opacity 0.2s ease;
         }
 
         .modal-backdrop.active {
+            display: flex;
             opacity: 1;
             pointer-events: auto;
         }
 
         .modal-card {
-            transform: scale(0.95) translateY(8px);
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: scale(0.96);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
         }
 
         .modal-backdrop.active .modal-card {
-            transform: scale(1) translateY(0);
+            transform: scale(1);
         }
     </style>
 </head>
-<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
+<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex page-ready">
 
     <!-- BACKDROP SIDEBAR -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 lg:hidden"></div>
@@ -176,7 +176,7 @@
 
         <!-- KELUAR SISTEM -->
         <div class="w-72 p-4 border-t border-white/10">
-            <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all">
+            <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all cursor-pointer">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 <span>Keluar Sistem</span>
             </button>
@@ -480,11 +480,11 @@
     </div>
 
     <!-- MODAL POPUP: TAMBAH / EDIT PENGGUNA & MULTI-ADMIN -->
-    <div id="userModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4 my-8">
+    <div id="userModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
                 <h3 id="userModalTitle" class="text-sm font-extrabold text-esdmNavy">Tambah Akun Pengguna / Administrator</h3>
-                <button type="button" onclick="closeUserModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors">
+                <button type="button" onclick="closeUserModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -535,19 +535,19 @@
                 </div>
 
                 <div class="pt-3 flex justify-end gap-2 border-t border-gray-100">
-                    <button type="button" onclick="closeUserModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200">Batal</button>
-                    <button type="submit" id="btnSaveUserSubmit" class="px-5 py-2 rounded-xl bg-esdmNavy text-white font-bold text-xs hover:bg-esdmBlue shadow-sm">Simpan Akun</button>
+                    <button type="button" onclick="closeUserModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 cursor-pointer">Batal</button>
+                    <button type="submit" id="btnSaveUserSubmit" class="px-5 py-2 rounded-xl bg-esdmNavy text-white font-bold text-xs hover:bg-esdmBlue shadow-sm cursor-pointer">Simpan Akun</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL POPUP: TAMBAH & EDIT RUANGAN -->
-    <div id="roomModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="modal-card bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4 my-8">
+    <div id="roomModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
                 <h3 id="modalTitle" class="text-sm font-extrabold text-esdmNavy">Tambah Ruangan Baru</h3>
-                <button type="button" onclick="closeRoomModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors">
+                <button type="button" onclick="closeRoomModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -574,7 +574,6 @@
                     </div>
                 </div>
 
-                <!-- PENGATURAN FASILITAS RUANGAN -->
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1.5">Fasilitas Ruangan <span class="text-red-500">*</span></label>
                     <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-gray-200">
@@ -605,7 +604,6 @@
                     </div>
                 </div>
 
-                <!-- UPLOAD FOTO RUANGAN -->
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1">Foto Ruangan <span class="text-red-500">*</span></label>
                     
@@ -616,7 +614,7 @@
                             <img id="roomPhotoPreview" src="" alt="Preview Ruangan" class="w-full h-32 object-cover rounded-lg border border-gray-200 shadow-sm mx-auto">
                         </div>
 
-                        <button type="button" onclick="document.getElementById('inputRoomFile').click()" class="bg-white border border-gray-300 text-esdmNavy font-bold px-4 py-2 rounded-xl text-xs hover:bg-gray-100 transition-colors inline-flex items-center gap-2 shadow-xs">
+                        <button type="button" onclick="document.getElementById('inputRoomFile').click()" class="bg-white border border-gray-300 text-esdmNavy font-bold px-4 py-2 rounded-xl text-xs hover:bg-gray-100 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer">
                             <i class="fa-solid fa-camera text-esdmYellow"></i> <span id="uploadBtnLabel">Pilih Foto dari Perangkat / Galeri</span>
                         </button>
                         <p class="text-[10px] text-gray-400 mt-1.5">Format didukung: JPG, PNG, WEBP</p>
@@ -624,21 +622,21 @@
                 </div>
 
                 <div class="pt-3 flex justify-end gap-2 border-t border-gray-100">
-                    <button type="button" onclick="closeRoomModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 transition-colors">Batal</button>
-                    <button type="submit" id="btnSaveRoomSubmit" class="px-5 py-2 rounded-xl bg-esdmNavy text-white font-bold text-xs hover:bg-esdmBlue transition-colors shadow-sm">Simpan Ruangan</button>
+                    <button type="button" onclick="closeRoomModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 transition-colors cursor-pointer">Batal</button>
+                    <button type="submit" id="btnSaveRoomSubmit" class="px-5 py-2 rounded-xl bg-esdmNavy text-white font-bold text-xs hover:bg-esdmBlue transition-colors shadow-sm cursor-pointer">Simpan Ruangan</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL PEMBATALAN OLEH ADMINISTRATOR -->
-    <div id="adminCancelModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div id="adminCancelModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
         <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
                 <h3 class="text-sm font-extrabold text-red-600 flex items-center gap-2">
                     <i class="fa-solid fa-ban"></i> Batalkan Jadwal (Otoritas Administrator)
                 </h3>
-                <button type="button" onclick="closeAdminCancelModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors">
+                <button type="button" onclick="closeAdminCancelModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -655,22 +653,25 @@
                     <textarea id="adminCancelReason" rows="3" required placeholder="Contoh: Pembatalan mendadak atas permintaan pemohon / penyesuaian agenda" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500 focus:bg-white"></textarea>
                 </div>
                 <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
-                    <button type="button" onclick="closeAdminCancelModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200">Tutup</button>
-                    <button type="submit" id="btnAdminCancelSubmit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm">Batalkan Jadwal</button>
+                    <button type="button" onclick="closeAdminCancelModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 cursor-pointer">Tutup</button>
+                    <button type="submit" id="btnAdminCancelSubmit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm cursor-pointer">Batalkan Jadwal</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL LAPORAN BULANAN -->
-    <div id="monthlyReportModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="modal-card bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl border border-gray-100 space-y-5 my-8">
+    <!-- MODAL LAPORAN BULANAN (TERBAGI PER LANTAI) -->
+    <div id="monthlyReportModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl border border-gray-100 space-y-5">
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <div>
-                    <h3 class="text-base font-extrabold text-esdmNavy"><i class="fa-solid fa-file-lines text-esdmYellow mr-2"></i> Laporan Bulanan Penggunaan Ruang Rapat</h3>
-                    <p class="text-[11px] text-gray-500">Pilih semua ruangan atau centang ruangan tertentu untuk mengunduh laporan PDF langsung atau CSV.</p>
+                <div class="flex items-center gap-3">
+                    <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-9 h-9 object-contain shrink-0">
+                    <div>
+                        <h3 class="text-base font-extrabold text-esdmNavy">Laporan Bulanan Penggunaan Ruang Rapat</h3>
+                        <p class="text-[11px] text-gray-500">Rekapitulasi terbagi per lantai (Lantai 4 & Lantai 5) dengan logo ESDM pada PDF.</p>
+                    </div>
                 </div>
-                <button type="button" onclick="closeMonthlyReportModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center">
+                <button type="button" onclick="closeMonthlyReportModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -689,9 +690,12 @@
 
             <div id="reportPrintArea" class="border border-gray-200 rounded-xl overflow-hidden">
                 <div class="bg-esdmNavy text-white px-4 py-3 flex justify-between items-center">
-                    <div>
-                        <h4 id="reportHeaderTitle" class="text-xs font-bold uppercase tracking-wider">Rekapitulasi Penggunaan Ruang Rapat</h4>
-                        <p class="text-[10px] text-esdmYellow">BPSDM ESDM — Kementerian Energi dan Sumber Daya Mineral</p>
+                    <div class="flex items-center gap-3">
+                        <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-8 h-8 object-contain bg-white rounded-lg p-1 shrink-0">
+                        <div>
+                            <h4 id="reportHeaderTitle" class="text-xs font-bold uppercase tracking-wider">Rekapitulasi Penggunaan Ruang Rapat</h4>
+                            <p class="text-[10px] text-esdmYellow">BPSDM ESDM — Kementerian Energi dan Sumber Daya Mineral</p>
+                        </div>
                     </div>
                     <span id="reportRowCounter" class="text-[11px] font-bold bg-white/10 px-2.5 py-1 rounded-lg">0 Data</span>
                 </div>
@@ -700,6 +704,7 @@
                         <thead class="bg-slate-50 text-gray-600 font-bold border-b border-gray-200 sticky top-0">
                             <tr>
                                 <th class="py-2.5 px-3">ID BOOKING</th>
+                                <th class="py-2.5 px-3">LANTAI</th>
                                 <th class="py-2.5 px-3">TANGGAL</th>
                                 <th class="py-2.5 px-3">RUANGAN</th>
                                 <th class="py-2.5 px-3">AGENDA RAPAT</th>
@@ -715,14 +720,14 @@
             </div>
 
             <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-gray-100">
-                <button type="button" onclick="closeMonthlyReportModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 transition-colors">
+                <button type="button" onclick="closeMonthlyReportModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 transition-colors cursor-pointer">
                     Tutup
                 </button>
                 <div class="flex flex-wrap gap-2.5">
-                    <button type="button" onclick="downloadReportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
+                    <button type="button" onclick="downloadReportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm cursor-pointer">
                         <i class="fa-solid fa-file-excel"></i> Unduh CSV / Excel
                     </button>
-                    <button type="button" onclick="downloadReportPDF()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
+                    <button type="button" onclick="downloadReportPDF()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm cursor-pointer">
                         <i class="fa-solid fa-file-pdf text-esdmYellow"></i> Unduh Laporan PDF (.PDF)
                     </button>
                 </div>
@@ -736,6 +741,37 @@
         let allUsersCache = [];
         let currentUploadedImgData = '';
         let selectedPhotoFile = null;
+
+        function syncBodyScrollLock() {
+            const anyModalActive = document.querySelectorAll('.modal-backdrop.active').length > 0;
+            document.documentElement.style.overflow = anyModalActive ? 'hidden' : '';
+            document.body.style.overflow = anyModalActive ? 'hidden' : '';
+        }
+
+        function setModalState(modalId, open) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            if (open) {
+                modal.classList.add('active');
+            } else {
+                modal.classList.remove('active');
+            }
+            syncBodyScrollLock();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
+                syncBodyScrollLock();
+            }
+        });
+
+        function resetPageVisibility() {
+            document.body.classList.remove('page-leaving');
+            document.body.classList.add('page-ready');
+            document.body.style.opacity = '1';
+            document.body.style.transform = 'translateY(0)';
+        }
 
         function cleanRoomName(rawName, fallbackId) {
             const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
@@ -766,8 +802,11 @@
         }
 
         function setupSmoothNavigation() {
-            requestAnimationFrame(() => {
-                document.body.classList.add('page-ready');
+            resetPageVisibility();
+
+            window.addEventListener('pageshow', () => {
+                resetPageVisibility();
+                syncBodyScrollLock();
             });
 
             document.querySelectorAll('a.nav-link').forEach(link => {
@@ -783,7 +822,7 @@
                     document.body.classList.add('page-leaving');
                     setTimeout(() => {
                         window.location.href = href;
-                    }, 230);
+                    }, 150);
                 });
             });
         }
@@ -801,7 +840,7 @@
             document.body.classList.add('page-leaving');
             setTimeout(() => {
                 window.location.href = 'index.html';
-            }, 230);
+            }, 150);
         }
 
         function getTodayISODate() {
@@ -854,10 +893,10 @@
                             <p class="text-[10px] text-gray-500">Diajukan: ${reqTime} WIB</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="rejectPasswordRequest(${idx})" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 font-bold text-[11px] transition-colors">
+                            <button type="button" onclick="rejectPasswordRequest(${idx})" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 font-bold text-[11px] transition-colors cursor-pointer">
                                 Tolak
                             </button>
-                            <button type="button" onclick="acceptPasswordRequest(${idx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 transition-colors shadow-xs">
+                            <button type="button" onclick="acceptPasswordRequest(${idx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 transition-colors shadow-xs cursor-pointer">
                                 <i class="fa-solid fa-check"></i> Accept
                             </button>
                         </div>
@@ -1043,11 +1082,11 @@
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             <div class="flex items-center justify-center gap-1.5">
-                                <button type="button" onclick="editUserModal('${encodeURIComponent(email)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-blue-50 text-blue-700 font-semibold text-[11px] transition-colors" title="Edit Profil & Sandi User">
+                                <button type="button" onclick="editUserModal('${encodeURIComponent(email)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-blue-50 text-blue-700 font-semibold text-[11px] transition-colors cursor-pointer" title="Edit Profil & Sandi User">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit
                                 </button>
                                 ${isSelf ? '' : `
-                                <button type="button" onclick="deleteUserAccount('${encodeURIComponent(email)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-red-50 text-red-600 text-[11px] transition-colors" title="Hapus Akun">
+                                <button type="button" onclick="deleteUserAccount('${encodeURIComponent(email)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-red-50 text-red-600 text-[11px] transition-colors cursor-pointer" title="Hapus Akun">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>`}
                             </div>
@@ -1092,7 +1131,7 @@
             document.getElementById('inputUserPassword').required = true;
             document.getElementById('pwdRequiredMark').classList.remove('hidden');
             document.getElementById('pwdHelpHint').classList.add('hidden');
-            document.getElementById('userModal').classList.add('active');
+            setModalState('userModal', true);
         }
 
         function editUserModal(encodedEmail) {
@@ -1113,11 +1152,11 @@
             document.getElementById('inputUserPassword').required = false;
             document.getElementById('pwdRequiredMark').classList.add('hidden');
             document.getElementById('pwdHelpHint').classList.remove('hidden');
-            document.getElementById('userModal').classList.add('active');
+            setModalState('userModal', true);
         }
 
         function closeUserModal() {
-            document.getElementById('userModal').classList.remove('active');
+            setModalState('userModal', false);
         }
 
         async function saveUserForm(event) {
@@ -1243,11 +1282,11 @@
             document.getElementById('adminCancelInfoTitle').innerText = `${bookingId} — ${item.agenda}`;
             document.getElementById('adminCancelInfoSub').innerText = `${roomName} · ${formatIndoDate(item.tanggal_rapat)} (${item.jam_mulai} - ${item.jam_selesai} WIB) · Pemohon: ${item.nama_pengguna}`;
             document.getElementById('adminCancelReason').value = '';
-            document.getElementById('adminCancelModal').classList.add('active');
+            setModalState('adminCancelModal', true);
         }
 
         function closeAdminCancelModal() {
-            document.getElementById('adminCancelModal').classList.remove('active');
+            setModalState('adminCancelModal', false);
         }
 
         async function submitAdminCancel(event) {
@@ -1328,10 +1367,10 @@
                             </div>
                         </div>
                         <div class="pt-2 mt-2 border-t border-gray-200 flex justify-end gap-1.5">
-                            <button type="button" onclick="editRoom('${room.id_ruang}')" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-50 transition-colors" title="Edit Ruangan">
+                            <button type="button" onclick="editRoom('${room.id_ruang}')" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer" title="Edit Ruangan">
                                 <i class="fa-solid fa-pen-to-square"></i> Edit
                             </button>
-                            <button type="button" onclick="deleteRoom('${room.id_ruang}')" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-red-600 hover:bg-red-50 transition-colors" title="Hapus Ruangan">
+                            <button type="button" onclick="deleteRoom('${room.id_ruang}')" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-red-600 hover:bg-red-50 transition-colors cursor-pointer" title="Hapus Ruangan">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -1412,7 +1451,7 @@
 
                     let statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">● Terkonfirmasi</span>`;
                     if (isPending) {
-                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]"><i class="fa-solid fa-lock text-[9px]"></i> Lock (Menunggu ACC)</span>`;
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]"><i class="fa-solid fa-lock text-[9px]"></i> Lock</span>`;
                     } else if (isCanceled) {
                         statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold text-[10px]"><i class="fa-solid fa-ban text-[9px]"></i> Dibatalkan</span>`;
                     } else if (isExpired) {
@@ -1426,28 +1465,28 @@
                     let actionButtonsHtml = '';
                     if (isPending) {
                         actionButtonsHtml = `
-                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors shadow-xs">
+                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors shadow-xs cursor-pointer">
                                 <i class="fa-solid fa-check"></i> ACC
                             </button>
-                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors">
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
                                 Batal
                             </button>
                         `;
                     } else if (isCanceled || isExpired) {
                         actionButtonsHtml = `
-                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-esdmNavy text-esdmNavy hover:text-white font-bold text-[10px] transition-colors" title="Aktifkan Kembali / ACC">
+                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-esdmNavy text-esdmNavy hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Aktifkan Kembali / ACC">
                                 Pulihkan
                             </button>
-                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors" title="Hapus Permanen">
+                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Hapus Permanen">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         `;
                     } else {
                         actionButtonsHtml = `
-                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors">
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
                                 Batalkan
                             </button>
-                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors" title="Hapus Permanen">
+                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Hapus Permanen">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         `;
@@ -1522,11 +1561,11 @@
 
             document.getElementById('roomPhotoPreviewBox').classList.add('hidden');
             document.getElementById('uploadBtnLabel').innerText = 'Pilih Foto dari Perangkat / Galeri';
-            document.getElementById('roomModal').classList.add('active');
+            setModalState('roomModal', true);
         }
 
         function closeRoomModal() {
-            document.getElementById('roomModal').classList.remove('active');
+            setModalState('roomModal', false);
         }
 
         function editRoom(roomId) {
@@ -1556,7 +1595,7 @@
                 document.getElementById('uploadBtnLabel').innerText = 'Ganti Foto Ruangan';
             }
 
-            document.getElementById('roomModal').classList.add('active');
+            setModalState('roomModal', true);
         }
 
         async function deleteRoom(roomId) {
@@ -1669,21 +1708,22 @@
             document.getElementById('reportHeaderTitle').innerText = `Rekapitulasi Penggunaan Ruang Rapat — ${monthTitle}`;
 
             allRoomsCache.forEach(room => {
+                const floorTag = room.lantai === 'lantai5' ? 'Lt. 5' : 'Lt. 4';
                 container.innerHTML += `
                     <label class="flex items-center gap-2 bg-white p-2 rounded-lg border border-gray-200 cursor-pointer text-[11px] font-medium text-gray-700">
                         <input type="checkbox" name="reportRoomItem" value="${room.id_ruang}" checked onchange="handleReportRoomCheckChange()" class="w-3.5 h-3.5 rounded text-esdmNavy">
-                        <span class="truncate">${room.nama_ruang}</span>
+                        <span class="truncate">${room.nama_ruang} (${floorTag})</span>
                     </label>
                 `;
             });
 
             document.getElementById('selectAllReportRooms').checked = true;
             renderMonthlyReportTable();
-            document.getElementById('monthlyReportModal').classList.add('active');
+            setModalState('monthlyReportModal', true);
         }
 
         function closeMonthlyReportModal() {
-            document.getElementById('monthlyReportModal').classList.remove('active');
+            setModalState('monthlyReportModal', false);
         }
 
         function toggleAllReportRooms(masterCheckbox) {
@@ -1700,9 +1740,15 @@
             renderMonthlyReportTable();
         }
 
+        function getRoomFloorKey(roomId) {
+            const found = allRoomsCache.find(rm => String(rm.id_ruang) === String(roomId));
+            if (found && found.lantai) return found.lantai;
+            return String(roomId).startsWith('5') ? 'lantai5' : 'lantai4';
+        }
+
         function getFilteredReportRecords() {
             const selectedRoomIds = Array.from(document.querySelectorAll('input[name="reportRoomItem"]:checked')).map(cb => cb.value);
-            return allReservationsCache.filter(rec => selectedRoomIds.includes(rec.id_ruang));
+            return allReservationsCache.filter(rec => selectedRoomIds.includes(String(rec.id_ruang)));
         }
 
         function renderMonthlyReportTable() {
@@ -1710,21 +1756,26 @@
             const tbody = document.getElementById('monthlyReportTableBody');
             const counter = document.getElementById('reportRowCounter');
 
-            counter.innerText = `${records.length} Data`;
+            const lt4Count = records.filter(r => getRoomFloorKey(r.id_ruang) === 'lantai4').length;
+            const lt5Count = records.filter(r => getRoomFloorKey(r.id_ruang) === 'lantai5').length;
+
+            counter.innerText = `${records.length} Data (Lt. 4: ${lt4Count} · Lt. 5: ${lt5Count})`;
             tbody.innerHTML = '';
 
             if (records.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="py-6 text-center text-gray-400 text-xs">Tidak ada data reservasi untuk ruangan yang dipilih.</td>
+                        <td colspan="8" class="py-6 text-center text-gray-400 text-xs">Tidak ada data reservasi untuk ruangan yang dipilih.</td>
                     </tr>
                 `;
                 return;
             }
 
             records.forEach(rec => {
-                const roomObj = allRoomsCache.find(r => r.id_ruang === rec.id_ruang);
+                const roomObj = allRoomsCache.find(r => String(r.id_ruang) === String(rec.id_ruang));
                 const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${rec.id_ruang}`;
+                const floorKey = getRoomFloorKey(rec.id_ruang);
+                const floorLabel = floorKey === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
                 const applicantName = rec.nama_pengguna || 'Pemohon';
                 const statusLower = (rec.status || '').toLowerCase();
                 const statusClass = statusLower === 'dibatalkan'
@@ -1734,6 +1785,7 @@
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-3 font-bold text-esdmNavy">${rec.id_reservasi}</td>
+                        <td class="py-2.5 px-3 font-semibold text-gray-700">${floorLabel}</td>
                         <td class="py-2.5 px-3 text-gray-600">${formatIndoDate(rec.tanggal_rapat)}</td>
                         <td class="py-2.5 px-3 font-semibold text-gray-800">${roomName}</td>
                         <td class="py-2.5 px-3 text-gray-700">${rec.agenda}</td>
@@ -1745,7 +1797,47 @@
             });
         }
 
-        function downloadReportPDF() {
+        function loadLogoForPdf(src) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = function() {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.naturalWidth || 120;
+                        canvas.height = img.naturalHeight || 120;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        resolve({
+                            dataUrl: canvas.toDataURL('image/png'),
+                            width: canvas.width,
+                            height: canvas.height
+                        });
+                    } catch (_) {
+                        resolve(null);
+                    }
+                };
+                img.onerror = () => resolve(null);
+                img.src = src;
+            });
+        }
+
+        function mapRecordToPdfRow(r) {
+            const roomObj = allRoomsCache.find(rm => String(rm.id_ruang) === String(r.id_ruang));
+            const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${r.id_ruang}`;
+            return [
+                r.id_reservasi,
+                formatIndoDate(r.tanggal_rapat),
+                roomName,
+                r.agenda,
+                `${r.nama_pengguna || 'Pemohon'}${r.unit_kerja ? ' (' + r.unit_kerja + ')' : ''}`,
+                `${r.jam_mulai} - ${r.jam_selesai} WIB`,
+                r.status || 'Terjadwal',
+                r.alasan_batal || '-'
+            ];
+        }
+
+        async function downloadReportPDF() {
             const records = getFilteredReportRecords();
             if (records.length === 0) {
                 alert('Tidak ada data laporan untuk diunduh!');
@@ -1755,39 +1847,68 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
+            const logoData = await loadLogoForPdf('img/logo-esdm.png');
+            let textStartX = 14;
+
+            if (logoData && logoData.dataUrl) {
+                const logoHeight = 15;
+                const ratio = logoData.width / (logoData.height || 1);
+                const logoWidth = Math.min(22, Math.max(12, logoHeight * ratio));
+                doc.addImage(logoData.dataUrl, 'PNG', 14, 11, logoWidth, logoHeight);
+                textStartX = 14 + logoWidth + 4;
+            }
+
             const monthTitle = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-            doc.setFontSize(14);
+            doc.setFontSize(13);
             doc.setTextColor(26, 54, 93);
-            doc.text('KEMENTERIAN ENERGI DAN SUMBER DAYA MINERAL', 14, 15);
+            doc.text('KEMENTERIAN ENERGI DAN SUMBER DAYA MINERAL', textStartX, 15);
 
-            doc.setFontSize(11);
-            doc.text(`Rekapitulasi Penggunaan Ruang Rapat BPSDM ESDM — ${monthTitle}`, 14, 22);
+            doc.setFontSize(10.5);
+            doc.text(`Rekapitulasi Penggunaan Ruang Rapat BPSDM ESDM — ${monthTitle}`, textStartX, 21);
 
-            doc.setFontSize(9);
+            doc.setFontSize(8.5);
             doc.setTextColor(100);
-            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')} WIB · Total: ${records.length} Data`, 14, 28);
+            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')} WIB · Total: ${records.length} Data (Terbagi per Lantai)`, textStartX, 26.5);
 
-            const tableRows = records.map(r => {
-                const roomObj = allRoomsCache.find(rm => rm.id_ruang === r.id_ruang);
-                const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${r.id_ruang}`;
-                return [
-                    r.id_reservasi,
-                    formatIndoDate(r.tanggal_rapat),
-                    roomName,
-                    r.agenda,
-                    `${r.nama_pengguna || 'Pemohon'}${r.unit_kerja ? ' (' + r.unit_kerja + ')' : ''}`,
-                    `${r.jam_mulai} - ${r.jam_selesai} WIB`,
-                    r.status || 'Terjadwal',
-                    r.alasan_batal || '-'
-                ];
-            });
+            const lt4Records = records.filter(r => getRoomFloorKey(r.id_ruang) === 'lantai4');
+            const lt5Records = records.filter(r => getRoomFloorKey(r.id_ruang) === 'lantai5');
+
+            let currentY = 33;
+            const headers = [['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Pemohon', 'Waktu', 'Status', 'Keterangan']];
+
+            // Bagian 1: Lantai 4
+            doc.setFontSize(10);
+            doc.setTextColor(26, 54, 93);
+            doc.text(`Bagian A — Rekapitulasi Lantai 4 (${lt4Records.length} Data)`, 14, currentY);
 
             doc.autoTable({
-                startY: 33,
-                head: [['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Pemohon', 'Waktu', 'Status', 'Keterangan']],
-                body: tableRows,
+                startY: currentY + 2.5,
+                head: headers,
+                body: lt4Records.length > 0
+                    ? lt4Records.map(mapRecordToPdfRow)
+                    : [['-', '-', '-', 'Tidak ada data reservasi Lantai 4', '-', '-', '-', '-']],
                 theme: 'grid',
                 headStyles: { fillColor: [26, 54, 93], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
+                bodyStyles: { fontSize: 8, textColor: [30, 41, 59] },
+                alternateRowStyles: { fillColor: [248, 250, 252] },
+                margin: { left: 14, right: 14 }
+            });
+
+            currentY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : currentY + 18) + 8;
+
+            // Bagian 2: Lantai 5
+            doc.setFontSize(10);
+            doc.setTextColor(26, 54, 93);
+            doc.text(`Bagian B — Rekapitulasi Lantai 5 (${lt5Records.length} Data)`, 14, currentY);
+
+            doc.autoTable({
+                startY: currentY + 2.5,
+                head: headers,
+                body: lt5Records.length > 0
+                    ? lt5Records.map(mapRecordToPdfRow)
+                    : [['-', '-', '-', 'Tidak ada data reservasi Lantai 5', '-', '-', '-', '-']],
+                theme: 'grid',
+                headStyles: { fillColor: [37, 78, 138], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
                 bodyStyles: { fontSize: 8, textColor: [30, 41, 59] },
                 alternateRowStyles: { fillColor: [248, 250, 252] },
                 margin: { left: 14, right: 14 }
@@ -1803,11 +1924,13 @@
                 return;
             }
 
-            const headers = ['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Nama Pemohon', 'Unit Kerja', 'Waktu', 'Status', 'Keterangan Pembatalan'];
+            const headers = ['Bagian / Lantai', 'ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Nama Pemohon', 'Unit Kerja', 'Waktu', 'Status', 'Keterangan Pembatalan'];
             const rows = records.map(r => {
-                const roomObj = allRoomsCache.find(rm => rm.id_ruang === r.id_ruang);
+                const roomObj = allRoomsCache.find(rm => String(rm.id_ruang) === String(r.id_ruang));
                 const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${r.id_ruang}`;
+                const floorLabel = getRoomFloorKey(r.id_ruang) === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
                 return [
+                    `"${floorLabel}"`,
                     `"${r.id_reservasi}"`,
                     `"${formatIndoDate(r.tanggal_rapat)}"`,
                     `"${roomName}"`,
