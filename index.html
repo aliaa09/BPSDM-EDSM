@@ -165,22 +165,6 @@
             return 'internal';
         }
 
-        async function hashSha256Hex(plainText) {
-            if (!window.crypto || !window.crypto.subtle) return null;
-            const encoded = new TextEncoder().encode(plainText);
-            const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
-            return Array.from(new Uint8Array(hashBuffer))
-                .map(b => b.toString(16).padStart(2, '0'))
-                .join('');
-        }
-
-        async function verifyPasswordMatch(inputPwd, storedPwd) {
-            if (!storedPwd) return false;
-            if (inputPwd === storedPwd) return true;
-            const hashedInput = await hashSha256Hex(inputPwd);
-            return hashedInput !== null && hashedInput === storedPwd.toLowerCase();
-        }
-
         function saveSessionAndRedirect(userRecord) {
             const displayName = userRecord.nama || userRecord.nama_lengkap || 'Pengguna';
             const displayAvatar = userRecord.avatar || userRecord.foto_profil || '';
@@ -203,7 +187,7 @@
             window.location.href = 'beranda.html';
         }
 
-        // LOGIN TUNGGAL VIA EMAIL RESMI ESDM & KATA SANDI
+        // LOGIN TUNGGAL VIA EMAIL RESMI ESDM & KATA SANDI (VERIFIKASI VIA RPC)
         async function handleManualLogin(event) {
             event.preventDefault();
             const btn = document.getElementById('btnLoginSubmit');
@@ -218,28 +202,16 @@
                     throw new Error('Koneksi Supabase (js/supabase-config.js) belum dimuat.');
                 }
 
-                const { data: user, error } = await db
-                    .from('pengguna')
-                    .select('*')
-                    .eq('email', email)
-                    .maybeSingle();
+                const { data, error } = await db.rpc('verifikasi_login_pengguna', {
+                    p_email: email,
+                    p_password: pwd
+                });
 
                 if (error) throw error;
 
+                const user = Array.isArray(data) && data.length > 0 ? data[0] : null;
                 if (!user) {
-                    alert('Email kedinasan belum terdaftar. Silakan hubungi Administrator untuk pendaftaran akun.');
-                    return;
-                }
-
-                const storedPassword = (user.password_hash ?? user.password ?? '').toString().trim();
-                if (!storedPassword) {
-                    alert('Kata sandi akun ini belum tersimpan di sistem. Silakan hubungi Administrator.');
-                    return;
-                }
-
-                const isValid = await verifyPasswordMatch(pwd, storedPassword);
-                if (!isValid) {
-                    alert('Kata sandi salah. Silakan periksa kembali.');
+                    alert('Email kedinasan atau kata sandi tidak sesuai. Silakan periksa kembali atau hubungi Administrator.');
                     return;
                 }
 
