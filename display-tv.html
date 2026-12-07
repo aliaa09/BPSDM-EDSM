@@ -21,9 +21,7 @@
                         esdmNavy: '#1A365D',
                         esdmBlue: '#254E8A',
                         esdmYellow: '#FEDD00',
-                        tvGreen: '#0E8A38',
-                        tvAmber: '#F59E0B',
-                        tvAmberBg: '#FFF3CD',
+                        esdmSlate: '#F8FAFC',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -34,117 +32,158 @@
     </script>
 
     <style>
+        html, body {
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+        }
+
         .tv-grid-table {
             border-collapse: collapse;
             width: 100%;
+            table-layout: fixed;
         }
+
         .tv-grid-table th,
         .tv-grid-table td {
-            border: 1.5px solid #94A3B8;
+            border: 1px solid #CBD5E1;
             vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
+
         .tv-time-col {
-            width: 125px;
-            min-width: 125px;
-            background-color: #EEF2F6;
+            width: clamp(88px, 9vw, 140px);
+            min-width: 88px;
+            background-color: #F1F5F9;
             font-weight: 700;
-            color: #1E293B;
+            color: #1A365D;
             text-align: center;
             vertical-align: middle !important;
             white-space: nowrap;
+            font-size: clamp(10px, 0.95vw, 13.5px);
+            padding: clamp(4px, 0.45vh, 8px) 6px !important;
         }
+
         .tv-slot-card {
-            background-color: #FFF4CC;
-            border-left: 4px solid #D97706;
+            background-color: #EFF6FF;
+            border-left: 4px solid #254E8A;
             border-radius: 6px;
-            padding: 8px 10px;
-            color: #111827;
-            line-height: 1.4;
+            padding: clamp(5px, 0.55vh, 9px) clamp(7px, 0.7vw, 11px);
+            color: #1E293B;
+            line-height: 1.32;
+            font-size: clamp(10px, 0.9vw, 13px);
         }
+
         .tv-slot-card.is-lock {
-            background-color: #FEF9C3;
-            border-left-color: #CA8A04;
+            background-color: #FEFCE8;
+            border-left-color: #EAB308;
         }
+
         .tv-slot-card.is-done {
-            background-color: #E2E8F0;
+            background-color: #F1F5F9;
             border-left-color: #64748B;
-            opacity: 0.85;
+            opacity: 0.9;
+        }
+
+        .tv-empty-cell {
+            padding: clamp(4px, 0.45vh, 8px);
+            background-color: #FFFFFF;
+            height: clamp(22px, 2.5vh, 36px);
+        }
+
+        @media (min-width: 1280px) {
+            .tv-empty-cell {
+                height: clamp(20px, 2.2vh, 30px);
+            }
+        }
+
+        :fullscreen .tv-compact-hide,
+        :-webkit-full-screen .tv-compact-hide {
+            display: none !important;
         }
     </style>
 </head>
-<body class="bg-slate-100 font-sans text-slate-900 min-h-screen flex flex-col">
+<body class="bg-esdmSlate font-sans text-slate-900 min-h-dvh flex flex-col justify-between">
 
     <!-- HEADER BANNER -->
-    <header class="bg-white border-b-4 border-tvGreen px-4 md:px-7 py-3 shadow-sm">
-        <div class="max-w-[1920px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <header class="bg-white border-b-4 border-esdmNavy px-3 md:px-5 py-2 shadow-xs shrink-0">
+        <div class="w-full flex flex-col xl:flex-row xl:items-center justify-between gap-2">
             <!-- KIRI: LOGO & IDENTITAS INSTANSI -->
-            <div class="flex items-center gap-3.5">
-                <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-12 h-12 md:w-14 md:h-14 object-contain shrink-0">
-                <div>
+            <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
+                <div class="w-11 h-11 md:w-12 md:h-12 xl:w-14 xl:h-14 rounded-xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center shrink-0">
+                    <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
+                </div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs md:text-sm font-black tracking-wide text-esdmNavy uppercase">
+                        <span class="font-extrabold tracking-wide text-esdmBlue uppercase truncate" style="font-size: clamp(10px, 0.92vw, 13.5px);">
                             SEKRETARIAT JENDERAL DEWAN ENERGI NASIONAL · BPSDM ESDM
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-esdmYellow/30 text-esdmNavy border border-esdmYellow font-bold shrink-0" style="font-size: clamp(9px, 0.75vw, 11px);">
+                            <span class="w-1.5 h-1.5 rounded-full bg-esdmNavy animate-pulse"></span>
                             REAL-TIME AUTO-SYNC
                         </span>
                     </div>
-                    <h1 id="tvMainTitle" class="text-lg md:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                    <h1 id="tvMainTitle" class="font-black text-esdmNavy tracking-tight leading-tight truncate" style="font-size: clamp(15px, 1.65vw, 25px);">
                         JADWAL AGENDA KEGIATAN RAPAT — LANTAI 4 & LANTAI 5
                     </h1>
-                    <p id="tvSubtitleInfo" class="text-xs md:text-sm font-semibold text-tvGreen">
+                    <p id="tvSubtitleInfo" class="font-semibold text-slate-600 truncate" style="font-size: clamp(11px, 1vw, 14.5px);">
                         Memuat tanggal hari ini...
                     </p>
                 </div>
             </div>
 
-            <!-- KANAN: SWITCHER 3 TAMPILAN LENGKAP + JAM -->
-            <div class="flex flex-wrap items-center gap-2">
+            <!-- KANAN: SWITCHER 3 TAMPILAN + FULLSCREEN + JAM -->
+            <div class="flex flex-wrap items-center gap-1.5 md:gap-2 shrink-0">
                 <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                    <button type="button" id="btnModeAll" onclick="setDisplayMode('all')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                    <button type="button" id="btnModeAll" onclick="setDisplayMode('all')" class="px-2.5 md:px-3 py-1 rounded-lg font-extrabold transition-all cursor-pointer" style="font-size: clamp(10px, 0.85vw, 12.5px);">
                         Full Lt. 4 & 5
                     </button>
-                    <button type="button" id="btnModeLt4" onclick="setDisplayMode('lantai4')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                    <button type="button" id="btnModeLt4" onclick="setDisplayMode('lantai4')" class="px-2.5 md:px-3 py-1 rounded-lg font-extrabold transition-all cursor-pointer" style="font-size: clamp(10px, 0.85vw, 12.5px);">
                         Lantai 4 Lengkap
                     </button>
-                    <button type="button" id="btnModeLt5" onclick="setDisplayMode('lantai5')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                    <button type="button" id="btnModeLt5" onclick="setDisplayMode('lantai5')" class="px-2.5 md:px-3 py-1 rounded-lg font-extrabold transition-all cursor-pointer" style="font-size: clamp(10px, 0.85vw, 12.5px);">
                         Lantai 5 Lengkap
                     </button>
                 </div>
 
-                <div class="bg-esdmNavy text-white px-3.5 py-2 rounded-xl text-right shrink-0">
-                    <div id="tvClock" class="text-sm md:text-base font-black text-esdmYellow leading-none">--:--:-- WIB</div>
-                    <div id="tvSyncStatus" class="text-[10px] text-blue-200 mt-0.5">Menyinkronkan...</div>
+                <button type="button" id="btnFullscreen" onclick="toggleFullscreenMode()" title="Mode Layar Penuh (TV)" class="px-3 py-1.5 rounded-xl bg-esdmBlue hover:bg-esdmNavy text-white font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs" style="font-size: clamp(10px, 0.85vw, 12.5px);">
+                    <i id="fullscreenIcon" class="fa-solid fa-expand text-esdmYellow"></i>
+                    <span id="fullscreenLabel">Layar Penuh</span>
+                </button>
+
+                <div class="bg-esdmNavy text-white px-3 py-1.5 rounded-xl text-right shrink-0 border border-esdmNavy">
+                    <div id="tvClock" class="font-black text-esdmYellow leading-none" style="font-size: clamp(12px, 1.1vw, 17px);">--:--:-- WIB</div>
+                    <div id="tvSyncStatus" class="text-blue-200 mt-0.5" style="font-size: clamp(9px, 0.72vw, 11px);">Menyinkronkan...</div>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- KONTEN UTAMA TABEL MATRIKS -->
-    <main class="max-w-[1920px] w-full mx-auto px-3 md:px-6 py-4 flex-grow space-y-3">
+    <main class="w-full flex-1 px-2 md:px-4 py-2 flex flex-col gap-2">
 
         <!-- KETERANGAN SINGKAT & FILTER TANGGAL -->
-        <div class="bg-white rounded-xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="flex flex-wrap items-center gap-4">
-                <span class="font-bold text-esdmNavy"><i class="fa-solid fa-circle-info mr-1"></i> Keterangan:</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#FFF4CC] border-l-4 border-amber-600 inline-block"></span> Terkonfirmasi / Berlangsung</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#FEF9C3] border-l-4 border-yellow-600 inline-block"></span> Menunggu ACC (Lock)</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#E2E8F0] border-l-4 border-slate-500 inline-block"></span> Selesai / Slot Terbuka</span>
+        <div class="tv-compact-hide bg-white rounded-xl border border-slate-200 px-3 md:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+            <div class="flex flex-wrap items-center gap-3 md:gap-4">
+                <span class="font-bold text-esdmNavy"><i class="fa-solid fa-circle-info mr-1 text-esdmBlue"></i> Keterangan:</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#EFF6FF] border-l-4 border-[#254E8A] inline-block"></span> Terkonfirmasi / Berlangsung</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#FEFCE8] border-l-4 border-[#EAB308] inline-block"></span> Menunggu ACC (Lock)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#F1F5F9] border-l-4 border-[#64748B] inline-block"></span> Selesai / Slot Terbuka</span>
             </div>
 
             <div class="flex items-center gap-2">
-                <label for="tvDatePicker" class="font-semibold text-gray-600">Tanggal:</label>
-                <input type="date" id="tvDatePicker" onchange="renderTvMatrix()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold text-esdmNavy focus:outline-none focus:border-tvGreen">
-                <button type="button" onclick="resetToToday()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-esdmNavy cursor-pointer">
+                <label for="tvDatePicker" class="font-semibold text-slate-600">Tanggal:</label>
+                <input type="date" id="tvDatePicker" onchange="renderTvMatrix()" class="border border-slate-300 rounded-lg px-2 py-0.5 text-xs font-bold text-esdmNavy focus:outline-none focus:border-esdmNavy">
+                <button type="button" onclick="resetToToday()" class="px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-esdmNavy cursor-pointer">
                     Hari Ini
                 </button>
             </div>
         </div>
 
         <!-- TABEL JADWAL -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-x-auto">
-            <table class="tv-grid-table text-xs md:text-sm">
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-x-auto flex-1">
+            <table class="tv-grid-table">
                 <thead id="tvTableHead"></thead>
                 <tbody id="tvTableBody"></tbody>
             </table>
@@ -153,8 +192,8 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200 px-4 md:px-7 py-2.5 text-[11px] text-gray-500 flex flex-wrap justify-between items-center gap-2">
-        <span>Smart Meeting BPSDM ESDM · Pembaruan otomatis via Supabase Realtime & interval sinkronisasi</span>
+    <footer class="tv-compact-hide bg-white border-t border-slate-200 px-3 md:px-5 py-1.5 text-[11px] text-slate-500 flex flex-wrap justify-between items-center gap-2 shrink-0">
+        <span>Smart Meeting BPSDM ESDM · Pembaruan otomatis via Supabase Realtime & interval sinkronisasi · Tekan F11 untuk layar penuh</span>
         <span id="tvLastUpdateText">Terakhir diperbarui: -</span>
     </footer>
 
@@ -180,6 +219,39 @@
         let roomsData = [];
         let reservationsData = [];
         let currentMode = 'all'; // 'all' | 'lantai4' | 'lantai5'
+
+        function syncFullscreenButtonUI() {
+            const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            const icon = document.getElementById('fullscreenIcon');
+            const label = document.getElementById('fullscreenLabel');
+            if (icon) icon.className = isFull ? 'fa-solid fa-compress text-esdmYellow' : 'fa-solid fa-expand text-esdmYellow';
+            if (label) label.textContent = isFull ? 'Keluar Penuh' : 'Layar Penuh';
+        }
+
+        async function toggleFullscreenMode() {
+            try {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    const target = document.documentElement;
+                    if (target.requestFullscreen) {
+                        await target.requestFullscreen();
+                    } else if (target.webkitRequestFullscreen) {
+                        await target.webkitRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        await document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        await document.webkitExitFullscreen();
+                    }
+                }
+            } catch (err) {
+                console.warn('Fullscreen toggle info:', err);
+            }
+            syncFullscreenButtonUI();
+        }
+
+        document.addEventListener('fullscreenchange', syncFullscreenButtonUI);
+        document.addEventListener('webkitfullscreenchange', syncFullscreenButtonUI);
 
         function getTodayISO() {
             const now = new Date();
@@ -214,9 +286,9 @@
                 const el = document.getElementById(m.id);
                 if (!el) return;
                 if (m.key === currentMode) {
-                    el.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-tvGreen text-white shadow-xs transition-all cursor-pointer';
+                    el.className = 'px-2.5 md:px-3 py-1 rounded-lg font-extrabold bg-esdmNavy text-esdmYellow shadow-xs transition-all cursor-pointer';
                 } else {
-                    el.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-esdmNavy transition-all cursor-pointer';
+                    el.className = 'px-2.5 md:px-3 py-1 rounded-lg font-extrabold text-slate-600 hover:text-esdmNavy transition-all cursor-pointer';
                 }
             });
 
@@ -309,7 +381,7 @@
                 thead.innerHTML = '';
                 tbody.innerHTML = `
                     <tr>
-                        <td class="p-8 text-center text-gray-500">Belum ada data ruangan untuk lantai ini.</td>
+                        <td class="p-8 text-center text-slate-500">Belum ada data ruangan untuk lantai ini.</td>
                     </tr>
                 `;
                 return;
@@ -321,21 +393,21 @@
                 const capText = room.kapasitas ? `${room.kapasitas} org` : '';
                 const isPimpinan = String(room.id_ruang) === '5.1' || /5\.1/i.test(room.nama_ruang || '');
                 const badge = isPimpinan
-                    ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[10px] font-black">Pimpinan</span>`
+                    ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-esdmYellow text-esdmNavy font-black" style="font-size: clamp(8px, 0.7vw, 10px);">Pimpinan</span>`
                     : '';
 
                 return `
-                    <th class="bg-tvGreen text-white px-3 py-2.5 text-center font-extrabold">
-                        <div class="text-xs md:text-sm">Ruangan Rapat ${rName}${badge}</div>
-                        <div class="text-[10px] font-semibold text-emerald-100 mt-0.5">${fLabel}${capText ? ' · Kap. ' + capText : ''}</div>
+                    <th class="bg-esdmBlue text-white px-2 py-1.5 text-center font-extrabold">
+                        <div style="font-size: clamp(11px, 1vw, 15px);" class="leading-tight">Ruangan Rapat ${rName}${badge}</div>
+                        <div class="font-semibold text-blue-100 mt-0.5" style="font-size: clamp(9px, 0.78vw, 11.5px);">${fLabel}${capText ? ' · Kap. ' + capText : ''}</div>
                     </th>
                 `;
             }).join('');
 
             thead.innerHTML = `
                 <tr>
-                    <th rowspan="2" class="bg-tvGreen text-white px-3 py-2.5 text-center font-extrabold align-middle w-[125px]">Waktu</th>
-                    <th colspan="${visibleRooms.length}" class="bg-tvGreen text-white px-3 py-1.5 text-center font-extrabold text-xs md:text-sm tracking-wide">
+                    <th rowspan="2" class="bg-esdmNavy text-white px-2 py-1.5 text-center font-extrabold align-middle tv-time-col" style="background-color: #1A365D; color: #FFFFFF;">Waktu</th>
+                    <th colspan="${visibleRooms.length}" class="bg-esdmNavy text-white px-2 py-1 text-center font-extrabold tracking-wide" style="font-size: clamp(11px, 1vw, 14.5px);">
                         Agenda Rapat & Detail Kegiatan
                     </th>
                 </tr>
@@ -352,7 +424,7 @@
                     );
 
                     if (matched.length === 0) {
-                        return `<td class="p-2 bg-white"></td>`;
+                        return `<td class="tv-empty-cell"></td>`;
                     }
 
                     const cardsHtml = matched.map(res => {
@@ -365,31 +437,31 @@
                         const pelaksana = res.unit_kerja || res.instansi || '-';
                         const keterangan = res.catatan || res.keterangan || res.keperluan || '';
                         const statusTag = isLock
-                            ? `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold mb-1">MENUNGGU ACC</span>`
+                            ? `<span class="inline-block px-1.5 py-0.5 rounded bg-esdmYellow/50 text-esdmNavy font-extrabold mb-0.5" style="font-size: clamp(8px, 0.7vw, 10px);">MENUNGGU ACC</span>`
                             : (isDone
-                                ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-300 text-slate-800 text-[10px] font-extrabold mb-1">SELESAI / TERBUKA</span>`
+                                ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-300 text-slate-800 font-extrabold mb-0.5" style="font-size: clamp(8px, 0.7vw, 10px);">SELESAI / TERBUKA</span>`
                                 : '');
 
                         return `
                             <div class="tv-slot-card ${cardClass}">
                                 ${statusTag}
-                                <div class="text-[11px] font-extrabold text-amber-900 mb-0.5">
-                                    <i class="fa-regular fa-clock mr-1"></i>${res.jam_mulai} - ${res.jam_selesai} WIB
+                                <div class="font-extrabold text-esdmNavy" style="font-size: clamp(9px, 0.8vw, 12px);">
+                                    <i class="fa-regular fa-clock mr-1 text-esdmBlue"></i>${res.jam_mulai} - ${res.jam_selesai} WIB
                                 </div>
-                                <div><span class="font-bold">Agenda :</span> ${res.agenda || '-'}</div>
-                                <div><span class="font-bold">PIC :</span> ${picName}</div>
-                                <div><span class="font-bold">Pelaksana :</span> ${pelaksana}</div>
-                                ${keterangan ? `<div class="mt-0.5 text-[11px] text-slate-700"><span class="font-bold">Keterangan :</span> ${keterangan}</div>` : ''}
+                                <div><span class="font-bold text-esdmNavy">Agenda :</span> ${res.agenda || '-'}</div>
+                                <div><span class="font-bold text-esdmNavy">PIC :</span> ${picName}</div>
+                                <div><span class="font-bold text-esdmNavy">Pelaksana :</span> ${pelaksana}</div>
+                                ${keterangan ? `<div class="mt-0.5 text-slate-700" style="font-size: clamp(9px, 0.78vw, 11.5px);"><span class="font-bold">Keterangan :</span> ${keterangan}</div>` : ''}
                             </div>
                         `;
-                    }).join('<div class="h-1.5"></div>');
+                    }).join('<div class="h-1"></div>');
 
-                    return `<td class="p-1.5 bg-white">${cardsHtml}</td>`;
+                    return `<td class="p-1 bg-white">${cardsHtml}</td>`;
                 }).join('');
 
                 rowsHtml += `
                     <tr>
-                        <td class="tv-time-col px-2 py-2.5 text-xs md:text-sm">${block.label}</td>
+                        <td class="tv-time-col">${block.label}</td>
                         ${cellsHtml}
                     </tr>
                 `;
@@ -417,7 +489,7 @@
 
                 const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 statusEl.textContent = 'Terhubung Real-Time';
-                lastUpdateEl.textContent = `Terakhir diperbarui: ${nowStr} WIB`;
+                if (lastUpdateEl) lastUpdateEl.textContent = `Terakhir diperbarui: ${nowStr} WIB`;
             } catch (err) {
                 console.error('Gagal sinkronisasi TV:', err);
                 statusEl.textContent = 'Mencoba ulang...';
@@ -444,12 +516,12 @@
 
             document.getElementById('tvDatePicker').value = getTodayISO();
             syncModeButtonsUI();
+            syncFullscreenButtonUI();
 
             setInterval(updateClockAndDate, 1000);
             await fetchTvData();
             subscribeRealtimeTv();
 
-            // Cadangan auto-refresh berkala tiap 20 detik
             setInterval(fetchTvData, 20000);
         });
     </script>
