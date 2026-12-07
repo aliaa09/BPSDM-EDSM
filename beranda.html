@@ -37,14 +37,9 @@
         }
 
         body {
-            opacity: 0;
-            transform: translateY(8px);
-            transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        body.page-ready {
             opacity: 1;
             transform: translateY(0);
+            transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         body.page-leaving {
@@ -93,7 +88,7 @@
         }
     </style>
 </head>
-<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
+<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex page-ready">
 
     <!-- BACKDROP SIDEBAR (MOBILE / OVERLAY) -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 lg:hidden"></div>
@@ -357,7 +352,6 @@
     </div>
 
     <script>
-        // Slot waktu kelipatan 30 menit (08:00 - 17:30)
         const timeSlots = [
             '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
             '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
@@ -368,6 +362,13 @@
         let allRoomsCache = [];
         let allReservationsCache = [];
         let currentActiveFloor = 'lantai4';
+
+        function resetPageVisibility() {
+            document.body.classList.remove('page-leaving');
+            document.body.classList.add('page-ready');
+            document.body.style.opacity = '1';
+            document.body.style.transform = 'translateY(0)';
+        }
 
         function cleanRoomName(rawName, fallbackId) {
             const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
@@ -387,7 +388,6 @@
             return (h * 60) + (m || 0);
         }
 
-        // Slot dianggap terlewat jika sudah melewati jam mulai/slot aktif pada tanggal hari ini atau tanggal sudah lewat
         function isSlotPassed(slotStr, targetDate) {
             const todayStr = getTodayDateString();
             if (targetDate < todayStr) return true;
@@ -410,7 +410,6 @@
             return map[facName] || 'fa-circle-check';
         }
 
-        // Kontrol Sidebar Kiri (☰) — bekerja di Desktop & Mobile
         function toggleSidebar(forceState) {
             const sidebar = document.getElementById('leftSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
@@ -434,10 +433,11 @@
             }
         }
 
-        // Transisi Perpindahan Halaman Halus
         function setupSmoothNavigation() {
-            requestAnimationFrame(() => {
-                document.body.classList.add('page-ready');
+            resetPageVisibility();
+
+            window.addEventListener('pageshow', () => {
+                resetPageVisibility();
             });
 
             document.querySelectorAll('a.nav-link').forEach(link => {
@@ -453,7 +453,7 @@
                     document.body.classList.add('page-leaving');
                     setTimeout(() => {
                         window.location.href = href;
-                    }, 230);
+                    }, 150);
                 });
             });
         }
@@ -471,7 +471,7 @@
             document.body.classList.add('page-leaving');
             setTimeout(() => {
                 window.location.href = 'index.html';
-            }, 230);
+            }, 150);
         }
 
         function updateLiveClock() {
@@ -513,7 +513,6 @@
             initDashboard();
             setupRealtimeListeners();
 
-            // Auto-refresh periodik setiap 30 detik agar slot lewat otomatis ter-update
             setInterval(() => {
                 renderContent(currentActiveFloor);
             }, 30000);
@@ -576,7 +575,6 @@
                 .subscribe();
         }
 
-        // Status per slot 30 menit: 'available' | 'locked' | 'occupied'
         function getSlotStatusForRoomOnDate(roomId, targetDate, slotStr) {
             const slotMin = timeToMinutes(slotStr);
             const roomBookings = allReservationsCache.filter(
@@ -618,7 +616,7 @@
             if (role === 'administrator') {
                 if (adminSidebarSection) adminSidebarSection.classList.remove('hidden');
                 if (floorTabContainer) floorTabContainer.classList.remove('hidden');
-                if (portalBadge) portalBadge.innerText = 'Portal Administrator BPSDM ESDM';
+                if (portalBadge) portalBadge.innerText = 'Portal Administrator — Akses Penuh Seluruh Gedung';
                 if (userRoleBadge) userRoleBadge.innerText = 'Administrator';
                 if (userUnitText) userUnitText.classList.add('hidden');
                 if (infoBannerText) infoBannerText.innerText = 'Mode Administrator Aktif — Pilih tab Lantai 4 atau Lantai 5 untuk memantau jadwal dan ruangan.';
@@ -835,7 +833,6 @@
                 `;
             }
 
-            // Aktifkan transisi halus pada link kartu ruangan yang baru di-render
             cardsContainer.querySelectorAll('a.nav-link').forEach(link => {
                 link.addEventListener('click', (e) => {
                     const href = link.getAttribute('href');
@@ -844,7 +841,7 @@
                     document.body.classList.add('page-leaving');
                     setTimeout(() => {
                         window.location.href = href;
-                    }, 230);
+                    }, 150);
                 });
             });
         }
