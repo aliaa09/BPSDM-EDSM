@@ -9,6 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Library Generate PDF Langsung -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
     <!-- Supabase SDK & Konfigurasi Terpusat -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
@@ -53,7 +57,15 @@
         }
 
         #leftSidebar {
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        @media (min-width: 1024px) {
+            body.sidebar-collapsed #leftSidebar {
+                width: 0 !important;
+                border-right-width: 0;
+            }
         }
 
         #sidebarBackdrop {
@@ -86,18 +98,6 @@
         .modal-backdrop.active .modal-card {
             transform: scale(1) translateY(0);
         }
-
-        @media print {
-            body * { visibility: hidden; }
-            #reportPrintArea, #reportPrintArea * { visibility: visible; }
-            #reportPrintArea {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                padding: 16px;
-            }
-        }
     </style>
 </head>
 <body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
@@ -108,7 +108,7 @@
     <!-- SIDEBAR KIRI TERPADU (NAVIGASI + PROFIL) -->
     <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-esdmNavy text-white flex flex-col justify-between shadow-2xl lg:shadow-xl -translate-x-full lg:translate-x-0 shrink-0">
         
-        <div>
+        <div class="w-72">
             <!-- BRANDING -->
             <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
                 <a href="beranda.html" class="nav-link flex items-center gap-3">
@@ -145,7 +145,7 @@
                 <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
 
                 <a href="beranda.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
-                    <i class="fa-solid fa-grid-2 w-4 text-center text-esdmYellow/80"></i>
+                    <i class="fa-solid fa-table-columns w-4 text-center text-esdmYellow/80"></i>
                     <span>Dashboard Utama</span>
                 </a>
 
@@ -175,7 +175,7 @@
         </div>
 
         <!-- KELUAR SISTEM -->
-        <div class="p-4 border-t border-white/10">
+        <div class="w-72 p-4 border-t border-white/10">
             <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 <span>Keluar Sistem</span>
@@ -189,12 +189,12 @@
         <!-- TOP BAR RINGKAS (TOMBOL GARIS TIGA ☰) -->
         <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleSidebar()" aria-label="Buka Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all">
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka/Tutup Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all cursor-pointer">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 <div>
                     <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Panel Administrator</h2>
-                    <p class="text-[11px] text-gray-500">ACC Reservasi, persetujuan kata sandi, pengelolaan ruangan & TV Selasar</p>
+                    <p class="text-[11px] text-gray-500">ACC Reservasi, manajemen pengguna & multi-admin, pengelolaan ruangan & TV Selasar</p>
                 </div>
             </div>
 
@@ -215,11 +215,14 @@
             <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                     <h1 class="text-lg md:text-xl font-extrabold text-esdmNavy">Pusat Kendali Ruang Rapat & Akun</h1>
-                    <p class="text-xs text-gray-500 mt-0.5">Verifikasi reservasi masuk, setujui perubahan kata sandi pengguna, serta kelola ruang rapat.</p>
+                    <p class="text-xs text-gray-500 mt-0.5">Kelola penuh seluruh reservasi (ACC / Batalkan / Hapus), data pengguna & multi-admin, serta ruang rapat.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="openUserModal()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all">
+                        <i class="fa-solid fa-user-plus text-esdmYellow"></i> Tambah Pengguna / Admin
+                    </button>
                     <button type="button" onclick="openMonthlyReportModal()" class="bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all">
-                        <i class="fa-solid fa-file-excel text-emerald-600"></i> Laporan Bulanan
+                        <i class="fa-solid fa-file-pdf text-red-600"></i> Laporan Bulanan (PDF)
                     </button>
                     <button type="button" onclick="openRoomModal()" class="bg-esdmYellow hover:bg-yellow-400 text-esdmNavy font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all">
                         <i class="fa-solid fa-plus text-sm"></i> Tambah Ruangan Baru
@@ -251,7 +254,7 @@
                         <i class="fa-solid fa-lock"></i>
                     </div>
                     <div>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">MENUNGGU ACC PIC</p>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">MENUNGGU ACC</p>
                         <p id="pendingAccCount" class="text-2xl font-black text-esdmNavy">0</p>
                         <p class="text-[10px] text-amber-700 font-semibold mt-0.5">Perlu Konfirmasi</p>
                     </div>
@@ -264,29 +267,29 @@
                     <div>
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">RESERVASI HARI INI</p>
                         <p id="todayTotalBookings" class="text-2xl font-black text-esdmNavy">0</p>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Jadwal Aktif</p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Jadwal Aktif Hari Ini</p>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4">
                     <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-users-rectangle"></i>
+                        <i class="fa-solid fa-ban"></i>
                     </div>
                     <div>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">RUANGAN SEDANG DIPAKAI</p>
-                        <p id="activeRoomsTodayCount" class="text-2xl font-black text-esdmNavy">0</p>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Berlangsung Saat Ini</p>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">DIBATALKAN / LEWAT</p>
+                        <p id="canceledBookingsCount" class="text-2xl font-black text-esdmNavy">0</p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Tercatat di Rekap</p>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-door-open"></i>
+                        <i class="fa-solid fa-users"></i>
                     </div>
                     <div>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">TOTAL RUANG TERDAFTAR</p>
-                        <p id="totalRoomsCount" class="text-2xl font-black text-esdmNavy">0</p>
-                        <p class="text-[10px] text-emerald-600 mt-0.5 font-semibold">Lantai 4 & Lantai 5</p>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">TOTAL AKUN / ADMIN</p>
+                        <p id="totalUsersMetric" class="text-2xl font-black text-esdmNavy">0 / 0</p>
+                        <p class="text-[10px] text-emerald-600 mt-0.5 font-semibold">Pengguna & Administrator</p>
                     </div>
                 </div>
             </div>
@@ -294,19 +297,20 @@
             <!-- GRID UTAMA: MONITORING & ACC JADWAL + KONTROL TV SELASAR -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
                 
-                <!-- KOLOM KIRI (2/3): MONITORING & KONFIRMASI (ACC) RESERVASI -->
+                <!-- KOLOM KIRI (2/3): REKAP & KONTROL PENUH RESERVASI -->
                 <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
                     <div>
                         <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
                             <div>
-                                <h2 class="text-sm font-extrabold text-esdmNavy">Daftar Reservasi & Konfirmasi (ACC PIC)</h2>
-                                <p class="text-[11px] text-gray-500">Konfirmasi reservasi berstatus Lock atau kelola pembatalan mendadak (≤ 30 menit)</p>
+                                <h2 class="text-sm font-extrabold text-esdmNavy">Rekap & Verifikasi Seluruh Reservasi</h2>
+                                <p class="text-[11px] text-gray-500">ACC reservasi Lock, batalkan jadwal, pulihkan status, atau lihat riwayat yang dibatalkan</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <select id="adminScheduleScope" onchange="renderAdminScheduleTable()" class="bg-slate-50 border border-gray-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-esdmNavy font-semibold text-esdmNavy">
+                                    <option value="all">Semua Riwayat Pemesanan</option>
+                                    <option value="pending">Menunggu ACC (Lock)</option>
                                     <option value="today">Hari Ini</option>
-                                    <option value="pending">Semua Menunggu ACC</option>
-                                    <option value="all">Semua Jadwal Aktif</option>
+                                    <option value="canceled">Dibatalkan / Kedaluwarsa</option>
                                 </select>
                                 <select id="adminRoomFilter" onchange="renderAdminScheduleTable()" class="bg-slate-50 border border-gray-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-esdmNavy font-semibold text-esdmNavy">
                                     <option value="all">Semua Ruangan</option>
@@ -315,7 +319,7 @@
                         </div>
 
                         <div class="overflow-x-auto border border-gray-100 rounded-xl">
-                            <table class="w-full text-left text-xs min-w-[740px]">
+                            <table class="w-full text-left text-xs min-w-[780px]">
                                 <thead>
                                     <tr class="bg-slate-50 text-gray-500 font-bold border-b border-gray-200/70">
                                         <th class="py-3 px-3.5">ID BOOKING</th>
@@ -335,7 +339,7 @@
                     <div class="pt-4 border-t border-gray-100 text-[11px] text-gray-400 flex flex-wrap justify-between items-center gap-2 mt-5">
                         <span id="todayScheduleFooterInfo">Memuat jadwal...</span>
                         <button type="button" onclick="openMonthlyReportModal()" class="text-esdmNavy font-bold hover:underline flex items-center gap-1.5">
-                            <i class="fa-solid fa-table"></i> Rekap & Unduh Laporan Bulanan →
+                            <i class="fa-solid fa-file-pdf text-red-600"></i> Rekap & Unduh Laporan PDF →
                         </button>
                     </div>
                 </div>
@@ -387,13 +391,18 @@
                     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-3">
                         <h3 class="text-xs font-extrabold text-esdmNavy uppercase tracking-wider mb-2">Aksi Cepat</h3>
                         
+                        <button type="button" onclick="openUserModal()" class="w-full p-3 rounded-xl border border-gray-200 hover:bg-slate-50 flex justify-between items-center text-xs font-semibold text-gray-700 transition-colors">
+                            <span><i class="fa-solid fa-user-shield text-esdmNavy mr-2"></i> Tambah Administrator / Pengguna</span>
+                            <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
+                        </button>
+
                         <a href="reservasi.html" class="nav-link w-full p-3 rounded-xl border border-gray-200 hover:bg-slate-50 flex justify-between items-center text-xs font-semibold text-gray-700 transition-colors">
                             <span><i class="fa-solid fa-calendar-plus text-esdmNavy mr-2"></i> Buat Reservasi Baru</span>
                             <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                         </a>
 
                         <button type="button" onclick="openMonthlyReportModal()" class="w-full p-3 rounded-xl border border-gray-200 hover:bg-slate-50 flex justify-between items-center text-xs font-semibold text-gray-700 transition-colors">
-                            <span><i class="fa-solid fa-file-excel text-emerald-600 mr-2"></i> Cetak / Unduh Laporan Bulanan</span>
+                            <span><i class="fa-solid fa-file-pdf text-red-600 mr-2"></i> Unduh Laporan Bulanan (PDF)</span>
                             <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
                         </button>
                     </div>
@@ -401,12 +410,53 @@
 
             </div>
 
+            <!-- MANAJEMEN SELURUH PENGGUNA & MULTI-ADMIN -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
+                    <div>
+                        <h2 class="text-base font-extrabold text-esdmNavy"><i class="fa-solid fa-users-gear text-esdmYellow mr-2"></i> Manajemen Pengguna & Hak Akses (Multi-Admin)</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Lihat seluruh akun pengguna, ubah peran (Internal / Eksternal / Administrator), atau tambah administrator baru.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="userSearchInput" oninput="renderAdminUserTable()" placeholder="Cari nama, email, unit..." class="bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-esdmNavy">
+                        <select id="userRoleFilter" onchange="renderAdminUserTable()" class="bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-esdmNavy focus:outline-none focus:border-esdmNavy">
+                            <option value="all">Semua Peran</option>
+                            <option value="administrator">Administrator</option>
+                            <option value="internal">Internal DEN</option>
+                            <option value="eksternal">Eksternal ESDM</option>
+                        </select>
+                        <button type="button" onclick="openUserModal()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-user-plus text-esdmYellow"></i> Tambah Akun
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-gray-100 rounded-xl">
+                    <table class="w-full text-left text-xs min-w-[760px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-gray-500 font-bold border-b border-gray-200/70">
+                                <th class="py-3 px-4">PENGGUNA & EMAIL</th>
+                                <th class="py-3 px-4">UNIT KERJA / INSTANSI</th>
+                                <th class="py-3 px-4">JABATAN & KONTAK</th>
+                                <th class="py-3 px-4">UBAH PERAN (ROLE)</th>
+                                <th class="py-3 px-4 text-center">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody" class="divide-y divide-gray-100 font-medium">
+                            <tr>
+                                <td colspan="5" class="py-6 text-center text-gray-400">Memuat data pengguna...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- MANAJEMEN RUANG RAPAT (EDIT & KELOLA RUANGAN REAL-TIME) -->
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-6">
                     <div>
                         <h2 class="text-base font-extrabold text-esdmNavy"><i class="fa-solid fa-sliders text-esdmYellow mr-2"></i> Pengaturan & Edit Daftar Ruangan</h2>
-                        <p class="text-xs text-gray-500 mt-0.5">Kelola nama ruang, lantai, kapasitas, fasilitas, PIC ruangan, dan foto langsung ke database.</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Kelola nama ruang, lantai, kapasitas, fasilitas, dan foto langsung ke database.</p>
                     </div>
                     <button type="button" onclick="openRoomModal()" class="text-xs font-bold text-esdmNavy hover:underline flex items-center gap-1.5">
                         <i class="fa-solid fa-plus-circle"></i> Tambah Ruangan
@@ -429,6 +479,69 @@
         </footer>
     </div>
 
+    <!-- MODAL POPUP: TAMBAH / EDIT PENGGUNA & MULTI-ADMIN -->
+    <div id="userModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4 my-8">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 id="userModalTitle" class="text-sm font-extrabold text-esdmNavy">Tambah Akun Pengguna / Administrator</h3>
+                <button type="button" onclick="closeUserModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveUserForm(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="editUserOriginalEmail">
+
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" id="inputUserFullName" required placeholder="Contoh: Budi Santoso" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Email Akun <span class="text-red-500">*</span></label>
+                    <input type="email" id="inputUserEmail" required placeholder="nama@esdm.go.id" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Peran / Role <span class="text-red-500">*</span></label>
+                        <select id="inputUserRole" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-bold text-esdmNavy focus:outline-none focus:border-esdmNavy">
+                            <option value="internal">Internal DEN</option>
+                            <option value="eksternal">Eksternal ESDM</option>
+                            <option value="administrator">Administrator</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">No. Telepon / WA</label>
+                        <input type="text" id="inputUserPhone" placeholder="0812..." class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Unit Kerja / Instansi</label>
+                        <input type="text" id="inputUserUnit" placeholder="Contoh: Sekretariat DEN" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Jabatan</label>
+                        <input type="text" id="inputUserPosition" placeholder="Contoh: Analis Kebijakan" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Kata Sandi <span id="pwdRequiredMark" class="text-red-500">*</span></label>
+                    <input type="text" id="inputUserPassword" placeholder="Masukkan kata sandi akun" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    <p id="pwdHelpHint" class="text-[10px] text-gray-400 mt-1 hidden">Kosongkan jika tidak ingin mengubah kata sandi pengguna ini.</p>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2 border-t border-gray-100">
+                    <button type="button" onclick="closeUserModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200">Batal</button>
+                    <button type="submit" id="btnSaveUserSubmit" class="px-5 py-2 rounded-xl bg-esdmNavy text-white font-bold text-xs hover:bg-esdmBlue shadow-sm">Simpan Akun</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL POPUP: TAMBAH & EDIT RUANGAN -->
     <div id="roomModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="modal-card bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4 my-8">
@@ -444,7 +557,7 @@
 
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1">Nama Ruangan <span class="text-red-500">*</span></label>
-                    <input type="text" id="inputRoomName" required placeholder="Contoh: Ruang Rapat 4.3 Melati" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    <input type="text" id="inputRoomName" required placeholder="Contoh: Ruang 4.3" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -539,7 +652,7 @@
                 <input type="hidden" id="adminCancelBookingId">
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1">Keterangan Pembatalan <span class="text-red-500">*</span></label>
-                    <textarea id="adminCancelReason" rows="3" required placeholder="Contoh: Pembatalan mendadak atas permintaan pemohon / penyesuaian agenda pimpinan" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500 focus:bg-white"></textarea>
+                    <textarea id="adminCancelReason" rows="3" required placeholder="Contoh: Pembatalan mendadak atas permintaan pemohon / penyesuaian agenda" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500 focus:bg-white"></textarea>
                 </div>
                 <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
                     <button type="button" onclick="closeAdminCancelModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200">Tutup</button>
@@ -555,7 +668,7 @@
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
                 <div>
                     <h3 class="text-base font-extrabold text-esdmNavy"><i class="fa-solid fa-file-lines text-esdmYellow mr-2"></i> Laporan Bulanan Penggunaan Ruang Rapat</h3>
-                    <p class="text-[11px] text-gray-500">Pilih semua ruangan atau centang ruangan tertentu untuk mengunduh data tabel atau mencetak laporan.</p>
+                    <p class="text-[11px] text-gray-500">Pilih semua ruangan atau centang ruangan tertentu untuk mengunduh laporan PDF langsung atau CSV.</p>
                 </div>
                 <button type="button" onclick="closeMonthlyReportModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
@@ -592,6 +705,7 @@
                                 <th class="py-2.5 px-3">AGENDA RAPAT</th>
                                 <th class="py-2.5 px-3">PEMOHON</th>
                                 <th class="py-2.5 px-3">WAKTU</th>
+                                <th class="py-2.5 px-3">STATUS</th>
                             </tr>
                         </thead>
                         <tbody id="monthlyReportTableBody" class="divide-y divide-gray-100">
@@ -605,11 +719,11 @@
                     Tutup
                 </button>
                 <div class="flex flex-wrap gap-2.5">
-                    <button type="button" onclick="downloadReportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
-                        <i class="fa-solid fa-file-excel"></i> Unduh Data Tabel (.CSV / Excel)
+                    <button type="button" onclick="downloadReportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i> Unduh CSV / Excel
                     </button>
-                    <button type="button" onclick="window.print()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
-                        <i class="fa-solid fa-print text-esdmYellow"></i> Cetak / Simpan PDF
+                    <button type="button" onclick="downloadReportPDF()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
+                        <i class="fa-solid fa-file-pdf text-esdmYellow"></i> Unduh Laporan PDF (.PDF)
                     </button>
                 </div>
             </div>
@@ -619,21 +733,37 @@
     <script>
         let allRoomsCache = [];
         let allReservationsCache = [];
+        let allUsersCache = [];
         let currentUploadedImgData = '';
         let selectedPhotoFile = null;
 
+        // Bersihkan label embel-embel pimpinan jika masih tersimpan di nama ruangan database
+        function cleanRoomName(rawName, fallbackId) {
+            const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
+            return base.replace(/\s*\(?\s*pimpinan\s*\)?/gi, '').trim();
+        }
+
+        // Kontrol Sidebar Kiri (☰) — bekerja di Desktop & Mobile
         function toggleSidebar(forceState) {
             const sidebar = document.getElementById('leftSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
-            const isOpen = !sidebar.classList.contains('-translate-x-full');
-            const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+            const isDesktop = window.innerWidth >= 1024;
 
-            if (shouldOpen) {
-                sidebar.classList.remove('-translate-x-full');
-                backdrop.classList.add('active');
+            if (isDesktop) {
+                const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                const shouldCollapse = typeof forceState === 'boolean' ? !forceState : !isCollapsed;
+                document.body.classList.toggle('sidebar-collapsed', shouldCollapse);
             } else {
-                sidebar.classList.add('-translate-x-full');
-                backdrop.classList.remove('active');
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+
+                if (shouldOpen) {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.add('active');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.remove('active');
+                }
             }
         }
 
@@ -648,7 +778,7 @@
                     if (!href || href.startsWith('#') || link.target === '_blank') return;
                     if (window.location.pathname.endsWith(href)) {
                         e.preventDefault();
-                        toggleSidebar(false);
+                        if (window.innerWidth < 1024) toggleSidebar(false);
                         return;
                     }
                     e.preventDefault();
@@ -810,22 +940,33 @@
                     .order('id_ruang', { ascending: true });
 
                 if (roomErr) throw roomErr;
-                allRoomsCache = roomsData || [];
+                allRoomsCache = (roomsData || []).map(r => ({
+                    ...r,
+                    nama_ruang: cleanRoomName(r.nama_ruang, r.id_ruang)
+                }));
 
-                // 2. Ambil seluruh data reservasi yang aktif (bukan Dibatalkan/Kedaluwarsa)
+                // 2. Ambil SELURUH data reservasi (termasuk Dibatalkan & Kedaluwarsa)
                 const { data: resData, error: resErr } = await db
                     .from('reservasi')
                     .select('*, dokumen(nama_file, path_file)')
-                    .neq('status', 'Dibatalkan')
-                    .neq('status', 'Kedaluwarsa')
                     .order('tanggal_rapat', { ascending: false });
 
                 if (resErr) throw resErr;
                 allReservationsCache = resData || [];
 
+                // 3. Ambil SELURUH data pengguna dari tabel pengguna
+                const { data: usersData, error: userErr } = await db
+                    .from('pengguna')
+                    .select('*')
+                    .order('nama_lengkap', { ascending: true });
+
+                if (userErr) throw userErr;
+                allUsersCache = usersData || [];
+
                 renderAdminRoomList();
                 populateRoomFilterDropdown();
                 renderAdminScheduleTable();
+                renderAdminUserTable();
             } catch (err) {
                 console.error('Gagal memuat data admin:', err);
                 document.getElementById('adminRoomGrid').innerHTML = `
@@ -836,18 +977,272 @@
             }
         }
 
-        // ACC / KONFIRMASI RESERVASI BERSTATUS LOCK -> TERJADWAL
+        // === MANAJEMEN PENGGUNA & MULTI-ADMIN ===
+        function normalizeUserRole(raw) {
+            const val = (raw || 'internal').toLowerCase();
+            if (val === 'admin' || val === 'admin_rt' || val === 'administrator') return 'administrator';
+            if (val === 'eksternal') return 'eksternal';
+            return 'internal';
+        }
+
+        function renderAdminUserTable() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            const metricEl = document.getElementById('totalUsersMetric');
+            const searchQuery = (document.getElementById('userSearchInput').value || '').toLowerCase().trim();
+            const roleFilter = document.getElementById('userRoleFilter').value;
+
+            const adminCount = allUsersCache.filter(u => normalizeUserRole(u.role) === 'administrator').length;
+            if (metricEl) metricEl.innerText = `${allUsersCache.length} / ${adminCount}`;
+
+            const filteredUsers = allUsersCache.filter(u => {
+                const normRole = normalizeUserRole(u.role);
+                if (roleFilter !== 'all' && normRole !== roleFilter) return false;
+                if (!searchQuery) return true;
+
+                const hay = `${u.nama_lengkap || ''} ${u.nama || ''} ${u.email || ''} ${u.unit_kerja || ''} ${u.jabatan || ''}`.toLowerCase();
+                return hay.includes(searchQuery);
+            });
+
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-gray-400 text-xs">Tidak ada data pengguna yang sesuai pencarian.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const currentLoggedEmail = (localStorage.getItem('profileEmail') || '').toLowerCase();
+
+            tbody.innerHTML = filteredUsers.map(u => {
+                const displayName = u.nama_lengkap || u.nama || 'Tanpa Nama';
+                const email = u.email || '-';
+                const normRole = normalizeUserRole(u.role);
+                const isSelf = email.toLowerCase() === currentLoggedEmail;
+
+                const avatarUrl = (u.foto_profil && u.foto_profil !== 'none')
+                    ? u.foto_profil
+                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=1A365D&color=FEDD00`;
+
+                const roleBadgeClass = normRole === 'administrator'
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                    : (normRole === 'eksternal' ? 'bg-purple-100 text-purple-800 border-purple-200' : 'bg-blue-50 text-esdmNavy border-blue-200');
+
+                return `
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${avatarUrl}" alt="${displayName}" class="w-9 h-9 rounded-full object-cover border border-gray-200 shrink-0">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="font-bold text-esdmNavy truncate">${displayName}</p>
+                                        ${isSelf ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">Anda</span>' : ''}
+                                    </div>
+                                    <p class="text-[11px] text-gray-500 truncate">${email}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-gray-700">${u.unit_kerja || '-'}</td>
+                        <td class="py-3.5 px-4">
+                            <p class="text-gray-800 font-semibold">${u.jabatan || '-'}</p>
+                            <p class="text-[10px] text-gray-400">${u.no_telepon || u.no_hp || '-'}</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <select onchange="changeUserRoleDirectly('${encodeURIComponent(email)}', this.value)" class="border rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-esdmNavy cursor-pointer ${roleBadgeClass}">
+                                <option value="internal" ${normRole === 'internal' ? 'selected' : ''}>Internal DEN</option>
+                                <option value="eksternal" ${normRole === 'eksternal' ? 'selected' : ''}>Eksternal ESDM</option>
+                                <option value="administrator" ${normRole === 'administrator' ? 'selected' : ''}>Administrator</option>
+                            </select>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="editUserModal('${encodeURIComponent(email)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-blue-50 text-blue-700 font-semibold text-[11px] transition-colors" title="Edit Profil & Sandi User">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                ${isSelf ? '' : `
+                                <button type="button" onclick="deleteUserAccount('${encodeURIComponent(email)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-red-50 text-red-600 text-[11px] transition-colors" title="Hapus Akun">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>`}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function changeUserRoleDirectly(encodedEmail, newRole) {
+            const email = decodeURIComponent(encodedEmail);
+            try {
+                const { error } = await db
+                    .from('pengguna')
+                    .update({ role: newRole })
+                    .eq('email', email);
+
+                if (error) throw error;
+
+                if (email.toLowerCase() === (localStorage.getItem('profileEmail') || '').toLowerCase()) {
+                    localStorage.setItem('userRole', newRole);
+                }
+
+                await loadAllAdminData();
+            } catch (err) {
+                alert('Gagal mengubah peran pengguna: ' + (err.message || 'Terjadi kesalahan.'));
+                await loadAllAdminData();
+            }
+        }
+
+        function openUserModal() {
+            document.getElementById('userModalTitle').innerText = 'Tambah Akun Pengguna / Administrator';
+            document.getElementById('editUserOriginalEmail').value = '';
+            document.getElementById('inputUserFullName').value = '';
+            document.getElementById('inputUserEmail').value = '';
+            document.getElementById('inputUserEmail').disabled = false;
+            document.getElementById('inputUserRole').value = 'internal';
+            document.getElementById('inputUserPhone').value = '';
+            document.getElementById('inputUserUnit').value = '';
+            document.getElementById('inputUserPosition').value = '';
+            document.getElementById('inputUserPassword').value = '';
+            document.getElementById('inputUserPassword').required = true;
+            document.getElementById('pwdRequiredMark').classList.remove('hidden');
+            document.getElementById('pwdHelpHint').classList.add('hidden');
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function editUserModal(encodedEmail) {
+            const email = decodeURIComponent(encodedEmail);
+            const user = allUsersCache.find(u => (u.email || '').toLowerCase() === email.toLowerCase());
+            if (!user) return;
+
+            document.getElementById('userModalTitle').innerText = 'Edit Data Pengguna & Hak Akses';
+            document.getElementById('editUserOriginalEmail').value = user.email;
+            document.getElementById('inputUserFullName').value = user.nama_lengkap || user.nama || '';
+            document.getElementById('inputUserEmail').value = user.email;
+            document.getElementById('inputUserEmail').disabled = true;
+            document.getElementById('inputUserRole').value = normalizeUserRole(user.role);
+            document.getElementById('inputUserPhone').value = user.no_telepon || user.no_hp || '';
+            document.getElementById('inputUserUnit').value = user.unit_kerja || '';
+            document.getElementById('inputUserPosition').value = user.jabatan || '';
+            document.getElementById('inputUserPassword').value = '';
+            document.getElementById('inputUserPassword').required = false;
+            document.getElementById('pwdRequiredMark').classList.add('hidden');
+            document.getElementById('pwdHelpHint').classList.remove('hidden');
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        async function saveUserForm(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSaveUserSubmit');
+            const originalEmail = document.getElementById('editUserOriginalEmail').value;
+            const namaLengkap = document.getElementById('inputUserFullName').value.trim();
+            const email = document.getElementById('inputUserEmail').value.trim().toLowerCase();
+            const role = document.getElementById('inputUserRole').value;
+            const phone = document.getElementById('inputUserPhone').value.trim();
+            const unitKerja = document.getElementById('inputUserUnit').value.trim();
+            const jabatan = document.getElementById('inputUserPosition').value.trim();
+            const password = document.getElementById('inputUserPassword').value.trim();
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+            try {
+                if (originalEmail) {
+                    const updatePayload = {
+                        nama_lengkap: namaLengkap,
+                        role: role,
+                        no_telepon: phone,
+                        unit_kerja: unitKerja,
+                        jabatan: jabatan
+                    };
+                    if (password) updatePayload.password_hash = password;
+
+                    const { error } = await db
+                        .from('pengguna')
+                        .update(updatePayload)
+                        .eq('email', originalEmail);
+
+                    if (error) throw error;
+                } else {
+                    if (!password) {
+                        alert('Kata sandi wajib diisi untuk akun baru!');
+                        return;
+                    }
+                    const { error } = await db
+                        .from('pengguna')
+                        .insert([{
+                            nama_lengkap: namaLengkap,
+                            email: email,
+                            role: role,
+                            no_telepon: phone,
+                            unit_kerja: unitKerja,
+                            jabatan: jabatan,
+                            password_hash: password
+                        }]);
+
+                    if (error) throw error;
+                }
+
+                closeUserModal();
+                await loadAllAdminData();
+            } catch (err) {
+                alert('Gagal menyimpan data pengguna: ' + (err.message || JSON.stringify(err)));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Simpan Akun';
+            }
+        }
+
+        async function deleteUserAccount(encodedEmail) {
+            const email = decodeURIComponent(encodedEmail);
+            if (!confirm(`Hapus permanen akun pengguna (${email}) dari sistem?`)) return;
+
+            try {
+                const { error } = await db
+                    .from('pengguna')
+                    .delete()
+                    .eq('email', email);
+
+                if (error) throw error;
+                await loadAllAdminData();
+            } catch (err) {
+                alert('Gagal menghapus akun pengguna: ' + (err.message || 'Terjadi kesalahan.'));
+            }
+        }
+
+        // === ACC / KONFIRMASI / PULIHKAN / HAPUS RESERVASI ===
         async function approveBookingByAdmin(bookingId) {
             try {
                 const { error } = await db
                     .from('reservasi')
-                    .update({ status: 'Terjadwal' })
+                    .update({
+                        status: 'Terjadwal',
+                        alasan_batal: null,
+                        dibatalkan_pada: null
+                    })
                     .eq('id_reservasi', bookingId);
 
                 if (error) throw error;
                 await loadAllAdminData();
             } catch (err) {
                 alert('Gagal mengonfirmasi (ACC) reservasi: ' + (err.message || 'Terjadi kesalahan.'));
+            }
+        }
+
+        async function deleteBookingPermanently(bookingId) {
+            if (!confirm(`Hapus permanen data pemesanan ${bookingId} dari database?`)) return;
+            try {
+                const { error } = await db
+                    .from('reservasi')
+                    .delete()
+                    .eq('id_reservasi', bookingId);
+
+                if (error) throw error;
+                await loadAllAdminData();
+            } catch (err) {
+                alert('Gagal menghapus pemesanan: ' + (err.message || 'Terjadi kesalahan.'));
             }
         }
 
@@ -919,7 +1314,6 @@
                         Belum ada ruangan terdaftar di database. Klik <strong>Tambah Ruangan Baru</strong> untuk menambahkan.
                     </div>
                 `;
-                document.getElementById('totalRoomsCount').innerText = '0';
                 return;
             }
 
@@ -958,8 +1352,6 @@
                     </div>
                 `;
             });
-
-            document.getElementById('totalRoomsCount').innerText = `${allRoomsCache.length}`;
         }
 
         function populateRoomFilterDropdown() {
@@ -982,35 +1374,34 @@
             const tbody = document.getElementById('todayScheduleBody');
             const footerInfo = document.getElementById('todayScheduleFooterInfo');
             const todayTotalEl = document.getElementById('todayTotalBookings');
-            const activeRoomsEl = document.getElementById('activeRoomsTodayCount');
+            const canceledCountEl = document.getElementById('canceledBookingsCount');
             const pendingAccEl = document.getElementById('pendingAccCount');
 
             const todayISO = getTodayISODate();
-            const now = new Date();
-            const nowMins = now.getHours() * 60 + now.getMinutes();
 
-            const todayData = allReservationsCache.filter(item => item.tanggal_rapat === todayISO);
+            const todayActiveData = allReservationsCache.filter(item => {
+                const st = (item.status || '').toLowerCase();
+                return item.tanggal_rapat === todayISO && st !== 'dibatalkan' && st !== 'kedaluwarsa';
+            });
+
             const allPendingData = allReservationsCache.filter(item => {
                 const st = (item.status || '').toLowerCase();
                 return st.includes('menunggu') || st === 'lock';
             });
 
-            todayTotalEl.innerText = todayData.length;
-            pendingAccEl.innerText = allPendingData.length;
-
-            const activeRoomIds = new Set();
-            todayData.forEach(item => {
-                const startM = timeToMinutes(item.jam_mulai);
-                const endM = timeToMinutes(item.jam_selesai);
-                if (nowMins >= startM && nowMins < endM) {
-                    activeRoomIds.add(item.id_ruang);
-                }
+            const allCanceledOrExpired = allReservationsCache.filter(item => {
+                const st = (item.status || '').toLowerCase();
+                return st === 'dibatalkan' || st === 'kedaluwarsa';
             });
-            activeRoomsEl.innerText = activeRoomIds.size;
 
-            let baseList = todayData;
+            todayTotalEl.innerText = todayActiveData.length;
+            pendingAccEl.innerText = allPendingData.length;
+            if (canceledCountEl) canceledCountEl.innerText = allCanceledOrExpired.length;
+
+            let baseList = allReservationsCache;
             if (scopeVal === 'pending') baseList = allPendingData;
-            else if (scopeVal === 'all') baseList = allReservationsCache;
+            else if (scopeVal === 'today') baseList = todayActiveData;
+            else if (scopeVal === 'canceled') baseList = allCanceledOrExpired;
 
             const filtered = roomFilterVal === 'all'
                 ? baseList
@@ -1030,19 +1421,54 @@
                     const roomLabel = roomObj ? `${roomObj.nama_ruang} (${roomObj.lantai === 'lantai4' ? 'Lt. 4' : 'Lt. 5'})` : `Ruang ${item.id_ruang}`;
                     const statusLower = (item.status || '').toLowerCase();
                     const isPending = statusLower.includes('menunggu') || statusLower === 'lock';
+                    const isCanceled = statusLower === 'dibatalkan';
+                    const isExpired = statusLower === 'kedaluwarsa';
 
-                    const statusBadge = isPending
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]"><i class="fa-solid fa-lock text-[9px]"></i> Lock</span>`
-                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">● Terkonfirmasi</span>`;
+                    let statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">● Terkonfirmasi</span>`;
+                    if (isPending) {
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]"><i class="fa-solid fa-lock text-[9px]"></i> Lock (Menunggu ACC)</span>`;
+                    } else if (isCanceled) {
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold text-[10px]"><i class="fa-solid fa-ban text-[9px]"></i> Dibatalkan</span>`;
+                    } else if (isExpired) {
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-200 text-gray-700 font-bold text-[10px]">Kedaluwarsa</span>`;
+                    }
 
-                    const accButton = isPending
-                        ? `<button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors shadow-xs">
-                               <i class="fa-solid fa-check"></i> ACC
-                           </button>`
+                    const cancelNoteHtml = (isCanceled && item.alasan_batal)
+                        ? `<p class="text-[10px] text-red-600 mt-0.5 line-clamp-1" title="${item.alasan_batal}"><i class="fa-solid fa-circle-info mr-0.5"></i> ${item.alasan_batal}</p>`
                         : '';
 
+                    let actionButtonsHtml = '';
+                    if (isPending) {
+                        actionButtonsHtml = `
+                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors shadow-xs">
+                                <i class="fa-solid fa-check"></i> ACC
+                            </button>
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors">
+                                Batal
+                            </button>
+                        `;
+                    } else if (isCanceled || isExpired) {
+                        actionButtonsHtml = `
+                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-esdmNavy text-esdmNavy hover:text-white font-bold text-[10px] transition-colors" title="Aktifkan Kembali / ACC">
+                                Pulihkan
+                            </button>
+                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors" title="Hapus Permanen">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        `;
+                    } else {
+                        actionButtonsHtml = `
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors">
+                                Batalkan
+                            </button>
+                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors" title="Hapus Permanen">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        `;
+                    }
+
                     tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50/70 transition-colors">
+                        <tr class="${isCanceled ? 'bg-red-50/25' : ''} hover:bg-slate-50/70 transition-colors">
                             <td class="py-3.5 px-3.5 font-extrabold text-esdmNavy">${item.id_reservasi}</td>
                             <td class="py-3.5 px-3.5">
                                 <p class="font-bold text-gray-800">${item.nama_pengguna || 'Pemohon'}</p>
@@ -1051,15 +1477,13 @@
                             <td class="py-3.5 px-3.5">
                                 <p class="font-bold text-esdmNavy">${roomLabel}</p>
                                 <p class="text-[11px] text-gray-600 line-clamp-1">${item.agenda}</p>
+                                ${cancelNoteHtml}
                             </td>
                             <td class="py-3.5 px-3.5 text-gray-600">${formatIndoDate(item.tanggal_rapat)}<br><span class="font-semibold text-gray-800">${item.jam_mulai} - ${item.jam_selesai} WIB</span></td>
                             <td class="py-3.5 px-3.5">${statusBadge}</td>
                             <td class="py-3.5 px-3.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    ${accButton}
-                                    <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors">
-                                        Batal
-                                    </button>
+                                    ${actionButtonsHtml}
                                 </div>
                             </td>
                         </tr>
@@ -1125,7 +1549,7 @@
 
             document.getElementById('modalTitle').innerText = 'Edit Ruangan & Fasilitas';
             document.getElementById('editRoomId').value = room.id_ruang;
-            document.getElementById('inputRoomName').value = room.nama_ruang;
+            document.getElementById('inputRoomName').value = cleanRoomName(room.nama_ruang, room.id_ruang);
             document.getElementById('inputRoomFloor').value = room.lantai;
             document.getElementById('inputRoomCapacity').value = room.kapasitas;
             document.getElementById('inputRoomFile').value = '';
@@ -1168,7 +1592,7 @@
             const btn = document.getElementById('btnSaveRoomSubmit');
             const existingId = document.getElementById('editRoomId').value;
             const lantai = document.getElementById('inputRoomFloor').value;
-            const namaRuang = document.getElementById('inputRoomName').value.trim();
+            const namaRuang = cleanRoomName(document.getElementById('inputRoomName').value.trim());
             const kapasitas = parseInt(document.getElementById('inputRoomCapacity').value, 10);
             const facilities = Array.from(document.querySelectorAll('input[name="roomFacilityOpt"]:checked')).map(cb => cb.value);
 
@@ -1251,7 +1675,7 @@
             }
         }
 
-        // === LOGIKA LAPORAN BULANAN (NAMA LENGKAP PEMOHON TANPA EMAIL) ===
+        // === LOGIKA LAPORAN BULANAN (PDF LANGSUNG & CSV) ===
         function openMonthlyReportModal() {
             const container = document.getElementById('reportRoomCheckboxes');
             container.innerHTML = '';
@@ -1307,7 +1731,7 @@
             if (records.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-6 text-center text-gray-400 text-xs">Tidak ada data reservasi untuk ruangan yang dipilih.</td>
+                        <td colspan="7" class="py-6 text-center text-gray-400 text-xs">Tidak ada data reservasi untuk ruangan yang dipilih.</td>
                     </tr>
                 `;
                 return;
@@ -1315,8 +1739,12 @@
 
             records.forEach(rec => {
                 const roomObj = allRoomsCache.find(r => r.id_ruang === rec.id_ruang);
-                const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${r.id_ruang}`;
+                const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${rec.id_ruang}`;
                 const applicantName = rec.nama_pengguna || 'Pemohon';
+                const statusLower = (rec.status || '').toLowerCase();
+                const statusClass = statusLower === 'dibatalkan'
+                    ? 'text-red-600 font-bold'
+                    : (statusLower.includes('menunggu') || statusLower === 'lock' ? 'text-amber-700 font-bold' : 'text-emerald-700 font-bold');
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
@@ -1326,9 +1754,61 @@
                         <td class="py-2.5 px-3 text-gray-700">${rec.agenda}</td>
                         <td class="py-2.5 px-3 font-semibold text-gray-800">${applicantName}</td>
                         <td class="py-2.5 px-3 text-gray-600">${rec.jam_mulai} - ${rec.jam_selesai} WIB</td>
+                        <td class="py-2.5 px-3 ${statusClass}">${rec.status || 'Terjadwal'}</td>
                     </tr>
                 `;
             });
+        }
+
+        function downloadReportPDF() {
+            const records = getFilteredReportRecords();
+            if (records.length === 0) {
+                alert('Tidak ada data laporan untuk diunduh!');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            const monthTitle = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            doc.setFontSize(14);
+            doc.setTextColor(26, 54, 93);
+            doc.text('KEMENTERIAN ENERGI DAN SUMBER DAYA MINERAL', 14, 15);
+
+            doc.setFontSize(11);
+            doc.text(`Rekapitulasi Penggunaan Ruang Rapat BPSDM ESDM — ${monthTitle}`, 14, 22);
+
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text(`Dicetak pada: ${new Date().toLocaleString('id-ID')} WIB · Total: ${records.length} Data`, 14, 28);
+
+            const tableRows = records.map(r => {
+                const roomObj = allRoomsCache.find(rm => rm.id_ruang === r.id_ruang);
+                const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${r.id_ruang}`;
+                return [
+                    r.id_reservasi,
+                    formatIndoDate(r.tanggal_rapat),
+                    roomName,
+                    r.agenda,
+                    `${r.nama_pengguna || 'Pemohon'}${r.unit_kerja ? ' (' + r.unit_kerja + ')' : ''}`,
+                    `${r.jam_mulai} - ${r.jam_selesai} WIB`,
+                    r.status || 'Terjadwal',
+                    r.alasan_batal || '-'
+                ];
+            });
+
+            doc.autoTable({
+                startY: 33,
+                head: [['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Pemohon', 'Waktu', 'Status', 'Keterangan']],
+                body: tableRows,
+                theme: 'grid',
+                headStyles: { fillColor: [26, 54, 93], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
+                bodyStyles: { fontSize: 8, textColor: [30, 41, 59] },
+                alternateRowStyles: { fillColor: [248, 250, 252] },
+                margin: { left: 14, right: 14 }
+            });
+
+            doc.save(`Laporan_Ruang_Rapat_BPSDM_ESDM_${monthTitle.replace(/\s+/g, '_')}.pdf`);
         }
 
         function downloadReportCSV() {
@@ -1338,7 +1818,7 @@
                 return;
             }
 
-            const headers = ['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Nama Pemohon', 'Unit Kerja', 'Waktu'];
+            const headers = ['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Nama Pemohon', 'Unit Kerja', 'Waktu', 'Status', 'Keterangan Pembatalan'];
             const rows = records.map(r => {
                 const roomObj = allRoomsCache.find(rm => rm.id_ruang === r.id_ruang);
                 const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${r.id_ruang}`;
@@ -1349,7 +1829,9 @@
                     `"${r.agenda}"`,
                     `"${r.nama_pengguna || 'Pemohon'}"`,
                     `"${r.unit_kerja || '-'}"`,
-                    `"${r.jam_mulai} - ${r.jam_selesai} WIB"`
+                    `"${r.jam_mulai} - ${r.jam_selesai} WIB"`,
+                    `"${r.status || 'Terjadwal'}"`,
+                    `"${r.alasan_batal || '-'}"`
                 ].join(',');
             });
 
