@@ -164,11 +164,11 @@
             </nav>
         </div>
 
-        <!-- BAGIAN BAWAH SIDEBAR: KELUAR SISTEM -->
+        <!-- BAGIAN BAWAH SIDEBAR: LOGOUT -->
         <div class="w-72 p-4 border-t border-white/10">
-            <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all">
+            <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all cursor-pointer">
                 <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Keluar Sistem</span>
+                <span>Logout</span>
             </button>
         </div>
     </aside>
@@ -373,6 +373,11 @@
         function cleanRoomName(rawName, fallbackId) {
             const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
             return base.replace(/\s*\(?\s*pimpinan\s*\)?/gi, '').trim();
+        }
+
+        function isPimpinanRoom(room) {
+            if (!room) return false;
+            return String(room.id_ruang) === '5.1' || /5\.1/i.test(room.nama_ruang || '');
         }
 
         function getTodayDateString() {
@@ -727,8 +732,11 @@
             let renderedCardCount = 0;
 
             rooms.forEach(room => {
-                const isRoom51 = String(room.id_ruang) === '5.1';
+                const isRoom51 = isPimpinanRoom(room);
                 const isLockedForExternal = (role === 'eksternal' && isRoom51);
+                const pimpinanBadgeHtml = isRoom51
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold shrink-0">Pimpinan</span>`
+                    : '';
 
                 const slotsCellsHtml = displayedSlots.map(slot => {
                     const passed = isSlotPassed(slot, dateFilter);
@@ -750,7 +758,10 @@
                 matrixContainer.innerHTML += `
                     <tr class="hover:bg-slate-50/70 transition-colors">
                         <td class="text-left py-2.5 px-3.5 font-bold text-esdmNavy sticky left-0 bg-white z-10 border-r border-gray-100">
-                            <div>${room.nama_ruang}</div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span>${room.nama_ruang}</span>
+                                ${pimpinanBadgeHtml}
+                            </div>
                             <span class="text-[10px] font-normal text-gray-400">Kapasitas: ${room.kapasitas} Orang</span>
                         </td>
                         ${slotsCellsHtml}
@@ -795,7 +806,10 @@
                                     </span>
                                 </div>
                                 <div class="p-4">
-                                    <h3 class="font-extrabold text-esdmNavy text-sm mb-1">${room.nama_ruang}</h3>
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h3 class="font-extrabold text-esdmNavy text-sm truncate">${room.nama_ruang}</h3>
+                                        ${pimpinanBadgeHtml}
+                                    </div>
                                     <p class="text-xs text-gray-500 mb-3"><i class="fa-regular fa-user text-[10px] mr-1"></i> Kapasitas Maks: <strong>${room.kapasitas} Orang</strong></p>
                                     <div class="grid grid-cols-2 gap-1.5 text-[11px] text-gray-600 mb-3">
                                         ${facilitiesHtml}

@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Papan Informasi Digital Ruang Rapat - BPSDM ESDM</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Display TV Jadwal Rapat - Smart Meeting BPSDM ESDM</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -12,7 +12,7 @@
     <!-- Supabase SDK & Konfigurasi Terpusat -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -21,7 +21,9 @@
                         esdmNavy: '#1A365D',
                         esdmBlue: '#254E8A',
                         esdmYellow: '#FEDD00',
-                        esdmDark: '#1E293B',
+                        tvGreen: '#0E8A38',
+                        tvAmber: '#F59E0B',
+                        tvAmberBg: '#FFF3CD',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -32,223 +34,154 @@
     </script>
 
     <style>
-        html, body {
-            width: 100vw;
-            height: 100dvh;
-            margin: 0;
-            padding: 0;
-            overflow: hidden !important;
-            touch-action: none;
-            -webkit-text-size-adjust: 100%;
+        .tv-grid-table {
+            border-collapse: collapse;
+            width: 100%;
         }
-
-        /* Skala proporsional otomatis untuk semua ukuran TV (32" - 85" / 1080p - 4K) */
-        .tv-shell {
-            padding: clamp(0.65rem, 1.5vh, 1.75rem) clamp(0.9rem, 1.8vw, 2.25rem);
-            gap: clamp(0.55rem, 1.3vh, 1.25rem);
+        .tv-grid-table th,
+        .tv-grid-table td {
+            border: 1.5px solid #94A3B8;
+            vertical-align: top;
         }
-
-        .tv-header {
-            padding: clamp(0.6rem, 1.4vh, 1.35rem) clamp(0.9rem, 1.8vw, 1.85rem);
-            border-radius: clamp(0.85rem, 1.5vh, 1.4rem);
+        .tv-time-col {
+            width: 125px;
+            min-width: 125px;
+            background-color: #EEF2F6;
+            font-weight: 700;
+            color: #1E293B;
+            text-align: center;
+            vertical-align: middle !important;
+            white-space: nowrap;
         }
-
-        .tv-logo {
-            width: clamp(2.1rem, 4.4vh, 3.75rem);
-            height: clamp(2.1rem, 4.4vh, 3.75rem);
+        .tv-slot-card {
+            background-color: #FFF4CC;
+            border-left: 4px solid #D97706;
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: #111827;
+            line-height: 1.4;
         }
-
-        .tv-title {
-            font-size: clamp(0.9rem, 1.95vh, 1.75rem);
-            line-height: 1.2;
+        .tv-slot-card.is-lock {
+            background-color: #FEF9C3;
+            border-left-color: #CA8A04;
         }
-
-        .tv-subtitle {
-            font-size: clamp(0.62rem, 1.25vh, 1.05rem);
-        }
-
-        .tv-clock {
-            font-size: clamp(1.05rem, 2.5vh, 2.2rem);
-            line-height: 1.1;
-        }
-
-        .tv-date {
-            font-size: clamp(0.6rem, 1.15vh, 0.95rem);
-        }
-
-        .tv-grid {
-            gap: clamp(0.6rem, 1.4vh, 1.35rem);
-        }
-
-        .tv-card {
-            padding: clamp(0.65rem, 1.4vh, 1.35rem) clamp(0.85rem, 1.6vw, 1.5rem);
-            border-radius: clamp(0.85rem, 1.5vh, 1.4rem);
-        }
-
-        .tv-badge {
-            font-size: clamp(0.58rem, 1.1vh, 0.9rem);
-            padding: clamp(0.18rem, 0.4vh, 0.4rem) clamp(0.5rem, 0.85vw, 0.85rem);
-        }
-
-        .tv-room-name {
-            font-size: clamp(0.92rem, 1.95vh, 1.65rem);
-            line-height: 1.18;
-        }
-
-        .tv-room-meta {
-            font-size: clamp(0.62rem, 1.18vh, 0.95rem);
-        }
-
-        .tv-agenda-box {
-            padding: clamp(0.45rem, 1vh, 0.9rem) clamp(0.6rem, 1.1vw, 1.1rem);
-            border-radius: clamp(0.6rem, 1.1vh, 1rem);
-        }
-
-        .tv-agenda-title {
-            font-size: clamp(0.7rem, 1.4vh, 1.15rem);
-            line-height: 1.25;
-        }
-
-        .tv-agenda-meta {
-            font-size: clamp(0.58rem, 1.12vh, 0.9rem);
-        }
-
-        .tv-slot-box {
-            padding: clamp(0.4rem, 0.95vh, 0.85rem) clamp(0.55rem, 1vw, 1.05rem);
-            border-radius: clamp(0.6rem, 1.1vh, 1rem);
-        }
-
-        .tv-slot-label {
-            font-size: clamp(0.54rem, 1vh, 0.82rem);
-            margin-bottom: clamp(0.25rem, 0.55vh, 0.5rem);
-        }
-
-        .tv-slot-grid {
-            gap: clamp(0.22rem, 0.48vh, 0.45rem);
-        }
-
-        .tv-slot-item {
-            padding: clamp(0.18rem, 0.45vh, 0.42rem) 0.12rem;
-            border-radius: clamp(0.35rem, 0.7vh, 0.65rem);
-            font-size: clamp(0.56rem, 1.08vh, 0.92rem);
-            line-height: 1.12;
-        }
-
-        .tv-slot-status {
-            font-size: clamp(0.46rem, 0.85vh, 0.72rem);
-            display: block;
-            margin-top: 1px;
-        }
-
-        .tv-card-footer {
-            font-size: clamp(0.56rem, 1.05vh, 0.85rem);
-            padding-top: clamp(0.3rem, 0.6vh, 0.55rem);
-        }
-
-        .tv-footer {
-            padding: clamp(0.45rem, 1vh, 0.9rem) clamp(0.9rem, 1.8vw, 1.6rem);
-            border-radius: clamp(0.6rem, 1.1vh, 0.95rem);
-            font-size: clamp(0.6rem, 1.18vh, 0.95rem);
+        .tv-slot-card.is-done {
+            background-color: #E2E8F0;
+            border-left-color: #64748B;
+            opacity: 0.85;
         }
     </style>
 </head>
-<body class="bg-[#F8FAFC] font-sans text-esdmDark select-none">
+<body class="bg-slate-100 font-sans text-slate-900 min-h-screen flex flex-col">
 
-    <div class="tv-shell w-full h-full flex flex-col justify-between">
-        
-        <!-- HEADER PAPAN INFORMASI DIGITAL TV -->
-        <header class="tv-header bg-esdmNavy text-white shadow-md flex justify-between items-center shrink-0 gap-4">
-            <div class="flex items-center gap-3 md:gap-4 min-w-0">
-                <img src="img/logo-esdm.png" alt="Logo ESDM" class="tv-logo object-contain shrink-0">
-                <div class="min-w-0">
-                    <h1 class="tv-title font-extrabold tracking-wide text-white uppercase truncate">KEMENTERIAN ENERGI DAN SUMBER DAYA MINERAL</h1>
-                    <p id="tvFloorSubtitle" class="tv-subtitle text-esdmYellow font-bold tracking-wider uppercase truncate">PAPAN INFORMASI DIGITAL RUANG RAPAT — SELASAR LANTAI 4 & 5</p>
+    <!-- HEADER BANNER -->
+    <header class="bg-white border-b-4 border-tvGreen px-4 md:px-7 py-3 shadow-sm">
+        <div class="max-w-[1920px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- KIRI: LOGO & IDENTITAS INSTANSI -->
+            <div class="flex items-center gap-3.5">
+                <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-12 h-12 md:w-14 md:h-14 object-contain shrink-0">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs md:text-sm font-black tracking-wide text-esdmNavy uppercase">
+                            SEKRETARIAT JENDERAL DEWAN ENERGI NASIONAL · BPSDM ESDM
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            REAL-TIME AUTO-SYNC
+                        </span>
+                    </div>
+                    <h1 id="tvMainTitle" class="text-lg md:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                        JADWAL AGENDA KEGIATAN RAPAT — LANTAI 4 & LANTAI 5
+                    </h1>
+                    <p id="tvSubtitleInfo" class="text-xs md:text-sm font-semibold text-tvGreen">
+                        Memuat tanggal hari ini...
+                    </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 shrink-0">
-                <!-- PILIHAN 3 MODE LAYAR TV (SEMUA / LANTAI 4 / LANTAI 5) -->
-                <div class="hidden sm:flex items-center bg-white/10 p-1 rounded-xl border border-white/15 gap-1">
-                    <button type="button" id="btnModeAll" onclick="setTvFloorMode('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all bg-esdmYellow text-esdmNavy">
-                        Lantai 4 & 5
+            <!-- KANAN: SWITCHER 3 TAMPILAN LENGKAP + JAM -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                    <button type="button" id="btnModeAll" onclick="setDisplayMode('all')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                        Full Lt. 4 & 5
                     </button>
-                    <button type="button" id="btnModeL4" onclick="setTvFloorMode('lantai4')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all text-white hover:bg-white/10">
-                        Khusus Lantai 4
+                    <button type="button" id="btnModeLt4" onclick="setDisplayMode('lantai4')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                        Lantai 4 Lengkap
                     </button>
-                    <button type="button" id="btnModeL5" onclick="setTvFloorMode('lantai5')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all text-white hover:bg-white/10">
-                        Khusus Lantai 5
+                    <button type="button" id="btnModeLt5" onclick="setDisplayMode('lantai5')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                        Lantai 5 Lengkap
                     </button>
                 </div>
 
-                <!-- JAM REAL-TIME DIGITAL -->
-                <div class="bg-white/10 backdrop-blur-md px-4 md:px-5 py-1.5 md:py-2 rounded-2xl border border-white/20 text-right shadow-inner">
-                    <h2 id="clockDisplay" class="tv-clock font-black text-esdmYellow tracking-widest font-mono">--:--:-- WIB</h2>
-                    <p id="dateDisplay" class="tv-date text-gray-200 font-semibold mt-0.5">Memuat tanggal...</p>
+                <div class="bg-esdmNavy text-white px-3.5 py-2 rounded-xl text-right shrink-0">
+                    <div id="tvClock" class="text-sm md:text-base font-black text-esdmYellow leading-none">--:--:-- WIB</div>
+                    <div id="tvSyncStatus" class="text-[10px] text-blue-200 mt-0.5">Menyinkronkan...</div>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <!-- GRID UTAMA DAFTAR RUANGAN AUTO-FIT (1 LAYAR PENUH) -->
-        <main id="tvRoomsGrid" class="tv-grid flex-1 min-h-0 grid grid-cols-2 grid-rows-2">
-            <div class="col-span-2 row-span-2 bg-white rounded-2xl border border-gray-200 flex items-center justify-center text-gray-400 text-sm font-semibold">
-                <i class="fa-solid fa-spinner fa-spin mr-2 text-esdmNavy"></i> Menghubungkan layar TV ke database...
+    <!-- KONTEN UTAMA TABEL MATRIKS -->
+    <main class="max-w-[1920px] w-full mx-auto px-3 md:px-6 py-4 flex-grow space-y-3">
+
+        <!-- KETERANGAN SINGKAT & FILTER TANGGAL -->
+        <div class="bg-white rounded-xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-4">
+                <span class="font-bold text-esdmNavy"><i class="fa-solid fa-circle-info mr-1"></i> Keterangan:</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#FFF4CC] border-l-4 border-amber-600 inline-block"></span> Terkonfirmasi / Berlangsung</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#FEF9C3] border-l-4 border-yellow-600 inline-block"></span> Menunggu ACC (Lock)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#E2E8F0] border-l-4 border-slate-500 inline-block"></span> Selesai / Slot Terbuka</span>
             </div>
-        </main>
 
-        <!-- FOOTER DIGITAL SIGNAGE -->
-        <footer class="tv-footer bg-white border border-gray-200 flex justify-between items-center text-gray-500 shadow-sm shrink-0">
-            <div class="flex items-center gap-4">
-                <p class="font-semibold text-esdmNavy flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Smart Meeting BPSDM ESDM — Digital Signage (Auto-Sync Real-Time)
-                </p>
-                <div class="hidden md:flex items-center gap-3 text-[11px]">
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-400 inline-block"></span> Tersedia</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> Lock (Menunggu ACC)</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-400 inline-block"></span> Terpakai</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-300 inline-block"></span> Terlewat</span>
-                </div>
+            <div class="flex items-center gap-2">
+                <label for="tvDatePicker" class="font-semibold text-gray-600">Tanggal:</label>
+                <input type="date" id="tvDatePicker" onchange="renderTvMatrix()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold text-esdmNavy focus:outline-none focus:border-tvGreen">
+                <button type="button" onclick="resetToToday()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-esdmNavy cursor-pointer">
+                    Hari Ini
+                </button>
             </div>
-            <p>Reservasi ruang rapat melalui portal: <span class="text-esdmNavy font-bold">smartmeeting.esdm.go.id</span></p>
-        </footer>
+        </div>
 
-    </div>
+        <!-- TABEL JADWAL -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-x-auto">
+            <table class="tv-grid-table text-xs md:text-sm">
+                <thead id="tvTableHead"></thead>
+                <tbody id="tvTableBody"></tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 px-4 md:px-7 py-2.5 text-[11px] text-gray-500 flex flex-wrap justify-between items-center gap-2">
+        <span>Smart Meeting BPSDM ESDM · Pembaruan otomatis via Supabase Realtime & interval sinkronisasi</span>
+        <span id="tvLastUpdateText">Terakhir diperbarui: -</span>
+    </footer>
 
     <script>
-        // Slot waktu per 30 menit (08:00 - 17:30)
-        const timeSlots30Min = [
-            '08:00', '08:30', '09:00', '09:30', '10:00',
-            '10:30', '11:00', '11:30', '12:00', '12:30',
-            '13:00', '13:30', '14:00', '14:30', '15:00',
-            '15:30', '16:00', '16:30', '17:00', '17:30'
+        const TIME_BLOCKS = [
+            { start: '08:00', end: '09:00', label: '08.00 - 09.00' },
+            { start: '09:00', end: '09:30', label: '09.00 - 09.30' },
+            { start: '09:30', end: '10:00', label: '09.30 - 10.00' },
+            { start: '10:00', end: '10:30', label: '10.00 - 10.30' },
+            { start: '10:30', end: '11:00', label: '10.30 - 11.00' },
+            { start: '11:00', end: '11:30', label: '11.00 - 11.30' },
+            { start: '11:30', end: '12:00', label: '11.30 - 12.00' },
+            { start: '12:00', end: '13:00', label: '12.00 - 13.00' },
+            { start: '13:00', end: '13:30', label: '13.00 - 13.30' },
+            { start: '13:30', end: '14:00', label: '13.30 - 14.00' },
+            { start: '14:00', end: '14:30', label: '14.00 - 14.30' },
+            { start: '14:30', end: '15:00', label: '14.30 - 15.00' },
+            { start: '15:00', end: '15:30', label: '15.00 - 15.30' },
+            { start: '15:30', end: '16:00', label: '15.30 - 16.00' },
+            { start: '16:00', end: '17:00', label: '16.00 - 17.00' }
         ];
 
-        let tvRoomsCache = [];
-        let todayBookingsCache = [];
-        let currentFloorFilter = 'all'; // 'all' | 'lantai4' | 'lantai5'
+        let roomsData = [];
+        let reservationsData = [];
+        let currentMode = 'all'; // 'all' | 'lantai4' | 'lantai5'
 
-        // Kunci zoom via keyboard (Ctrl + / Ctrl - / Ctrl 0) & Ctrl + Mouse Wheel
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
-                e.preventDefault();
-            }
-        });
-
-        document.addEventListener('wheel', (e) => {
-            if (e.ctrlKey || e.metaKey) {
-                e.preventDefault();
-            }
-        }, { passive: false });
-
-        document.addEventListener('gesturestart', (e) => e.preventDefault());
-
-        function timeToMinutes(hhmm) {
-            if (!hhmm) return 0;
-            const parts = hhmm.split(':');
-            return parseInt(parts[0], 10) * 60 + parseInt(parts[1] || '0', 10);
-        }
-
-        function getTodayISODate() {
+        function getTodayISO() {
             const now = new Date();
             const yyyy = now.getFullYear();
             const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -256,9 +189,49 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
-        function setTvFloorMode(mode) {
-            currentFloorFilter = mode;
+        function resetToToday() {
+            document.getElementById('tvDatePicker').value = getTodayISO();
+            renderTvMatrix();
+        }
 
+        function cleanRoomName(rawName, idRuang) {
+            const base = rawName || `Ruang ${idRuang}`;
+            return base.replace(/\s*\(?\s*pimpinan\s*\)?/gi, '').trim();
+        }
+
+        function getFloorLabel(room) {
+            const floorKey = room.lantai || (String(room.id_ruang).startsWith('5') ? 'lantai5' : 'lantai4');
+            return floorKey === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+        }
+
+        function syncModeButtonsUI() {
+            const modes = [
+                { id: 'btnModeAll', key: 'all' },
+                { id: 'btnModeLt4', key: 'lantai4' },
+                { id: 'btnModeLt5', key: 'lantai5' }
+            ];
+            modes.forEach(m => {
+                const el = document.getElementById(m.id);
+                if (!el) return;
+                if (m.key === currentMode) {
+                    el.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-tvGreen text-white shadow-xs transition-all cursor-pointer';
+                } else {
+                    el.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-esdmNavy transition-all cursor-pointer';
+                }
+            });
+
+            const titleEl = document.getElementById('tvMainTitle');
+            if (currentMode === 'lantai4') {
+                titleEl.textContent = 'JADWAL AGENDA KEGIATAN RAPAT — LANTAI 4 (LENGKAP)';
+            } else if (currentMode === 'lantai5') {
+                titleEl.textContent = 'JADWAL AGENDA KEGIATAN RAPAT — LANTAI 5 (LENGKAP)';
+            } else {
+                titleEl.textContent = 'JADWAL AGENDA KEGIATAN RAPAT — LANTAI 4 & LANTAI 5';
+            }
+        }
+
+        function setDisplayMode(mode) {
+            currentMode = mode;
             const url = new URL(window.location.href);
             if (mode === 'all') {
                 url.searchParams.delete('lantai');
@@ -266,331 +239,218 @@
                 url.searchParams.set('lantai', mode);
             }
             window.history.replaceState({}, '', url.toString());
+            syncModeButtonsUI();
+            renderTvMatrix();
+        }
 
-            const btnAll = document.getElementById('btnModeAll');
-            const btnL4 = document.getElementById('btnModeL4');
-            const btnL5 = document.getElementById('btnModeL5');
-            const subtitle = document.getElementById('tvFloorSubtitle');
+        function updateClockAndDate() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('tvClock').textContent = `${hh}:${mm}:${ss} WIB`;
 
-            [btnAll, btnL4, btnL5].forEach(btn => {
-                if (!btn) return;
-                btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all text-white hover:bg-white/10';
+            const selectedIso = document.getElementById('tvDatePicker').value || getTodayISO();
+            const dObj = new Date(selectedIso + 'T00:00:00');
+            const indoDate = dObj.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
             });
 
-            if (mode === 'lantai4') {
-                if (btnL4) btnL4.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all bg-esdmYellow text-esdmNavy';
-                subtitle.innerText = 'PAPAN INFORMASI DIGITAL RUANG RAPAT — SELASAR LANTAI 4 (SEKRETARIAT DEN)';
-            } else if (mode === 'lantai5') {
-                if (btnL5) btnL5.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all bg-esdmYellow text-esdmNavy';
-                subtitle.innerText = 'PAPAN INFORMASI DIGITAL RUANG RAPAT — SELASAR LANTAI 5 (RUANG RAPAT UTAMA)';
-            } else {
-                if (btnAll) btnAll.className = 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all bg-esdmYellow text-esdmNavy';
-                subtitle.innerText = 'PAPAN INFORMASI DIGITAL RUANG RAPAT — SELASAR LANTAI 4 & 5';
+            const modeText = currentMode === 'lantai4'
+                ? 'Tampilan Khusus Lantai 4'
+                : (currentMode === 'lantai5' ? 'Tampilan Khusus Lantai 5' : 'Tampilan Gabungan Lantai 4 & Lantai 5');
+
+            document.getElementById('tvSubtitleInfo').textContent = `${indoDate} · ${modeText}`;
+        }
+
+        function toMinutes(hhmm) {
+            if (!hhmm || !hhmm.includes(':')) return 0;
+            const [h, m] = hhmm.split(':').map(Number);
+            return (h * 60) + (m || 0);
+        }
+
+        function doesOverlapBlock(item, block) {
+            const bStart = toMinutes(block.start);
+            const bEnd = toMinutes(block.end);
+            const rStart = toMinutes(item.jam_mulai);
+            const rEnd = toMinutes(item.jam_selesai);
+            return rStart < bEnd && rEnd > bStart;
+        }
+
+        function getFilteredRooms() {
+            const sorted = [...roomsData].sort((a, b) => String(a.id_ruang).localeCompare(String(b.id_ruang)));
+            if (currentMode === 'lantai4') {
+                return sorted.filter(r => (r.lantai || (String(r.id_ruang).startsWith('5') ? 'lantai5' : 'lantai4')) === 'lantai4');
             }
-
-            renderTvBoard();
-        }
-
-        function isActiveTodayBooking(booking) {
-            const statusLower = (booking.status || '').toLowerCase();
-            if (statusLower === 'dibatalkan' || statusLower === 'kedaluwarsa') return false;
-
-            const now = new Date();
-            const nowMins = now.getHours() * 60 + now.getMinutes();
-            const startMins = timeToMinutes(booking.jam_mulai);
-            const endMins = timeToMinutes(booking.jam_selesai);
-
-            if (statusLower.includes('menunggu') || statusLower === 'lock') {
-                if (nowMins >= startMins) return false;
+            if (currentMode === 'lantai5') {
+                return sorted.filter(r => (r.lantai || (String(r.id_ruang).startsWith('5') ? 'lantai5' : 'lantai4')) === 'lantai5');
             }
-
-            return endMins > 0;
+            return sorted;
         }
 
-        async function fetchTvDatabaseData() {
-            const todayISO = getTodayISODate();
+        function renderTvMatrix() {
+            updateClockAndDate();
 
-            try {
-                const { data: roomsData, error: roomErr } = await db
-                    .from('ruang')
-                    .select('*, fasilitas(nama_fasilitas)')
-                    .order('id_ruang', { ascending: true });
+            const selectedDate = document.getElementById('tvDatePicker').value || getTodayISO();
+            const visibleRooms = getFilteredRooms();
+            const thead = document.getElementById('tvTableHead');
+            const tbody = document.getElementById('tvTableBody');
 
-                if (roomErr) throw roomErr;
-                tvRoomsCache = roomsData || [];
-
-                const { data: resData, error: resErr } = await db
-                    .from('reservasi')
-                    .select('*')
-                    .eq('tanggal_rapat', todayISO)
-                    .neq('status', 'Dibatalkan')
-                    .order('jam_mulai', { ascending: true });
-
-                if (resErr) throw resErr;
-                todayBookingsCache = (resData || []).filter(isActiveTodayBooking);
-
-                renderTvBoard();
-            } catch (err) {
-                console.error('Gagal memuat data TV dari Supabase:', err);
-            }
-        }
-
-        function getSlotStatusMapForRoom(roomId) {
-            const roomBookings = todayBookingsCache.filter(b => b.id_ruang === roomId);
-            const map = {};
-
-            roomBookings.forEach(booking => {
-                const startMins = timeToMinutes(booking.jam_mulai);
-                const endMins = timeToMinutes(booking.jam_selesai);
-                const isPending = (booking.status || '').toLowerCase().includes('menunggu') || (booking.status || '').toLowerCase() === 'lock';
-
-                timeSlots30Min.forEach(slot => {
-                    const slotMins = timeToMinutes(slot);
-                    if (slotMins >= startMins && slotMins < endMins) {
-                        if (map[slot] !== 'confirmed') {
-                            map[slot] = isPending ? 'lock' : 'confirmed';
-                        }
-                    }
-                });
-            });
-
-            return map;
-        }
-
-        function getCurrentOrNextBooking(roomId) {
-            const now = new Date();
-            const nowMins = now.getHours() * 60 + now.getMinutes();
-            const roomBookings = todayBookingsCache
-                .filter(b => b.id_ruang === roomId)
-                .sort((a, b) => timeToMinutes(a.jam_mulai) - timeToMinutes(b.jam_mulai));
-
-            const ongoing = roomBookings.find(b => {
-                const s = timeToMinutes(b.jam_mulai);
-                const e = timeToMinutes(b.jam_selesai);
-                return nowMins >= s && nowMins < e;
-            });
-            if (ongoing) return { type: 'ongoing', booking: ongoing };
-
-            const upcoming = roomBookings.find(b => timeToMinutes(b.jam_mulai) > nowMins);
-            if (upcoming) return { type: 'upcoming', booking: upcoming };
-
-            return null;
-        }
-
-        function renderTvBoard() {
-            const grid = document.getElementById('tvRoomsGrid');
-            const now = new Date();
-            const nowMins = now.getHours() * 60 + now.getMinutes();
-
-            const visibleRooms = tvRoomsCache.filter(room => {
-                if (currentFloorFilter === 'all') return true;
-                return (room.lantai || '').toLowerCase() === currentFloorFilter;
+            const activeReservations = reservationsData.filter(item => {
+                if (item.tanggal_rapat !== selectedDate) return false;
+                const st = (item.status || '').toLowerCase();
+                return st !== 'dibatalkan' && st !== 'dihapus' && st !== 'kedaluwarsa';
             });
 
             if (visibleRooms.length === 0) {
-                grid.style.gridTemplateColumns = '1fr';
-                grid.style.gridTemplateRows = '1fr';
-                grid.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-gray-200 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
-                        <i class="fa-solid fa-door-closed text-4xl mb-3 text-gray-300"></i>
-                        <p class="text-base font-bold text-esdmNavy">Belum Ada Data Ruangan untuk Lantai Ini</p>
-                        <p class="text-xs mt-1">Silakan pilih mode lantai lain atau tambahkan ruangan melalui Panel Administrator.</p>
-                    </div>
+                thead.innerHTML = '';
+                tbody.innerHTML = `
+                    <tr>
+                        <td class="p-8 text-center text-gray-500">Belum ada data ruangan untuk lantai ini.</td>
+                    </tr>
                 `;
                 return;
             }
 
-            const totalRooms = visibleRooms.length;
-            const cols = totalRooms === 1 ? 1 : 2;
-            const rows = Math.ceil(totalRooms / cols) || 1;
-            grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-            grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
-
-            grid.innerHTML = visibleRooms.map(room => {
-                const isLantai4 = (room.lantai || '').toLowerCase() === 'lantai4';
-                const floorBadge = isLantai4 ? 'LANTAI 4' : 'LANTAI 5';
-                const floorBadgeClass = isLantai4
-                    ? 'bg-blue-100 text-blue-900 border-blue-200'
-                    : 'bg-amber-100 text-amber-900 border-amber-200';
-
-                const picName = room.nama_pic || room.pic || (isLantai4 ? 'PIC Ruang Lantai 4' : 'PIC Ruang Lantai 5');
-                const slotMap = getSlotStatusMapForRoom(room.id_ruang);
-                const activeSchedule = getCurrentOrNextBooking(room.id_ruang);
-
-                const isBusyNow = activeSchedule && activeSchedule.type === 'ongoing';
-                const isLockedNow = isBusyNow && ((activeSchedule.booking.status || '').toLowerCase().includes('menunggu') || (activeSchedule.booking.status || '').toLowerCase() === 'lock');
-
-                let statusBadgeHtml = '';
-                if (isBusyNow && !isLockedNow) {
-                    statusBadgeHtml = `<span class="tv-badge rounded-full bg-red-100 text-red-800 border border-red-300 font-extrabold flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> SEDANG DIPAKAI
-                    </span>`;
-                } else if (isLockedNow) {
-                    statusBadgeHtml = `<span class="tv-badge rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-extrabold flex items-center gap-1.5">
-                        <i class="fa-solid fa-lock text-[10px]"></i> LOCK (MENUNGGU ACC)
-                    </span>`;
-                } else {
-                    statusBadgeHtml = `<span class="tv-badge rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> TERSEDIA (KOSONG)
-                    </span>`;
-                }
-
-                let agendaSectionHtml = '';
-                if (activeSchedule) {
-                    const b = activeSchedule.booking;
-                    const labelTag = activeSchedule.type === 'ongoing'
-                        ? '<span class="px-2 py-0.5 rounded bg-red-600 text-white font-extrabold text-[10px] uppercase">Berlangsung</span>'
-                        : '<span class="px-2 py-0.5 rounded bg-esdmNavy text-esdmYellow font-extrabold text-[10px] uppercase">Jadwal Berikutnya</span>';
-                    const organizerName = b.nama_pengguna || 'Pemohon Rapat';
-                    const organizerUnit = b.unit_kerja ? ` (${b.unit_kerja})` : '';
-
-                    agendaSectionHtml = `
-                        <div class="tv-agenda-box bg-slate-50 border border-slate-200/80 my-1">
-                            <div class="flex items-center justify-between gap-2 mb-0.5">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    ${labelTag}
-                                    <span class="tv-agenda-meta font-extrabold text-esdmNavy shrink-0">${b.jam_mulai} - ${b.jam_selesai} WIB</span>
-                                </div>
-                                <span class="tv-agenda-meta font-bold text-gray-600 truncate">PIC: ${picName}</span>
-                            </div>
-                            <p class="tv-agenda-title font-extrabold text-gray-900 truncate">${b.agenda}</p>
-                            <p class="tv-agenda-meta text-gray-600 truncate mt-0.5">
-                                <i class="fa-solid fa-user-tie text-esdmNavy mr-1"></i>Pelaksana: <strong class="text-gray-800">${organizerName}</strong>${organizerUnit}
-                            </p>
-                        </div>
-                    `;
-                } else {
-                    agendaSectionHtml = `
-                        <div class="tv-agenda-box bg-emerald-50/60 border border-emerald-200/70 my-1 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="tv-agenda-title font-bold text-emerald-900 truncate">Tidak ada agenda rapat aktif saat ini</p>
-                                <p class="tv-agenda-meta text-emerald-700 truncate">Ruangan siap digunakan untuk reservasi</p>
-                            </div>
-                            <span class="tv-agenda-meta font-bold text-esdmNavy bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shrink-0">
-                                PIC: ${picName}
-                            </span>
-                        </div>
-                    `;
-                }
-
-                // Render 20 slot (per 30 menit) — slot yang sudah lewat hanya menampilkan jam di atas kotak abu-abu tanpa teks "Lewat"
-                const slotsHtml = timeSlots30Min.map(slot => {
-                    const st = slotMap[slot] || 'free';
-                    const slotMins = timeToMinutes(slot);
-                    const isPastSlot = (slotMins + 30) <= nowMins;
-                    const isCurrentSlot = nowMins >= slotMins && nowMins < (slotMins + 30);
-                    const activeRing = isCurrentSlot ? 'ring-2 ring-esdmNavy shadow-sm scale-[1.02]' : '';
-
-                    if (isPastSlot) {
-                        return `<div class="tv-slot-item bg-slate-200/90 border border-slate-300/80 text-slate-500 font-semibold flex flex-col items-center justify-center opacity-75">
-                            <span>${slot}</span>
-                            <span class="tv-slot-status opacity-0 select-none">-</span>
-                        </div>`;
-                    }
-                    if (st === 'confirmed') {
-                        return `<div class="tv-slot-item bg-red-100 border border-red-300 text-red-800 font-bold text-center ${activeRing}">
-                            ${slot}<span class="tv-slot-status font-semibold">Dipakai</span>
-                        </div>`;
-                    }
-                    if (st === 'lock') {
-                        return `<div class="tv-slot-item bg-amber-100 border border-amber-300 text-amber-800 font-bold text-center ${activeRing}">
-                            ${slot}<span class="tv-slot-status font-semibold">Lock</span>
-                        </div>`;
-                    }
-                    return `<div class="tv-slot-item bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-center ${activeRing}">
-                        ${slot}<span class="tv-slot-status font-normal">Kosong</span>
-                    </div>`;
-                }).join('');
-
-                const facs = (room.fasilitas && room.fasilitas.length > 0)
-                    ? room.fasilitas.map(f => f.nama_fasilitas)
-                    : ['Touchscreen TV', 'Sound System'];
-                const facText = facs.slice(0, 4).join(' • ');
+            const roomHeadersHtml = visibleRooms.map(room => {
+                const rName = cleanRoomName(room.nama_ruang, room.id_ruang);
+                const fLabel = getFloorLabel(room);
+                const capText = room.kapasitas ? `${room.kapasitas} org` : '';
+                const isPimpinan = String(room.id_ruang) === '5.1' || /5\.1/i.test(room.nama_ruang || '');
+                const badge = isPimpinan
+                    ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[10px] font-black">Pimpinan</span>`
+                    : '';
 
                 return `
-                    <div class="tv-card bg-white shadow-sm border border-gray-200 flex flex-col justify-between min-h-0 overflow-hidden">
-                        <div class="min-h-0 flex flex-col justify-between flex-1">
-                            <div class="flex justify-between items-center gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="tv-badge rounded-lg border font-extrabold uppercase tracking-wider shrink-0 ${floorBadgeClass}">
-                                        ${floorBadge}
-                                    </span>
-                                    <h2 class="tv-room-name font-black text-esdmNavy truncate">${room.nama_ruang}</h2>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="tv-room-meta font-semibold text-gray-600 bg-slate-100 px-2.5 py-1 rounded-lg hidden xl:inline-block">
-                                        <i class="fa-regular fa-user mr-1"></i>${room.kapasitas} Org
-                                    </span>
-                                    ${statusBadgeHtml}
-                                </div>
-                            </div>
-
-                            ${agendaSectionHtml}
-
-                            <div class="tv-slot-box bg-gray-50 border border-gray-100">
-                                <div class="flex justify-between items-center tv-slot-label">
-                                    <span class="font-bold text-gray-500 uppercase tracking-wider">Ketersediaan Slot Hari Ini (Per 30 Menit):</span>
-                                    <span class="font-semibold text-esdmNavy">Kapasitas: ${room.kapasitas} Orang</span>
-                                </div>
-                                <div class="tv-slot-grid grid grid-cols-10">
-                                    ${slotsHtml}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="tv-card-footer border-t border-gray-100 text-gray-500 flex justify-between items-center mt-1 shrink-0">
-                            <span class="truncate"><strong class="text-gray-700">Fasilitas:</strong> ${facText}</span>
-                            <span class="font-bold text-esdmNavy shrink-0 ml-2">BPSDM ESDM</span>
-                        </div>
-                    </div>
+                    <th class="bg-tvGreen text-white px-3 py-2.5 text-center font-extrabold">
+                        <div class="text-xs md:text-sm">Ruangan Rapat ${rName}${badge}</div>
+                        <div class="text-[10px] font-semibold text-emerald-100 mt-0.5">${fLabel}${capText ? ' · Kap. ' + capText : ''}</div>
+                    </th>
                 `;
             }).join('');
+
+            thead.innerHTML = `
+                <tr>
+                    <th rowspan="2" class="bg-tvGreen text-white px-3 py-2.5 text-center font-extrabold align-middle w-[125px]">Waktu</th>
+                    <th colspan="${visibleRooms.length}" class="bg-tvGreen text-white px-3 py-1.5 text-center font-extrabold text-xs md:text-sm tracking-wide">
+                        Agenda Rapat & Detail Kegiatan
+                    </th>
+                </tr>
+                <tr>
+                    ${roomHeadersHtml}
+                </tr>
+            `;
+
+            let rowsHtml = '';
+            TIME_BLOCKS.forEach(block => {
+                const cellsHtml = visibleRooms.map(room => {
+                    const matched = activeReservations.filter(res =>
+                        String(res.id_ruang) === String(room.id_ruang) && doesOverlapBlock(res, block)
+                    );
+
+                    if (matched.length === 0) {
+                        return `<td class="p-2 bg-white"></td>`;
+                    }
+
+                    const cardsHtml = matched.map(res => {
+                        const stLower = (res.status || '').toLowerCase();
+                        const isLock = stLower.includes('menunggu') || stLower === 'lock';
+                        const isDone = stLower === 'selesai';
+                        const cardClass = isLock ? 'is-lock' : (isDone ? 'is-done' : '');
+
+                        const picName = res.nama_pengguna || '-';
+                        const pelaksana = res.unit_kerja || res.instansi || '-';
+                        const keterangan = res.catatan || res.keterangan || res.keperluan || '';
+                        const statusTag = isLock
+                            ? `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold mb-1">MENUNGGU ACC</span>`
+                            : (isDone
+                                ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-300 text-slate-800 text-[10px] font-extrabold mb-1">SELESAI / TERBUKA</span>`
+                                : '');
+
+                        return `
+                            <div class="tv-slot-card ${cardClass}">
+                                ${statusTag}
+                                <div class="text-[11px] font-extrabold text-amber-900 mb-0.5">
+                                    <i class="fa-regular fa-clock mr-1"></i>${res.jam_mulai} - ${res.jam_selesai} WIB
+                                </div>
+                                <div><span class="font-bold">Agenda :</span> ${res.agenda || '-'}</div>
+                                <div><span class="font-bold">PIC :</span> ${picName}</div>
+                                <div><span class="font-bold">Pelaksana :</span> ${pelaksana}</div>
+                                ${keterangan ? `<div class="mt-0.5 text-[11px] text-slate-700"><span class="font-bold">Keterangan :</span> ${keterangan}</div>` : ''}
+                            </div>
+                        `;
+                    }).join('<div class="h-1.5"></div>');
+
+                    return `<td class="p-1.5 bg-white">${cardsHtml}</td>`;
+                }).join('');
+
+                rowsHtml += `
+                    <tr>
+                        <td class="tv-time-col px-2 py-2.5 text-xs md:text-sm">${block.label}</td>
+                        ${cellsHtml}
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rowsHtml;
         }
 
-        function updateClock() {
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            
-            document.getElementById('clockDisplay').innerText = `${hours}:${minutes}:${seconds} WIB`;
+        async function fetchTvData() {
+            const statusEl = document.getElementById('tvSyncStatus');
+            const lastUpdateEl = document.getElementById('tvLastUpdateText');
+            try {
+                const [{ data: rData, error: rErr }, { data: resData, error: resErr }] = await Promise.all([
+                    db.from('ruang').select('*').order('id_ruang', { ascending: true }),
+                    db.from('reservasi').select('*').order('jam_mulai', { ascending: true })
+                ]);
 
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('dateDisplay').innerText = now.toLocaleDateString('id-ID', options);
+                if (rErr) throw rErr;
+                if (resErr) throw resErr;
+
+                roomsData = rData || [];
+                reservationsData = resData || [];
+
+                renderTvMatrix();
+
+                const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                statusEl.textContent = 'Terhubung Real-Time';
+                lastUpdateEl.textContent = `Terakhir diperbarui: ${nowStr} WIB`;
+            } catch (err) {
+                console.error('Gagal sinkronisasi TV:', err);
+                statusEl.textContent = 'Mencoba ulang...';
+            }
         }
 
-        function setupTvRealtimeChannel() {
+        function subscribeRealtimeTv() {
             db.channel('display-tv-realtime')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, async () => {
-                    await fetchTvDatabaseData();
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, () => {
+                    fetchTvData();
                 })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, async () => {
-                    await fetchTvDatabaseData();
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'fasilitas' }, async () => {
-                    await fetchTvDatabaseData();
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, () => {
+                    fetchTvData();
                 })
                 .subscribe();
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            updateClock();
-            setInterval(updateClock, 1000);
-
             const params = new URLSearchParams(window.location.search);
-            const urlFloor = (params.get('lantai') || 'all').toLowerCase();
-            if (urlFloor === 'lantai4' || urlFloor === 'lantai5') {
-                setTvFloorMode(urlFloor);
-            } else {
-                setTvFloorMode('all');
-            }
+            const lantaiParam = (params.get('lantai') || '').toLowerCase();
+            if (lantaiParam === 'lantai4' || lantaiParam === '4') currentMode = 'lantai4';
+            else if (lantaiParam === 'lantai5' || lantaiParam === '5') currentMode = 'lantai5';
+            else currentMode = 'all';
 
-            await fetchTvDatabaseData();
-            setupTvRealtimeChannel();
+            document.getElementById('tvDatePicker').value = getTodayISO();
+            syncModeButtonsUI();
 
-            setInterval(async () => {
-                await fetchTvDatabaseData();
-            }, 20000);
+            setInterval(updateClockAndDate, 1000);
+            await fetchTvData();
+            subscribeRealtimeTv();
+
+            // Cadangan auto-refresh berkala tiap 20 detik
+            setInterval(fetchTvData, 20000);
         });
     </script>
 </body>

@@ -41,7 +41,6 @@
             transform: none !important;
         }
 
-        /* Kunci scroll latar belakang saat ada pop-up aktif */
         html.modal-open,
         body.modal-open {
             overflow: hidden !important;
@@ -78,7 +77,6 @@
             pointer-events: auto;
         }
 
-        /* Backdrop & pop-up: latar belakang terkunci, isi modal bisa di-scroll */
         .modal-backdrop {
             display: none;
             opacity: 0;
@@ -181,11 +179,11 @@
             </nav>
         </div>
 
-        <!-- KELUAR SISTEM -->
+        <!-- LOGOUT -->
         <div class="w-72 p-4 border-t border-white/10">
             <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all cursor-pointer">
                 <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Keluar Sistem</span>
+                <span>Logout</span>
             </button>
         </div>
     </aside>
@@ -193,7 +191,7 @@
     <!-- AREA KONTEN KANAN -->
     <div class="flex-1 flex flex-col min-w-0">
 
-        <!-- TOP BAR RINGKAS (TOMBOL GARIS TIGA ☰) -->
+        <!-- TOP BAR RINGKAS -->
         <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" onclick="toggleSidebar()" aria-label="Buka/Tutup Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0">
@@ -201,11 +199,15 @@
                 </button>
                 <div class="min-w-0">
                     <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight truncate">Panel Administrator</h2>
-                    <p class="text-[11px] text-gray-500 truncate">ACC Reservasi, manajemen pengguna & multi-admin, pengelolaan ruangan & TV Selasar</p>
+                    <p class="text-[11px] text-gray-500 truncate">ACC Reservasi, lepas slot selesai lebih awal, audit sampah & rekapitulasi real-time</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Auto-Sync
+                </span>
                 <span id="adminHeaderDate" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-gray-700 text-xs font-semibold whitespace-nowrap">
                     Memuat tanggal...
                 </span>
@@ -218,11 +220,11 @@
         <!-- KONTEN UTAMA DASHBOARD ADMIN -->
         <main class="max-w-7xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 flex-grow space-y-7">
             
-            <!-- HEADER AKSI ADMIN (SEJAJAR RAPI DI DESKTOP) -->
+            <!-- HEADER AKSI ADMIN -->
             <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
                     <h1 class="text-lg md:text-xl font-extrabold text-esdmNavy">Pusat Kendali Ruang Rapat & Akun</h1>
-                    <p class="text-xs text-gray-500 mt-0.5">Kelola penuh seluruh reservasi (ACC / Batalkan / Hapus), data pengguna & multi-admin, serta ruang rapat.</p>
+                    <p class="text-xs text-gray-500 mt-0.5">Kelola penuh seluruh reservasi (ACC / Selesai Lebih Awal / Batal / Sampah), pengguna & multi-admin, serta ruang rapat.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                     <button type="button" onclick="openUserModal()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-4 py-2.5 rounded-xl text-xs inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap cursor-pointer">
@@ -280,12 +282,12 @@
 
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4">
                     <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-ban"></i>
+                        <i class="fa-solid fa-trash-can-arrow-up"></i>
                     </div>
                     <div class="min-w-0">
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">DIBATALKAN / LEWAT</p>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">SAMPAH (BATAL / HAPUS)</p>
                         <p id="canceledBookingsCount" class="text-2xl font-black text-esdmNavy leading-tight mt-0.5">0</p>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Tercatat di Rekap</p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Tersimpan di Rekap</p>
                     </div>
                 </div>
 
@@ -301,23 +303,23 @@
                 </div>
             </div>
 
-            <!-- GRID UTAMA: MONITORING & ACC JADWAL + KONTROL TV SELASAR -->
+            <!-- GRID UTAMA: MONITORING & ACC JADWAL + KONTROL TV SELASAR & NOMOR WA PIC AKTIF -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 
                 <!-- KOLOM KIRI (2/3): REKAP & KONTROL PENUH RESERVASI -->
                 <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
                     <div>
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
                             <div class="min-w-0">
                                 <h2 class="text-sm font-extrabold text-esdmNavy">Rekap & Verifikasi Seluruh Reservasi</h2>
-                                <p class="text-[11px] text-gray-500 mt-0.5">ACC reservasi Lock, batalkan jadwal, pulihkan status, atau lihat riwayat yang dibatalkan</p>
+                                <p class="text-[11px] text-gray-500 mt-0.5">ACC Lock, lepas slot jika rapat selesai lebih awal, atau cek log Sampah siapa yang membatalkan/menghapus</p>
                             </div>
                             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                                 <select id="adminScheduleScope" onchange="renderAdminScheduleTable()" class="bg-slate-50 border border-gray-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-esdmNavy font-semibold text-esdmNavy whitespace-nowrap">
                                     <option value="all">Semua Riwayat Pemesanan</option>
                                     <option value="pending">Menunggu ACC (Lock)</option>
                                     <option value="today">Hari Ini</option>
-                                    <option value="canceled">Dibatalkan / Kedaluwarsa</option>
+                                    <option value="trash">Sampah (Dibatalkan / Dihapus / Lewat)</option>
                                 </select>
                                 <select id="adminRoomFilter" onchange="renderAdminScheduleTable()" class="bg-slate-50 border border-gray-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-esdmNavy font-semibold text-esdmNavy whitespace-nowrap">
                                     <option value="all">Semua Ruangan</option>
@@ -325,15 +327,30 @@
                             </div>
                         </div>
 
+                        <!-- TAB CEPAT UNTUK MENU SAMPAH & JEJAK AUDIT -->
+                        <div class="flex flex-wrap items-center gap-2 mb-4 text-[11px] font-bold">
+                            <button type="button" id="quickTabAll" onclick="setScheduleScope('all')" class="px-3 py-1.5 rounded-xl bg-esdmNavy text-white transition-colors cursor-pointer">
+                                Semua Jadwal
+                            </button>
+                            <button type="button" id="quickTabPending" onclick="setScheduleScope('pending')" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer">
+                                Menunggu ACC
+                            </button>
+                            <button type="button" id="quickTabTrash" onclick="setScheduleScope('trash')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                <span>Sampah & Jejak Batal/Hapus</span>
+                                <span id="trashBadgeCount" class="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px]">0</span>
+                            </button>
+                        </div>
+
                         <div class="overflow-x-auto border border-gray-100 rounded-xl">
-                            <table class="w-full text-left text-xs min-w-[780px]">
+                            <table class="w-full text-left text-xs min-w-[820px]">
                                 <thead>
                                     <tr class="bg-slate-50 text-gray-500 font-bold border-b border-gray-200/70">
                                         <th class="py-3 px-3.5">ID BOOKING</th>
                                         <th class="py-3 px-3.5">PEMOHON</th>
                                         <th class="py-3 px-3.5">RUANGAN & AGENDA</th>
                                         <th class="py-3 px-3.5">JADWAL</th>
-                                        <th class="py-3 px-3.5">STATUS</th>
+                                        <th class="py-3 px-3.5">STATUS & JEJAK</th>
                                         <th class="py-3 px-3.5 text-center">AKSI ADMIN</th>
                                     </tr>
                                 </thead>
@@ -351,8 +368,33 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN (1/3): KONTROL 3 MODE TV SELASAR & AKSI CEPAT -->
+                <!-- KOLOM KANAN (1/3): NOMOR WA PIC AKTIF + KONTROL TV SELASAR + AKSI CEPAT -->
                 <div class="space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="fa-brands fa-whatsapp text-emerald-600 text-base shrink-0"></i>
+                                <h2 class="text-sm font-extrabold text-esdmNavy truncate">Nomor WA PIC Aktif</h2>
+                            </div>
+                            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+                                1 Nomor Utama
+                            </span>
+                        </div>
+
+                        <p class="text-[11px] text-gray-500 leading-relaxed">
+                            Nomor tujuan konfirmasi WA saat slot ruangan di-Lock. Admin lain tetap bisa memantau tanpa mengubah nomor ini kecuali diperbarui di sini.
+                        </p>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="activePicWaInput" placeholder="Contoh: 6281234567890" class="flex-1 bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-esdmNavy focus:outline-none focus:border-esdmNavy focus:bg-white">
+                            <button type="button" onclick="saveActivePicWa()" class="px-4 py-2 rounded-xl bg-esdmNavy hover:bg-esdmBlue text-white font-bold text-xs transition-colors cursor-pointer shrink-0">
+                                Simpan
+                            </button>
+                        </div>
+
+                        <p id="activePicWaDisplay" class="text-[11px] font-semibold text-gray-600">Aktif saat ini: -</p>
+                    </div>
+
                     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -486,6 +528,45 @@
         </footer>
     </div>
 
+    <!-- MODAL POPUP: SELESAI LEBIH AWAL / LEPAS SLOT -->
+    <div id="earlyFinishModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 class="text-sm font-extrabold text-esdmNavy flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Selesai Lebih Awal & Lepas Slot
+                </h3>
+                <button type="button" onclick="closeEarlyFinishModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3.5 text-xs space-y-1">
+                <p id="earlyFinishInfoTitle" class="font-bold text-esdmNavy">-</p>
+                <p id="earlyFinishInfoSub" class="text-[11px] text-gray-600">-</p>
+            </div>
+
+            <form onsubmit="submitEarlyFinish(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="earlyFinishBookingId">
+
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Jam Selesai Baru (Slot Setelahnya Akan Terbuka) <span class="text-red-500">*</span></label>
+                    <select id="earlyFinishEndTime" required class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-esdmNavy focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Catatan (Opsional)</label>
+                    <input type="text" id="earlyFinishNote" placeholder="Contoh: Rapat rampung lebih cepat, sisa slot dilepas" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
+                    <button type="button" onclick="closeEarlyFinishModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 cursor-pointer">Batal</button>
+                    <button type="submit" id="btnEarlyFinishSubmit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm cursor-pointer">Lepas Sisa Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL POPUP: TAMBAH / EDIT PENGGUNA & MULTI-ADMIN -->
     <div id="userModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
         <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
@@ -537,7 +618,8 @@
 
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1">Kata Sandi <span id="pwdRequiredMark" class="text-red-500">*</span></label>
-                    <input type="text" id="inputUserPassword" placeholder="Masukkan kata sandi akun" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    <input type="text" id="inputUserPassword" placeholder="setjenDEN" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
+                    <p id="pwdDefaultHint" class="text-[10px] text-gray-500 mt-1">Kata sandi awal otomatis disamakan: <strong>setjenDEN</strong> (pengguna dapat mengganti kata sandi sendiri).</p>
                     <p id="pwdHelpHint" class="text-[10px] text-gray-400 mt-1 hidden">Kosongkan jika tidak ingin mengubah kata sandi pengguna ini.</p>
                 </div>
 
@@ -636,11 +718,11 @@
         </div>
     </div>
 
-    <!-- MODAL PEMBATALAN OLEH ADMINISTRATOR -->
+    <!-- MODAL PEMBATALAN / HAPUS KE SAMPAH OLEH ADMINISTRATOR -->
     <div id="adminCancelModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 items-center justify-center p-4">
         <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <h3 class="text-sm font-extrabold text-red-600 flex items-center gap-2">
+                <h3 id="adminCancelModalTitle" class="text-sm font-extrabold text-red-600 flex items-center gap-2">
                     <i class="fa-solid fa-ban"></i> Batalkan Jadwal (Otoritas Administrator)
                 </h3>
                 <button type="button" onclick="closeAdminCancelModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors cursor-pointer">
@@ -655,13 +737,15 @@
 
             <form onsubmit="submitAdminCancel(event)" class="space-y-3 text-xs">
                 <input type="hidden" id="adminCancelBookingId">
+                <input type="hidden" id="adminCancelMode" value="Dibatalkan">
                 <div>
-                    <label class="block font-semibold text-gray-700 mb-1">Keterangan Pembatalan <span class="text-red-500">*</span></label>
+                    <label id="adminCancelReasonLabel" class="block font-semibold text-gray-700 mb-1">Keterangan Pembatalan <span class="text-red-500">*</span></label>
                     <textarea id="adminCancelReason" rows="3" required placeholder="Contoh: Pembatalan mendadak atas permintaan pemohon / penyesuaian agenda" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500 focus:bg-white"></textarea>
+                    <p class="text-[10px] text-gray-500 mt-1">Data tetap tercatat di rekapitulasi & menu Sampah beserta identitas admin yang memproses.</p>
                 </div>
                 <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
                     <button type="button" onclick="closeAdminCancelModal()" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 cursor-pointer">Tutup</button>
-                    <button type="submit" id="btnAdminCancelSubmit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm cursor-pointer">Batalkan Jadwal</button>
+                    <button type="submit" id="btnAdminCancelSubmit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm cursor-pointer">Simpan ke Sampah</button>
                 </div>
             </form>
         </div>
@@ -675,7 +759,7 @@
                     <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-9 h-9 object-contain shrink-0">
                     <div>
                         <h3 class="text-base font-extrabold text-esdmNavy">Laporan Bulanan Penggunaan Ruang Rapat</h3>
-                        <p class="text-[11px] text-gray-500">Rekapitulasi terbagi per lantai (Lantai 4 & Lantai 5) dengan logo ESDM pada PDF.</p>
+                        <p class="text-[11px] text-gray-500">Rekapitulasi terbagi per lantai (Lantai 4 & Lantai 5), termasuk jejak batal/hapus & selesai lebih awal.</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeMonthlyReportModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center cursor-pointer">
@@ -707,7 +791,7 @@
                     <span id="reportRowCounter" class="text-[11px] font-bold bg-white/10 px-2.5 py-1 rounded-lg">0 Data</span>
                 </div>
                 <div class="overflow-x-auto">
-                    <table id="monthlyReportTable" class="w-full text-left text-xs min-w-[680px]">
+                    <table id="monthlyReportTable" class="w-full text-left text-xs min-w-[740px]">
                         <thead class="bg-slate-50 text-gray-600 font-bold border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">ID BOOKING</th>
@@ -717,7 +801,7 @@
                                 <th class="py-2.5 px-3">AGENDA RAPAT</th>
                                 <th class="py-2.5 px-3">PEMOHON</th>
                                 <th class="py-2.5 px-3">WAKTU</th>
-                                <th class="py-2.5 px-3">STATUS</th>
+                                <th class="py-2.5 px-3">STATUS & JEJAK</th>
                             </tr>
                         </thead>
                         <tbody id="monthlyReportTableBody" class="divide-y divide-gray-100">
@@ -743,12 +827,56 @@
     </div>
 
     <script>
+        const DEFAULT_USER_PASSWORD = 'setjenDEN';
+        const DEFAULT_PRIMARY_WA = '6281200000000';
+
+        const SLOT_END_OPTIONS = [
+            '08:30', '09:00', '09:30', '10:00', '10:30', '11:00',
+            '11:30', '12:00', '12:30', '13:00', '13:30', '14:00',
+            '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30'
+        ];
+
         let allRoomsCache = [];
         let allReservationsCache = [];
         let allUsersCache = [];
         let currentUploadedImgData = '';
         let selectedPhotoFile = null;
         let savedScrollY = 0;
+        let realtimeSubscribed = false;
+
+        function getCurrentAdminIdentity() {
+            const name = localStorage.getItem('profileName') || 'Administrator';
+            const email = localStorage.getItem('profileEmail') || '';
+            return email ? `${name} (${email})` : name;
+        }
+
+        function formatWaNumber(raw) {
+            let digits = String(raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            return digits;
+        }
+
+        function loadActivePicWaUI() {
+            const saved = formatWaNumber(localStorage.getItem('primaryPicWa')) || DEFAULT_PRIMARY_WA;
+            localStorage.setItem('primaryPicWa', saved);
+            const inputEl = document.getElementById('activePicWaInput');
+            const dispEl = document.getElementById('activePicWaDisplay');
+            if (inputEl) inputEl.value = saved;
+            if (dispEl) dispEl.textContent = `Aktif saat ini: +${saved}`;
+        }
+
+        function saveActivePicWa() {
+            const inputEl = document.getElementById('activePicWaInput');
+            const cleaned = formatWaNumber(inputEl ? inputEl.value : '');
+            if (!cleaned || cleaned.length < 10) {
+                alert('Masukkan nomor WA PIC aktif yang valid (contoh: 6281234567890).');
+                return;
+            }
+            localStorage.setItem('primaryPicWa', cleaned);
+            loadActivePicWaUI();
+            alert(`Nomor WA PIC aktif diperbarui menjadi +${cleaned}.`);
+        }
 
         function forceUnlockPage() {
             const htmlEl = document.documentElement;
@@ -869,7 +997,9 @@
 
         function handleLogout() {
             forceUnlockPage();
+            const preservedWa = localStorage.getItem('primaryPicWa');
             localStorage.clear();
+            if (preservedWa) localStorage.setItem('primaryPicWa', preservedWa);
             window.location.href = 'index.html';
         }
 
@@ -897,6 +1027,33 @@
                 'Wireless Mic': 'fa-microphone'
             };
             return map[facName] || 'fa-circle-check';
+        }
+
+        function setScheduleScope(scope) {
+            const sel = document.getElementById('adminScheduleScope');
+            if (sel) {
+                sel.value = scope;
+                renderAdminScheduleTable();
+            }
+        }
+
+        function syncQuickTabsUI(scope) {
+            const tabAll = document.getElementById('quickTabAll');
+            const tabPending = document.getElementById('quickTabPending');
+            const tabTrash = document.getElementById('quickTabTrash');
+            if (!tabAll || !tabPending || !tabTrash) return;
+
+            tabAll.className = "px-3 py-1.5 rounded-xl bg-slate-100 text-gray-700 hover:bg-slate-200 transition-colors cursor-pointer";
+            tabPending.className = "px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer";
+            tabTrash.className = "px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 inline-flex items-center gap-1.5 transition-colors cursor-pointer";
+
+            if (scope === 'all') {
+                tabAll.className = "px-3 py-1.5 rounded-xl bg-esdmNavy text-white transition-colors cursor-pointer";
+            } else if (scope === 'pending') {
+                tabPending.className = "px-3 py-1.5 rounded-xl bg-amber-500 text-white transition-colors cursor-pointer";
+            } else if (scope === 'trash') {
+                tabTrash.className = "px-3 py-1.5 rounded-xl bg-red-600 text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer";
+            }
         }
 
         function renderPasswordApprovalRequests() {
@@ -964,6 +1121,26 @@
             renderPasswordApprovalRequests();
         }
 
+        function setupAdminRealtimeListeners() {
+            if (realtimeSubscribed) return;
+            realtimeSubscribed = true;
+
+            db.channel('admin-dashboard-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, async () => {
+                    await loadAllAdminData();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, async () => {
+                    await loadAllAdminData();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'fasilitas' }, async () => {
+                    await loadAllAdminData();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'pengguna' }, async () => {
+                    await loadAllAdminData();
+                })
+                .subscribe();
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             setupNavigationRecovery();
             updateLiveClock();
@@ -987,8 +1164,14 @@
             const todayFull = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
             document.getElementById('adminHeaderDate').innerText = todayFull;
 
+            loadActivePicWaUI();
             renderPasswordApprovalRequests();
             await loadAllAdminData();
+            setupAdminRealtimeListeners();
+
+            setInterval(() => {
+                renderAdminScheduleTable();
+            }, 30000);
         });
 
         async function loadAllAdminData() {
@@ -1157,9 +1340,10 @@
             document.getElementById('inputUserPhone').value = '';
             document.getElementById('inputUserUnit').value = '';
             document.getElementById('inputUserPosition').value = '';
-            document.getElementById('inputUserPassword').value = '';
+            document.getElementById('inputUserPassword').value = DEFAULT_USER_PASSWORD;
             document.getElementById('inputUserPassword').required = true;
             document.getElementById('pwdRequiredMark').classList.remove('hidden');
+            document.getElementById('pwdDefaultHint').classList.remove('hidden');
             document.getElementById('pwdHelpHint').classList.add('hidden');
             setModalState('userModal', true);
         }
@@ -1181,6 +1365,7 @@
             document.getElementById('inputUserPassword').value = '';
             document.getElementById('inputUserPassword').required = false;
             document.getElementById('pwdRequiredMark').classList.add('hidden');
+            document.getElementById('pwdDefaultHint').classList.add('hidden');
             document.getElementById('pwdHelpHint').classList.remove('hidden');
             setModalState('userModal', true);
         }
@@ -1199,7 +1384,8 @@
             const phone = document.getElementById('inputUserPhone').value.trim();
             const unitKerja = document.getElementById('inputUserUnit').value.trim();
             const jabatan = document.getElementById('inputUserPosition').value.trim();
-            const password = document.getElementById('inputUserPassword').value.trim();
+            const rawPassword = document.getElementById('inputUserPassword').value.trim();
+            const password = rawPassword || DEFAULT_USER_PASSWORD;
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
@@ -1213,7 +1399,7 @@
                         unit_kerja: unitKerja,
                         jabatan: jabatan
                     };
-                    if (password) updatePayload.password_hash = password;
+                    if (rawPassword) updatePayload.password_hash = rawPassword;
 
                     const { error } = await db
                         .from('pengguna')
@@ -1222,10 +1408,6 @@
 
                     if (error) throw error;
                 } else {
-                    if (!password) {
-                        alert('Kata sandi wajib diisi untuk akun baru!');
-                        return;
-                    }
                     const { error } = await db
                         .from('pengguna')
                         .insert([{
@@ -1286,29 +1468,96 @@
             }
         }
 
-        async function deleteBookingPermanently(bookingId) {
-            if (!confirm(`Hapus permanen data pemesanan ${bookingId} dari database?`)) return;
-            try {
-                const { error } = await db
-                    .from('reservasi')
-                    .delete()
-                    .eq('id_reservasi', bookingId);
-
-                if (error) throw error;
-                await loadAllAdminData();
-            } catch (err) {
-                alert('Gagal menghapus pemesanan: ' + (err.message || 'Terjadi kesalahan.'));
-            }
-        }
-
-        function openAdminCancelModal(bookingId) {
+        // Selesai Lebih Awal: memangkas jam_selesai agar slot setelahnya terbuka kembali
+        function openEarlyFinishModal(bookingId) {
             const item = allReservationsCache.find(r => r.id_reservasi === bookingId);
             if (!item) return;
 
             const roomObj = allRoomsCache.find(r => r.id_ruang === item.id_ruang);
             const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${item.id_ruang}`;
 
+            const selectEl = document.getElementById('earlyFinishEndTime');
+            selectEl.innerHTML = '';
+
+            const validEndSlots = SLOT_END_OPTIONS.filter(t => t > item.jam_mulai && t < item.jam_selesai);
+            if (validEndSlots.length === 0) {
+                alert('Durasi jadwal ini sudah paling singkat (30 menit) dan tidak memiliki sisa slot untuk dilepas.');
+                return;
+            }
+
+            validEndSlots.forEach(slotStr => {
+                const opt = document.createElement('option');
+                opt.value = slotStr;
+                opt.textContent = `${slotStr} WIB (lepas slot ${slotStr} - ${item.jam_selesai} WIB)`;
+                selectEl.appendChild(opt);
+            });
+
+            document.getElementById('earlyFinishBookingId').value = bookingId;
+            document.getElementById('earlyFinishInfoTitle').innerText = `${bookingId} — ${item.agenda}`;
+            document.getElementById('earlyFinishInfoSub').innerText = `${roomName} · Jadwal awal: ${item.jam_mulai} - ${item.jam_selesai} WIB (${formatIndoDate(item.tanggal_rapat)})`;
+            document.getElementById('earlyFinishNote').value = '';
+            setModalState('earlyFinishModal', true);
+        }
+
+        function closeEarlyFinishModal() {
+            setModalState('earlyFinishModal', false);
+        }
+
+        async function submitEarlyFinish(event) {
+            event.preventDefault();
+            const bookingId = document.getElementById('earlyFinishBookingId').value;
+            const newEndTime = document.getElementById('earlyFinishEndTime').value;
+            const note = document.getElementById('earlyFinishNote').value.trim();
+            const btn = document.getElementById('btnEarlyFinishSubmit');
+
+            const item = allReservationsCache.find(r => r.id_reservasi === bookingId);
+            if (!item || !newEndTime) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Melepas Slot...';
+
+            const releasedRange = `${newEndTime} - ${item.jam_selesai} WIB`;
+            const auditText = `[Selesai Lebih Awal oleh ${getCurrentAdminIdentity()} · Slot ${releasedRange} dilepas]${note ? ' ' + note : ''}`;
+
+            try {
+                const { error } = await db
+                    .from('reservasi')
+                    .update({
+                        jam_selesai: newEndTime,
+                        status: 'Selesai',
+                        alasan_batal: auditText
+                    })
+                    .eq('id_reservasi', bookingId);
+
+                if (error) throw error;
+
+                closeEarlyFinishModal();
+                await loadAllAdminData();
+            } catch (err) {
+                alert('Gagal melepas sisa slot: ' + (err.message || 'Terjadi kesalahan.'));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Lepas Sisa Slot';
+            }
+        }
+
+        // Modal Batalkan atau Hapus ke Sampah (tetap tersimpan di rekapitulasi)
+        function openAdminCancelModal(bookingId, mode = 'Dibatalkan') {
+            const item = allReservationsCache.find(r => r.id_reservasi === bookingId);
+            if (!item) return;
+
+            const roomObj = allRoomsCache.find(r => r.id_ruang === item.id_ruang);
+            const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${item.id_ruang}`;
+            const isDeleteMode = mode === 'Dihapus';
+
             document.getElementById('adminCancelBookingId').value = bookingId;
+            document.getElementById('adminCancelMode').value = mode;
+            document.getElementById('adminCancelModalTitle').innerHTML = isDeleteMode
+                ? '<i class="fa-solid fa-trash-can"></i> Pindahkan ke Sampah & Catat Jejak Hapus'
+                : '<i class="fa-solid fa-ban"></i> Batalkan Jadwal (Otoritas Administrator)';
+            document.getElementById('adminCancelReasonLabel').innerHTML = isDeleteMode
+                ? 'Alasan Penghapusan <span class="text-red-500">*</span>'
+                : 'Keterangan Pembatalan <span class="text-red-500">*</span>';
             document.getElementById('adminCancelInfoTitle').innerText = `${bookingId} — ${item.agenda}`;
             document.getElementById('adminCancelInfoSub').innerText = `${roomName} · ${formatIndoDate(item.tanggal_rapat)} (${item.jam_mulai} - ${item.jam_selesai} WIB) · Pemohon: ${item.nama_pengguna}`;
             document.getElementById('adminCancelReason').value = '';
@@ -1322,12 +1571,16 @@
         async function submitAdminCancel(event) {
             event.preventDefault();
             const bookingId = document.getElementById('adminCancelBookingId').value;
+            const mode = document.getElementById('adminCancelMode').value || 'Dibatalkan';
             const reason = document.getElementById('adminCancelReason').value.trim();
             const btn = document.getElementById('btnAdminCancelSubmit');
             if (!reason) return;
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+
+            const actor = getCurrentAdminIdentity();
+            const prefix = mode === 'Dihapus' ? `[Dihapus oleh ${actor}]` : `[Dibatalkan oleh ${actor}]`;
 
             try {
                 const nowFormatted = new Date().toLocaleDateString('id-ID', {
@@ -1341,8 +1594,8 @@
                 const { error } = await db
                     .from('reservasi')
                     .update({
-                        status: 'Dibatalkan',
-                        alasan_batal: `[Dibatalkan Administrator] ${reason}`,
+                        status: mode,
+                        alasan_batal: `${prefix} ${reason}`,
                         dibatalkan_pada: nowFormatted
                     })
                     .eq('id_reservasi', bookingId);
@@ -1352,10 +1605,25 @@
                 closeAdminCancelModal();
                 await loadAllAdminData();
             } catch (err) {
-                alert('Gagal membatalkan jadwal: ' + (err.message || 'Terjadi kesalahan.'));
+                alert('Gagal memproses tindakan: ' + (err.message || 'Terjadi kesalahan.'));
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = 'Batalkan Jadwal';
+                btn.innerHTML = 'Simpan ke Sampah';
+            }
+        }
+
+        async function purgeTrashItemPermanently(bookingId) {
+            if (!confirm(`Hapus permanen data ${bookingId} dari database (tidak akan tersisa di Sampah)?`)) return;
+            try {
+                const { error } = await db
+                    .from('reservasi')
+                    .delete()
+                    .eq('id_reservasi', bookingId);
+
+                if (error) throw error;
+                await loadAllAdminData();
+            } catch (err) {
+                alert('Gagal menghapus data permanen: ' + (err.message || 'Terjadi kesalahan.'));
             }
         }
 
@@ -1430,13 +1698,16 @@
             const footerInfo = document.getElementById('todayScheduleFooterInfo');
             const todayTotalEl = document.getElementById('todayTotalBookings');
             const canceledCountEl = document.getElementById('canceledBookingsCount');
+            const trashBadgeEl = document.getElementById('trashBadgeCount');
             const pendingAccEl = document.getElementById('pendingAccCount');
+
+            syncQuickTabsUI(scopeVal);
 
             const todayISO = getTodayISODate();
 
             const todayActiveData = allReservationsCache.filter(item => {
                 const st = (item.status || '').toLowerCase();
-                return item.tanggal_rapat === todayISO && st !== 'dibatalkan' && st !== 'kedaluwarsa';
+                return item.tanggal_rapat === todayISO && st !== 'dibatalkan' && st !== 'dihapus' && st !== 'kedaluwarsa';
             });
 
             const allPendingData = allReservationsCache.filter(item => {
@@ -1444,19 +1715,20 @@
                 return st.includes('menunggu') || st === 'lock';
             });
 
-            const allCanceledOrExpired = allReservationsCache.filter(item => {
+            const allTrashData = allReservationsCache.filter(item => {
                 const st = (item.status || '').toLowerCase();
-                return st === 'dibatalkan' || st === 'kedaluwarsa';
+                return st === 'dibatalkan' || st === 'dihapus' || st === 'kedaluwarsa';
             });
 
             todayTotalEl.innerText = todayActiveData.length;
             pendingAccEl.innerText = allPendingData.length;
-            if (canceledCountEl) canceledCountEl.innerText = allCanceledOrExpired.length;
+            if (canceledCountEl) canceledCountEl.innerText = allTrashData.length;
+            if (trashBadgeEl) trashBadgeEl.innerText = allTrashData.length;
 
             let baseList = allReservationsCache;
             if (scopeVal === 'pending') baseList = allPendingData;
             else if (scopeVal === 'today') baseList = todayActiveData;
-            else if (scopeVal === 'canceled') baseList = allCanceledOrExpired;
+            else if (scopeVal === 'trash' || scopeVal === 'canceled') baseList = allTrashData;
 
             const filtered = roomFilterVal === 'all'
                 ? baseList
@@ -1477,19 +1749,28 @@
                     const statusLower = (item.status || '').toLowerCase();
                     const isPending = statusLower.includes('menunggu') || statusLower === 'lock';
                     const isCanceled = statusLower === 'dibatalkan';
+                    const isDeletedToTrash = statusLower === 'dihapus';
                     const isExpired = statusLower === 'kedaluwarsa';
+                    const isTrash = isCanceled || isDeletedToTrash || isExpired;
 
                     let statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">● Terkonfirmasi</span>`;
                     if (isPending) {
                         statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]"><i class="fa-solid fa-lock text-[9px]"></i> Lock</span>`;
+                    } else if (isDeletedToTrash) {
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-bold text-[10px]"><i class="fa-solid fa-trash-can text-[9px]"></i> Dihapus (Sampah)</span>`;
                     } else if (isCanceled) {
                         statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold text-[10px]"><i class="fa-solid fa-ban text-[9px]"></i> Dibatalkan</span>`;
                     } else if (isExpired) {
                         statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-200 text-gray-700 font-bold text-[10px]">Kedaluwarsa</span>`;
+                    } else if (statusLower === 'selesai') {
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-esdmNavy font-bold text-[10px]">● Selesai</span>`;
                     }
 
-                    const cancelNoteHtml = (isCanceled && item.alasan_batal)
-                        ? `<p class="text-[10px] text-red-600 mt-0.5 line-clamp-1" title="${item.alasan_batal}"><i class="fa-solid fa-circle-info mr-0.5"></i> ${item.alasan_batal}</p>`
+                    const traceMeta = [];
+                    if (item.dibatalkan_pada) traceMeta.push(item.dibatalkan_pada);
+                    if (item.alasan_batal) traceMeta.push(item.alasan_batal);
+                    const auditNoteHtml = traceMeta.length > 0
+                        ? `<p class="text-[10px] ${isTrash ? 'text-red-700' : 'text-blue-700'} mt-1 leading-snug"><i class="fa-solid fa-circle-info mr-0.5"></i> ${traceMeta.join(' · ')}</p>`
                         : '';
 
                     let actionButtonsHtml = '';
@@ -1498,32 +1779,38 @@
                             <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors shadow-xs cursor-pointer">
                                 <i class="fa-solid fa-check"></i> ACC
                             </button>
-                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dibatalkan')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
                                 Batal
                             </button>
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dihapus')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pindahkan ke Sampah">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
                         `;
-                    } else if (isCanceled || isExpired) {
+                    } else if (isTrash) {
                         actionButtonsHtml = `
-                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-esdmNavy text-esdmNavy hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Aktifkan Kembali / ACC">
+                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-esdmNavy text-esdmNavy hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pulihkan & ACC">
                                 Pulihkan
                             </button>
-                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Hapus Permanen">
-                                <i class="fa-solid fa-trash-can"></i>
+                            <button type="button" onclick="purgeTrashItemPermanently('${item.id_reservasi}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Hapus Permanen dari Database">
+                                <i class="fa-solid fa-xmark"></i>
                             </button>
                         `;
                     } else {
                         actionButtonsHtml = `
-                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
-                                Batalkan
+                            <button type="button" onclick="openEarlyFinishModal('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer" title="Selesai Lebih Awal & Lepas Sisa Slot">
+                                <i class="fa-solid fa-clock-rotate-left"></i> Selesai Awal
                             </button>
-                            <button type="button" onclick="deleteBookingPermanently('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Hapus Permanen">
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dibatalkan')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
+                                Batal
+                            </button>
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dihapus')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pindahkan ke Sampah">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         `;
                     }
 
                     tbody.innerHTML += `
-                        <tr class="${isCanceled ? 'bg-red-50/25' : ''} hover:bg-slate-50/70 transition-colors">
+                        <tr class="${isTrash ? 'bg-red-50/25' : ''} hover:bg-slate-50/70 transition-colors">
                             <td class="py-3.5 px-3.5 font-extrabold text-esdmNavy">${item.id_reservasi}</td>
                             <td class="py-3.5 px-3.5">
                                 <p class="font-bold text-gray-800">${item.nama_pengguna || 'Pemohon'}</p>
@@ -1532,12 +1819,14 @@
                             <td class="py-3.5 px-3.5">
                                 <p class="font-bold text-esdmNavy">${roomLabel}</p>
                                 <p class="text-[11px] text-gray-600 line-clamp-1">${item.agenda}</p>
-                                ${cancelNoteHtml}
                             </td>
                             <td class="py-3.5 px-3.5 text-gray-600">${formatIndoDate(item.tanggal_rapat)}<br><span class="font-semibold text-gray-800">${item.jam_mulai} - ${item.jam_selesai} WIB</span></td>
-                            <td class="py-3.5 px-3.5">${statusBadge}</td>
+                            <td class="py-3.5 px-3.5 max-w-[230px]">
+                                ${statusBadge}
+                                ${auditNoteHtml}
+                            </td>
                             <td class="py-3.5 px-3.5 text-center">
-                                <div class="flex items-center justify-center gap-1.5">
+                                <div class="flex flex-wrap items-center justify-center gap-1.5">
                                     ${actionButtonsHtml}
                                 </div>
                             </td>
@@ -1546,7 +1835,7 @@
                 });
             }
 
-            footerInfo.innerText = `Menampilkan ${filtered.length} dari ${baseList.length} data reservasi`;
+            footerInfo.innerText = `Menampilkan ${filtered.length} dari ${baseList.length} data reservasi (termasuk jejak Sampah & rekapitulasi)`;
         }
 
         function handleRoomPhotoUpload(event) {
@@ -1808,9 +2097,14 @@
                 const floorLabel = floorKey === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
                 const applicantName = rec.nama_pengguna || 'Pemohon';
                 const statusLower = (rec.status || '').toLowerCase();
-                const statusClass = statusLower === 'dibatalkan'
+                const isTrashOrCancel = statusLower === 'dibatalkan' || statusLower === 'dihapus' || statusLower === 'kedaluwarsa';
+                const statusClass = isTrashOrCancel
                     ? 'text-red-600 font-bold'
                     : (statusLower.includes('menunggu') || statusLower === 'lock' ? 'text-amber-700 font-bold' : 'text-emerald-700 font-bold');
+
+                const traceDetail = rec.alasan_batal
+                    ? `<p class="text-[10px] text-gray-500 font-normal mt-0.5">${rec.alasan_batal}</p>`
+                    : '';
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
@@ -1821,7 +2115,7 @@
                         <td class="py-2.5 px-3 text-gray-700">${rec.agenda}</td>
                         <td class="py-2.5 px-3 font-semibold text-gray-800">${applicantName}</td>
                         <td class="py-2.5 px-3 text-gray-600">${rec.jam_mulai} - ${rec.jam_selesai} WIB</td>
-                        <td class="py-2.5 px-3 ${statusClass}">${rec.status || 'Terjadwal'}</td>
+                        <td class="py-2.5 px-3 ${statusClass}">${rec.status || 'Terjadwal'}${traceDetail}</td>
                     </tr>
                 `;
             });
@@ -1904,7 +2198,7 @@
             const lt5Records = records.filter(r => getRoomFloorKey(r.id_ruang) === 'lantai5');
 
             let currentY = 33;
-            const headers = [['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Pemohon', 'Waktu', 'Status', 'Keterangan']];
+            const headers = [['ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Pemohon', 'Waktu', 'Status', 'Jejak / Keterangan']];
 
             doc.setFontSize(10);
             doc.setTextColor(26, 54, 93);
@@ -1945,6 +2239,11 @@
             doc.save(`Laporan_Ruang_Rapat_BPSDM_ESDM_${monthTitle.replace(/\s+/g, '_')}.pdf`);
         }
 
+        function escapeCsvCell(val) {
+            const str = String(val ?? '').replace(/"/g, '""');
+            return `"${str}"`;
+        }
+
         function downloadReportCSV() {
             const records = getFilteredReportRecords();
             if (records.length === 0) {
@@ -1952,33 +2251,49 @@
                 return;
             }
 
-            const headers = ['Bagian / Lantai', 'ID Booking', 'Tanggal', 'Ruangan', 'Agenda Rapat', 'Nama Pemohon', 'Unit Kerja', 'Waktu', 'Status', 'Keterangan Pembatalan'];
+            const headers = [
+                'Bagian / Lantai',
+                'ID Booking',
+                'Tanggal',
+                'Ruangan',
+                'Agenda Rapat',
+                'Nama Pemohon',
+                'Unit Kerja',
+                'Waktu',
+                'Status',
+                'Jejak / Keterangan'
+            ];
+
             const rows = records.map(r => {
                 const roomObj = allRoomsCache.find(rm => String(rm.id_ruang) === String(r.id_ruang));
                 const roomName = roomObj ? roomObj.nama_ruang : `Ruang ${r.id_ruang}`;
                 const floorLabel = getRoomFloorKey(r.id_ruang) === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+
                 return [
-                    `"${floorLabel}"`,
-                    `"${r.id_reservasi}"`,
-                    `"${formatIndoDate(r.tanggal_rapat)}"`,
-                    `"${roomName}"`,
-                    `"${r.agenda}"`,
-                    `"${r.nama_pengguna || 'Pemohon'}"`,
-                    `"${r.unit_kerja || '-'}"`,
-                    `"${r.jam_mulai} - ${r.jam_selesai} WIB"`,
-                    `"${r.status || 'Terjadwal'}"`,
-                    `"${r.alasan_batal || '-'}"`
+                    escapeCsvCell(floorLabel),
+                    escapeCsvCell(r.id_reservasi),
+                    escapeCsvCell(formatIndoDate(r.tanggal_rapat)),
+                    escapeCsvCell(roomName),
+                    escapeCsvCell(r.agenda),
+                    escapeCsvCell(r.nama_pengguna || 'Pemohon'),
+                    escapeCsvCell(r.unit_kerja || '-'),
+                    escapeCsvCell(`${r.jam_mulai} - ${r.jam_selesai} WIB`),
+                    escapeCsvCell(r.status || 'Terjadwal'),
+                    escapeCsvCell(r.alasan_batal || '-')
                 ].join(',');
             });
 
-            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
-            const encodedUri = encodeURI(csvContent);
+            const csvString = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
             const link = document.createElement('a');
-            link.setAttribute('href', encodedUri);
-            link.setAttribute('download', 'Laporan_Bulanan_Ruang_Rapat_BPSDM_ESDM.csv');
+            link.href = url;
+            link.download = `Laporan_Bulanan_Ruang_Rapat_BPSDM_ESDM_${monthTitle.replace(/\s+/g, '_')}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
     </script>
 </body>

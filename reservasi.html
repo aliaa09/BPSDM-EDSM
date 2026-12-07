@@ -158,11 +158,11 @@
             </nav>
         </div>
 
-        <!-- KELUAR SISTEM -->
+        <!-- LOGOUT -->
         <div class="p-4 border-t border-white/10">
             <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all cursor-pointer">
                 <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Keluar Sistem</span>
+                <span>Logout</span>
             </button>
         </div>
     </aside>
@@ -170,7 +170,7 @@
     <!-- AREA KONTEN KANAN -->
     <div class="flex-1 flex flex-col min-w-0 w-full">
 
-        <!-- TOP BAR RINGKAS (TOMBOL GARIS TIGA ☰) -->
+        <!-- TOP BAR RINGKAS -->
         <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="toggleSidebar()" aria-label="Buka/Tutup Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all cursor-pointer">
@@ -182,9 +182,15 @@
                 </div>
             </div>
 
-            <span id="liveClockBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-esdmNavy text-xs font-bold">
-                --:-- WIB
-            </span>
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Slot Real-Time
+                </span>
+                <span id="liveClockBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-esdmNavy text-xs font-bold">
+                    --:-- WIB
+                </span>
+            </div>
         </header>
 
         <!-- KONTEN UTAMA FORM RESERVASI -->
@@ -228,7 +234,10 @@
                     <div class="flex items-center gap-4">
                         <img id="roomImg" src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop" class="w-24 h-20 rounded-xl object-cover border border-gray-200 shrink-0">
                         <div>
-                            <span id="roomFloorBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-esdmYellow/30 text-esdmNavy text-[10px] font-extrabold mb-1">Lantai 4</span>
+                            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                <span id="roomFloorBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-esdmYellow/30 text-esdmNavy text-[10px] font-extrabold">Lantai 4</span>
+                                <span id="roomPimpinanBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">Pimpinan</span>
+                            </div>
                             <h2 id="roomTitle" class="text-base font-extrabold text-esdmNavy">Memuat ruangan...</h2>
                             <p id="roomCapacity" class="text-xs text-gray-500 mt-0.5"><i class="fa-regular fa-user text-[10px]"></i> Kapasitas: -</p>
                         </div>
@@ -280,7 +289,7 @@
                         </div>
                     </div>
 
-                    <!-- TANGGAL RAPAT & JUMLAH PESERTA (DENGAN VALIDASI KAPASITAS REAL-TIME) -->
+                    <!-- TANGGAL RAPAT & JUMLAH PESERTA -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Rapat <span class="text-red-500">*</span></label>
@@ -303,7 +312,7 @@
                                 <label class="text-[11px] font-extrabold text-esdmNavy uppercase tracking-wider flex items-center gap-1.5">
                                     <i class="fa-regular fa-clock text-esdmYellow text-sm"></i> Pilih Slot Jam Rapat (Per 30 Menit) <span class="text-red-500">*</span>
                                 </label>
-                                <p class="text-[10px] text-gray-500 mt-0.5">Klik 1 slot untuk durasi 30 menit, atau klik slot mulai lalu slot selesai. Jam yang sudah lewat otomatis abu-abu.</p>
+                                <p class="text-[10px] text-gray-500 mt-0.5">Klik 1 slot untuk durasi 30 menit, atau klik slot mulai lalu slot selesai. Slot selesai lebih awal otomatis tersedia kembali.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold">
                                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Tersedia</span>
@@ -330,7 +339,7 @@
                         </div>
                     </div>
 
-                    <!-- FASILITAS TAMBAHAN (CHECKBOX + INPUT KETIK MANUAL) -->
+                    <!-- FASILITAS TAMBAHAN -->
                     <div class="pt-3 border-t border-gray-100 space-y-3">
                         <div>
                             <label class="block text-xs font-extrabold text-esdmNavy mb-1">
@@ -359,7 +368,7 @@
                         </div>
 
                         <div class="pt-1">
-                            <label for="customFacilityInput" class="block text-[11px] font-semibold text-gray-700 mb-1">Fasilitas Tambahan Lainnya (Ketik Manual)</label>
+                            <label for="customFacilityInput" class="block text-[11px] font-semibold text-gray-700 mb-1">Fasilitas Tambahan Lainnya / Keterangan (Ketik Manual)</label>
                             <input type="text" id="customFacilityInput" placeholder="Contoh: Kabel HDMI 10 meter, Laser Pointer, Zoom Hybrid Tripod (pisahkan dengan koma)" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white transition-all">
                         </div>
                     </div>
@@ -563,6 +572,8 @@
     </div>
 
     <script>
+        const DEFAULT_PRIMARY_WA = '6281200000000';
+
         const allSlotStarts = [
             '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
             '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
@@ -573,10 +584,38 @@
         let allRoomsList = [];
         let currentRoomObj = null;
         let uploadedPdfFile = null;
+        let realtimeSubscribed = false;
 
         let selectionStartIdx = null;
         let selectionEndIdx = null;
         let waitingForSecondClick = false;
+
+        function formatWaNumber(raw) {
+            let digits = String(raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            return digits;
+        }
+
+        function getActivePicWa() {
+            return formatWaNumber(localStorage.getItem('primaryPicWa')) || DEFAULT_PRIMARY_WA;
+        }
+
+        function buildPicWaUrl(details) {
+            const picWa = getActivePicWa();
+            const waText = encodeURIComponent(
+                `Halo PIC / Administrator Smart Meeting ESDM,\n\n` +
+                `Saya mengajukan reservasi ruang rapat dengan detail berikut:\n` +
+                `• ID Booking: ${details.bookingId || '-'}\n` +
+                `• Pemohon: ${details.applicantName || '-'} (${details.unitName || '-'})\n` +
+                `• No. WA Pemohon: ${details.applicantWa || '-'}\n` +
+                `• Ruangan: ${details.roomName || '-'}\n` +
+                `• Tanggal & Jam: ${details.dateText || '-'}, ${details.timeText || '-'}\n` +
+                `• Agenda: ${details.agenda || '-'}\n\n` +
+                `Mohon verifikasi agar jadwal terkonfirmasi. Terima kasih.`
+            );
+            return `https://wa.me/${picWa}?text=${waText}`;
+        }
 
         function resetPageVisibility() {
             document.body.classList.remove('page-leaving');
@@ -588,6 +627,11 @@
         function cleanRoomName(rawName, fallbackId) {
             const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
             return base.replace(/\s*\(?\s*pimpinan\s*\)?/gi, '').trim();
+        }
+
+        function isPimpinanRoom(room) {
+            if (!room) return false;
+            return String(room.id_ruang) === '5.1' || /5\.1/i.test(room.nama_ruang || '');
         }
 
         function getTodayISODate() {
@@ -656,7 +700,9 @@
         }
 
         function handleLogout() {
+            const preservedWa = localStorage.getItem('primaryPicWa');
             localStorage.clear();
+            if (preservedWa) localStorage.setItem('primaryPicWa', preservedWa);
             document.body.classList.add('page-leaving');
             setTimeout(() => {
                 window.location.href = 'index.html';
@@ -724,7 +770,8 @@
                     if (role === 'eksternal' && r.lantai !== 'lantai5') return;
                     const opt = document.createElement('option');
                     opt.value = r.id_ruang;
-                    opt.textContent = `${r.nama_ruang} (Kapasitas ${r.kapasitas})`;
+                    const suffixPimpinan = isPimpinanRoom(r) ? ' · Pimpinan' : '';
+                    opt.textContent = `${r.nama_ruang}${suffixPimpinan} (Kapasitas ${r.kapasitas})`;
                     if (String(r.id_ruang) === String(roomId)) opt.selected = true;
                     dropdown.appendChild(opt);
                 });
@@ -748,7 +795,12 @@
             document.getElementById('roomImg').src = roomData.gambar || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop';
             document.getElementById('roomFloorBadge').innerText = roomData.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
 
-            const isRoom51 = String(roomData.id_ruang) === '5.1';
+            const pimpinanBadge = document.getElementById('roomPimpinanBadge');
+            if (pimpinanBadge) {
+                pimpinanBadge.classList.toggle('hidden', !isPimpinanRoom(roomData));
+            }
+
+            const isRoom51 = isPimpinanRoom(roomData);
             const restrictedAlert = document.getElementById('restrictedRoomAlert');
             const step1 = document.getElementById('stepSection1');
 
@@ -768,11 +820,11 @@
             const selected = allRoomsList.find(r => String(r.id_ruang) === String(newRoomId));
             if (selected) {
                 applySelectedRoomUI(selected);
-                await fetchSlotStatesForSelectedDate(null);
+                await fetchSlotStatesForSelectedDate(null, false);
             }
         }
 
-        async function fetchSlotStatesForSelectedDate(preselectSlotStr = null) {
+        async function fetchSlotStatesForSelectedDate(preselectSlotStr = null, preserveExistingSelection = false) {
             const roomId = currentRoomObj ? currentRoomObj.id_ruang : '4.1';
             const targetDate = document.getElementById('dateInput').value;
             const todayStr = getTodayISODate();
@@ -789,12 +841,13 @@
             });
 
             try {
+                // Kecualikan Dibatalkan, Dihapus (Sampah), dan Kedaluwarsa agar slotnya otomatis terbuka
                 const { data: bookings, error } = await db
                     .from('reservasi')
                     .select('jam_mulai, jam_selesai, status')
                     .eq('id_ruang', roomId)
                     .eq('tanggal_rapat', targetDate)
-                    .not('status', 'in', '("Dibatalkan","Kedaluwarsa")');
+                    .not('status', 'in', '("Dibatalkan","Dihapus","Kedaluwarsa")');
 
                 if (error) throw error;
 
@@ -817,6 +870,20 @@
                 });
             } catch (err) {
                 console.error('Gagal memeriksa slot jam ruangan:', err);
+            }
+
+            if (preserveExistingSelection && selectionStartIdx !== null && selectionEndIdx !== null) {
+                let stillValid = true;
+                for (let i = selectionStartIdx; i <= selectionEndIdx; i++) {
+                    if (slotStates[i] !== 'available') {
+                        stillValid = false;
+                        break;
+                    }
+                }
+                if (stillValid) {
+                    renderInteractiveSlots();
+                    return;
+                }
             }
 
             let targetIdx = null;
@@ -847,7 +914,7 @@
 
         async function handleDateChange() {
             document.getElementById('timeConflictAlert').classList.add('hidden');
-            await fetchSlotStatesForSelectedDate(null);
+            await fetchSlotStatesForSelectedDate(null, false);
         }
 
         function handleSlotClick(idx) {
@@ -1112,18 +1179,16 @@
                 }]);
 
                 const roomName = currentRoomObj ? currentRoomObj.nama_ruang : `Ruang ${roomId}`;
-                const waText = encodeURIComponent(
-                    `Halo PIC / Administrator Smart Meeting ESDM,\n\n` +
-                    `Saya mengajukan reservasi ruang rapat dengan detail berikut:\n` +
-                    `• ID Booking: ${newReservationId}\n` +
-                    `• Pemohon: ${savedName} (${savedUnit})\n` +
-                    `• No. WA: ${waNumber}\n` +
-                    `• Ruangan: ${roomName}\n` +
-                    `• Tanggal & Jam: ${formatIndoDate(dateVal)}, ${timeData.startStr} - ${timeData.endStr} WIB\n` +
-                    `• Agenda: ${agenda}\n\n` +
-                    `Mohon verifikasi agar jadwal terkonfirmasi. Terima kasih.`
-                );
-                document.getElementById('btnConfirmPicWa').href = `https://wa.me/?text=${waText}`;
+                document.getElementById('btnConfirmPicWa').href = buildPicWaUrl({
+                    bookingId: newReservationId,
+                    applicantName: savedName,
+                    unitName: savedUnit,
+                    applicantWa: waNumber,
+                    roomName: roomName,
+                    dateText: formatIndoDate(dateVal),
+                    timeText: `${timeData.startStr} - ${timeData.endStr} WIB`,
+                    agenda: agenda
+                });
 
                 populateTicketView({
                     ...newBookingPayload,
@@ -1160,12 +1225,17 @@
                 : formatIndoDate(getTodayISODate());
             document.getElementById('ticketIssuedDate').innerText = issuedStr;
 
-            document.getElementById('summaryApplicant').innerText = booking.nama_pengguna || '-';
-            document.getElementById('summaryUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
-            document.getElementById('summaryWa').innerText = booking.no_wa || localStorage.getItem('profilePhone') || '-';
+            const applicantName = booking.nama_pengguna || '-';
+            const unitName = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
+            const waVal = booking.no_wa || localStorage.getItem('profilePhone') || '-';
+            const roomName = cleanRoomName(roomInfo.nama_ruang, booking.id_ruang);
+
+            document.getElementById('summaryApplicant').innerText = applicantName;
+            document.getElementById('summaryUnit').innerText = unitName;
+            document.getElementById('summaryWa').innerText = waVal;
             document.getElementById('summaryEmail').innerText = booking.email_pengguna || '-';
 
-            document.getElementById('summaryRoom').innerText = cleanRoomName(roomInfo.nama_ruang, booking.id_ruang);
+            document.getElementById('summaryRoom').innerText = roomName;
             document.getElementById('summaryFloor').innerText = roomInfo.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
             document.getElementById('summaryCap').innerText = `${roomInfo.kapasitas || '-'} Orang`;
             document.getElementById('summaryParticipants').innerText = `${booking.jumlah_peserta || '-'} Orang`;
@@ -1179,8 +1249,22 @@
                 : '- Tidak ada permintaan fasilitas tambahan -';
             document.getElementById('summaryFacilities').innerHTML = facText;
 
-            document.getElementById('summarySignatureName').innerText = booking.nama_pengguna || '-';
-            document.getElementById('summarySignatureUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
+            document.getElementById('summarySignatureName').innerText = applicantName;
+            document.getElementById('summarySignatureUnit').innerText = unitName;
+
+            const waBtn = document.getElementById('btnConfirmPicWa');
+            if (waBtn) {
+                waBtn.href = buildPicWaUrl({
+                    bookingId: booking.id_reservasi,
+                    applicantName: applicantName,
+                    unitName: unitName,
+                    applicantWa: waVal,
+                    roomName: roomName,
+                    dateText: formatIndoDate(booking.tanggal_rapat),
+                    timeText: `${booking.jam_mulai} - ${booking.jam_selesai} WIB`,
+                    agenda: booking.agenda || '-'
+                });
+            }
         }
 
         async function checkDirectETicketMode() {
@@ -1217,6 +1301,20 @@
             } catch (err) {
                 console.error('Gagal memuat detail E-Ticket:', err);
             }
+        }
+
+        function setupRealtimeSlotsListener() {
+            if (realtimeSubscribed) return;
+            realtimeSubscribed = true;
+
+            db.channel('reservasi-slots-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, () => {
+                    fetchSlotStatesForSelectedDate(null, true);
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, () => {
+                    loadAllRoomsAndSelectCurrent();
+                })
+                .subscribe();
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
@@ -1265,11 +1363,12 @@
             const hourParam = params.get('hour');
 
             await loadAllRoomsAndSelectCurrent();
-            await fetchSlotStatesForSelectedDate(hourParam);
+            await fetchSlotStatesForSelectedDate(hourParam, false);
             await checkDirectETicketMode();
+            setupRealtimeSlotsListener();
 
             setInterval(() => {
-                fetchSlotStatesForSelectedDate(null);
+                fetchSlotStatesForSelectedDate(null, true);
             }, 30000);
         });
 
