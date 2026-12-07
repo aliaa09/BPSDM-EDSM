@@ -199,7 +199,7 @@
                 </button>
                 <div class="min-w-0">
                     <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight truncate">Panel Administrator</h2>
-                    <p class="text-[11px] text-gray-500 truncate">ACC Reservasi, lepas slot selesai lebih awal, audit sampah & rekapitulasi real-time</p>
+                    <p class="text-[11px] text-gray-500 truncate">ACC Reservasi, persetujuan batal & sandi, lepas slot selesai lebih awal, audit sampah & rekapitulasi</p>
                 </div>
             </div>
 
@@ -224,7 +224,7 @@
             <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
                     <h1 class="text-lg md:text-xl font-extrabold text-esdmNavy">Pusat Kendali Ruang Rapat & Akun</h1>
-                    <p class="text-xs text-gray-500 mt-0.5">Kelola penuh seluruh reservasi (ACC / Selesai Lebih Awal / Batal / Sampah), pengguna & multi-admin, serta ruang rapat.</p>
+                    <p class="text-xs text-gray-500 mt-0.5">Kelola penuh seluruh reservasi (ACC / Persetujuan Batal &lt; 30 Menit / Selesai Lebih Awal / Sampah), pengguna & multi-admin, serta ruang rapat.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                     <button type="button" onclick="openUserModal()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-4 py-2.5 rounded-xl text-xs inline-flex items-center gap-2 shadow-xs transition-all whitespace-nowrap cursor-pointer">
@@ -265,7 +265,7 @@
                     <div class="min-w-0">
                         <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">MENUNGGU ACC</p>
                         <p id="pendingAccCount" class="text-2xl font-black text-esdmNavy leading-tight mt-0.5">0</p>
-                        <p class="text-[10px] text-amber-700 font-semibold mt-0.5">Perlu Konfirmasi</p>
+                        <p class="text-[10px] text-amber-700 font-semibold mt-0.5">Lock & Batal &lt; 30 Menit</p>
                     </div>
                 </div>
 
@@ -312,12 +312,12 @@
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
                             <div class="min-w-0">
                                 <h2 class="text-sm font-extrabold text-esdmNavy">Rekap & Verifikasi Seluruh Reservasi</h2>
-                                <p class="text-[11px] text-gray-500 mt-0.5">ACC Lock, lepas slot jika rapat selesai lebih awal, atau cek log Sampah siapa yang membatalkan/menghapus</p>
+                                <p class="text-[11px] text-gray-500 mt-0.5">ACC Lock / pembatalan &lt; 30 menit, lepas slot jika selesai lebih awal, atau kelola menu Sampah</p>
                             </div>
                             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                                 <select id="adminScheduleScope" onchange="renderAdminScheduleTable()" class="bg-slate-50 border border-gray-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-esdmNavy font-semibold text-esdmNavy whitespace-nowrap">
                                     <option value="all">Semua Riwayat Pemesanan</option>
-                                    <option value="pending">Menunggu ACC (Lock)</option>
+                                    <option value="pending">Menunggu ACC (Lock & Batal)</option>
                                     <option value="today">Hari Ini</option>
                                     <option value="trash">Sampah (Dibatalkan / Dihapus / Lewat)</option>
                                 </select>
@@ -740,7 +740,7 @@
                 <input type="hidden" id="adminCancelMode" value="Dibatalkan">
                 <div>
                     <label id="adminCancelReasonLabel" class="block font-semibold text-gray-700 mb-1">Keterangan Pembatalan <span class="text-red-500">*</span></label>
-                    <textarea id="adminCancelReason" rows="3" required placeholder="Contoh: Pembatalan mendadak atas permintaan pemohon / penyesuaian agenda" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500 focus:bg-white"></textarea>
+                    <textarea id="adminCancelReason" rows="3" required placeholder="Contoh: Pembatalan mendadak (< 30 menit) atas permintaan pemohon / penyesuaian agenda" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500 focus:bg-white"></textarea>
                     <p class="text-[10px] text-gray-500 mt-1">Data tetap tercatat di rekapitulasi & menu Sampah beserta identitas admin yang memproses.</p>
                 </div>
                 <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
@@ -966,12 +966,19 @@
 
             window.addEventListener('pageshow', () => {
                 forceUnlockPage();
+                renderPasswordApprovalRequests();
                 document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
             });
 
             window.addEventListener('popstate', () => {
                 forceUnlockPage();
                 document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
+            });
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'pendingPasswordRequests') {
+                    renderPasswordApprovalRequests();
+                }
             });
 
             document.querySelectorAll('a.nav-link').forEach(link => {
@@ -998,8 +1005,10 @@
         function handleLogout() {
             forceUnlockPage();
             const preservedWa = localStorage.getItem('primaryPicWa');
+            const preservedPending = localStorage.getItem('pendingPasswordRequests');
             localStorage.clear();
             if (preservedWa) localStorage.setItem('primaryPicWa', preservedWa);
+            if (preservedPending) localStorage.setItem('pendingPasswordRequests', preservedPending);
             window.location.href = 'index.html';
         }
 
@@ -1077,7 +1086,7 @@
                     <div class="bg-white rounded-xl p-3.5 border border-amber-200 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-esdmNavy truncate">${req.nama_lengkap}</p>
-                            <p class="text-[10px] text-gray-500">Diajukan: ${reqTime} WIB</p>
+                            <p class="text-[10px] text-gray-500 truncate">${req.email || ''} · ${reqTime} WIB</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <button type="button" onclick="rejectPasswordRequest(${idx})" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 font-bold text-[11px] transition-colors cursor-pointer">
@@ -1468,6 +1477,38 @@
             }
         }
 
+        // Menyetujui pembatalan < 30 menit: memindahkan status menjadi Dibatalkan (masuk Sampah & melepas slot)
+        async function acceptCancelRequestByAdmin(bookingId) {
+            const item = allReservationsCache.find(r => r.id_reservasi === bookingId);
+            const actor = getCurrentAdminIdentity();
+            const nowFormatted = new Date().toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' WIB';
+
+            const existingNote = (item && item.alasan_batal) ? ` · ${item.alasan_batal}` : '';
+            const auditNote = `[ACC Pembatalan oleh ${actor}]${existingNote}`;
+
+            try {
+                const { error } = await db
+                    .from('reservasi')
+                    .update({
+                        status: 'Dibatalkan',
+                        alasan_batal: auditNote,
+                        dibatalkan_pada: nowFormatted
+                    })
+                    .eq('id_reservasi', bookingId);
+
+                if (error) throw error;
+                await loadAllAdminData();
+            } catch (err) {
+                alert('Gagal menyetujui pembatalan reservasi: ' + (err.message || 'Terjadi kesalahan.'));
+            }
+        }
+
         // Selesai Lebih Awal: memangkas jam_selesai agar slot setelahnya terbuka kembali
         function openEarlyFinishModal(bookingId) {
             const item = allReservationsCache.find(r => r.id_reservasi === bookingId);
@@ -1747,14 +1788,17 @@
                     const roomObj = allRoomsCache.find(r => r.id_ruang === item.id_ruang);
                     const roomLabel = roomObj ? `${roomObj.nama_ruang} (${roomObj.lantai === 'lantai4' ? 'Lt. 4' : 'Lt. 5'})` : `Ruang ${item.id_ruang}`;
                     const statusLower = (item.status || '').toLowerCase();
-                    const isPending = statusLower.includes('menunggu') || statusLower === 'lock';
+                    const isCancelRequest = statusLower.includes('batal') && (statusLower.includes('menunggu') || statusLower.includes('acc') || statusLower.includes('30'));
+                    const isLockPending = !isCancelRequest && (statusLower.includes('menunggu') || statusLower === 'lock');
                     const isCanceled = statusLower === 'dibatalkan';
                     const isDeletedToTrash = statusLower === 'dihapus';
                     const isExpired = statusLower === 'kedaluwarsa';
                     const isTrash = isCanceled || isDeletedToTrash || isExpired;
 
                     let statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">● Terkonfirmasi</span>`;
-                    if (isPending) {
+                    if (isCancelRequest) {
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px]"><i class="fa-solid fa-clock text-[9px]"></i> ACC Batal (&lt;30m)</span>`;
+                    } else if (isLockPending) {
                         statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]"><i class="fa-solid fa-lock text-[9px]"></i> Lock</span>`;
                     } else if (isDeletedToTrash) {
                         statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-bold text-[10px]"><i class="fa-solid fa-trash-can text-[9px]"></i> Dihapus (Sampah)</span>`;
@@ -1770,11 +1814,20 @@
                     if (item.dibatalkan_pada) traceMeta.push(item.dibatalkan_pada);
                     if (item.alasan_batal) traceMeta.push(item.alasan_batal);
                     const auditNoteHtml = traceMeta.length > 0
-                        ? `<p class="text-[10px] ${isTrash ? 'text-red-700' : 'text-blue-700'} mt-1 leading-snug"><i class="fa-solid fa-circle-info mr-0.5"></i> ${traceMeta.join(' · ')}</p>`
+                        ? `<p class="text-[10px] ${isTrash || isCancelRequest ? 'text-red-700' : 'text-blue-700'} mt-1 leading-snug"><i class="fa-solid fa-circle-info mr-0.5"></i> ${traceMeta.join(' · ')}</p>`
                         : '';
 
                     let actionButtonsHtml = '';
-                    if (isPending) {
+                    if (isCancelRequest) {
+                        actionButtonsHtml = `
+                            <button type="button" onclick="acceptCancelRequestByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors shadow-xs cursor-pointer" title="Setujui Pembatalan & Lepas Slot">
+                                <i class="fa-solid fa-check"></i> ACC Batal
+                            </button>
+                            <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 font-bold text-[10px] transition-colors cursor-pointer" title="Tolak Pembatalan & Pertahankan Jadwal">
+                                Pertahankan
+                            </button>
+                        `;
+                    } else if (isLockPending) {
                         actionButtonsHtml = `
                             <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors shadow-xs cursor-pointer">
                                 <i class="fa-solid fa-check"></i> ACC
@@ -2251,6 +2304,7 @@
                 return;
             }
 
+            const monthTitle = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
             const headers = [
                 'Bagian / Lantai',
                 'ID Booking',

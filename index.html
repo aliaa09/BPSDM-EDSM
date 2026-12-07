@@ -165,6 +165,22 @@
             return 'internal';
         }
 
+        async function hashSha256Hex(plainText) {
+            if (!window.crypto || !window.crypto.subtle) return null;
+            const encoded = new TextEncoder().encode(plainText);
+            const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        async function verifyPasswordMatch(inputPwd, storedPwd) {
+            if (!storedPwd) return false;
+            if (inputPwd === storedPwd) return true;
+            const hashedInput = await hashSha256Hex(inputPwd);
+            return hashedInput !== null && hashedInput === storedPwd.toLowerCase();
+        }
+
         function saveSessionAndRedirect(userRecord) {
             const displayName = userRecord.nama || userRecord.nama_lengkap || 'Pengguna';
             const displayAvatar = userRecord.avatar || userRecord.foto_profil || '';
@@ -215,7 +231,14 @@
                     return;
                 }
 
-                if (user.password_hash && user.password_hash !== pwd) {
+                const storedPassword = (user.password_hash ?? user.password ?? '').toString().trim();
+                if (!storedPassword) {
+                    alert('Kata sandi akun ini belum tersimpan di sistem. Silakan hubungi Administrator.');
+                    return;
+                }
+
+                const isValid = await verifyPasswordMatch(pwd, storedPassword);
+                if (!isValid) {
                     alert('Kata sandi salah. Silakan periksa kembali.');
                     return;
                 }
