@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk Sistem - Smart Meeting BPSDM ESDM</title>
+    <title>Login - Smart Meeting BPSDM ESDM</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Supabase SDK & Konfigurasi Terpusat -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
@@ -19,9 +19,8 @@
                 extend: {
                     colors: {
                         esdmNavy: '#1A365D',
-                        esdmBlue: '#254E8A',
                         esdmYellow: '#FEDD00',
-                        esdmDark: '#1E293B',
+                        esdmDark: '#2B2B2B',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -30,292 +29,134 @@
             }
         }
     </script>
-
-    <style>
-        @view-transition {
-            navigation: auto;
-        }
-
-        body {
-            opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        body.page-ready {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        body.page-leaving {
-            opacity: 0;
-            transform: translateY(-8px);
-        }
-
-        .modal-backdrop {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-        }
-
-        .modal-backdrop.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .modal-card {
-            transform: scale(0.95) translateY(8px);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .modal-backdrop.active .modal-card {
-            transform: scale(1) translateY(0);
-        }
-    </style>
 </head>
-<body class="bg-gradient-to-br from-slate-100 via-blue-50/40 to-slate-200/60 font-sans text-esdmDark min-h-screen flex items-center justify-center p-4 sm:p-6">
+<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex items-center justify-center p-4 sm:p-6">
 
     <!-- CONTAINER UTAMA -->
-    <div class="max-w-5xl w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_60px_-15px_rgba(26,54,93,0.14)] border border-white overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    <div class="max-w-5xl w-full bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden grid grid-cols-1 md:grid-cols-2">
         
-        <!-- SISI KIRI: BRANDING & INFORMASI SISTEM (6 KOLOM) -->
-        <div class="md:col-span-6 p-8 sm:p-10 md:p-12 flex flex-col justify-between bg-gradient-to-br from-esdmNavy via-[#1E4072] to-[#13294B] text-white relative overflow-hidden">
-            <!-- Dekorasi Latar Halus -->
-            <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-esdmYellow/10 blur-2xl pointer-events-none"></div>
-            <div class="absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-blue-400/10 blur-2xl pointer-events-none"></div>
-
-            <div class="relative z-10">
-                <div class="flex items-center gap-3.5 mb-8">
-                    <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-2 flex items-center justify-center shadow-inner">
-                        <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
-                    </div>
+        <!-- SISI KIRI: BRANDING & DESKRIPSI -->
+        <div class="p-8 sm:p-10 md:p-14 flex flex-col justify-between bg-gradient-to-br from-white via-blue-50/30 to-blue-100/20">
+            <div>
+                <div class="flex items-center gap-3 mb-6 md:mb-8">
+                    <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-10 h-10 object-contain">
                     <div>
-                        <h1 class="text-sm font-bold tracking-wide text-white">Smart Meeting BPSDM ESDM</h1>
-                        <p class="text-[10px] text-blue-200 uppercase tracking-widest font-medium">Sekretariat Jenderal DEN & BPSDM</p>
+                        <h1 class="text-sm font-bold text-esdmNavy tracking-wide">Smart Meeting BPSDM ESDM</h1>
+                        <p class="text-[10px] text-gray-500 uppercase tracking-wider">Portal Layanan Internal & Publik</p>
                     </div>
                 </div>
 
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-esdmYellow/15 border border-esdmYellow/30 text-esdmYellow text-[11px] font-bold mb-5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-esdmYellow animate-pulse"></span>
-                    SISTEM RESERVASI RUANG RAPAT TERPADU
+                <div class="inline-block px-3 py-1 rounded-full bg-esdmYellow/20 text-esdmNavy text-xs font-bold mb-4">
+                    LAYANAN KEDINASAN TERPADU
                 </div>
-
-                <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug mb-4 text-white">
-                    Pengelolaan Ruang Rapat Lantai 4 & Lantai 5 Secara Real-Time
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-esdmNavy leading-tight mb-3 md:mb-4">
+                    Sistem Reservasi Ruang Rapat Berbasis Privasi DEN & BPSDM ESDM
                 </h2>
-
-                <p class="text-xs text-blue-100/85 leading-relaxed mb-6">
-                    Akses terpadu bagi unit kerja internal DEN, instansi eksternal ESDM, dan Administrator untuk pemesanan ruangan, fasilitas rapat, serta pemantauan jadwal TV Selasar.
+                <p class="text-xs text-gray-600 leading-relaxed">
+                    Pilih portal sesuai kewenangan untuk mengatur reservasi ruang rapat dan akses gedung secara aman.
                 </p>
-
-                <!-- INFO KEBIJAKAN AKUN -->
-                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 space-y-2">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-esdmYellow">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>Kebijakan Akses Kedinasan</span>
-                    </div>
-                    <p class="text-[11px] text-blue-100/80 leading-relaxed">
-                        Pendaftaran akun baru dan pengaturan hak akses sepenuhnya dikelola oleh <strong class="text-white">Administrator</strong> menggunakan email dinas resmi.
-                    </p>
-                </div>
             </div>
 
-            <!-- COPYRIGHT DESKTOP -->
-            <div class="relative z-10 hidden md:block pt-8 border-t border-white/10 text-[11px] text-blue-200/60">
+            <!-- COPYRIGHT DESKTOP ONLY -->
+            <div class="hidden md:block pt-8 border-t border-gray-200/60 text-[11px] text-gray-400">
                 © 2026 Badan Pengembangan Sumber Daya Manusia ESDM. All rights reserved.
             </div>
         </div>
 
-        <!-- SISI KANAN: FORM LOGIN TUNGGAL (6 KOLOM) -->
-        <div class="md:col-span-6 p-8 sm:p-10 md:p-12 bg-white flex flex-col justify-center">
+        <!-- SISI KANAN: FORM MASUK -->
+        <div class="p-8 sm:p-10 md:p-12 bg-white flex flex-col justify-center">
             
-            <div class="mb-7">
-                <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-esdmNavy flex items-center justify-center mb-4 shadow-sm">
-                    <i class="fa-solid fa-shield-halved text-lg"></i>
-                </div>
-                <h3 class="text-xl sm:text-2xl font-extrabold text-esdmNavy">Masuk Ke Sistem</h3>
-                <p class="text-xs text-gray-500 mt-1">Masukkan email kedinasan ESDM dan kata sandi yang terdaftar.</p>
-            </div>
-
-            <!-- ALERT PESAN ERROR / STATUS -->
-            <div id="loginAlert" class="hidden mb-4 p-3.5 rounded-xl text-xs font-medium flex items-start gap-2.5 transition-all">
-                <i id="loginAlertIcon" class="fa-solid fa-circle-exclamation mt-0.5"></i>
-                <span id="loginAlertText"></span>
-            </div>
-
-            <form onsubmit="handleManualLogin(event)" class="space-y-4">
-                <div>
-                    <label for="loginEmail" class="block text-xs font-semibold text-gray-700 mb-1.5">Email Kedinasan</label>
-                    <div class="relative group">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 group-focus-within:text-esdmNavy transition-colors text-xs">
-                            <i class="fa-regular fa-envelope"></i>
-                        </span>
-                        <input type="email" id="loginEmail" required autocomplete="email" placeholder="nama@esdm.go.id" class="w-full bg-slate-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-xs text-gray-800 focus:outline-none focus:border-esdmNavy focus:bg-white focus:ring-4 focus:ring-esdmNavy/10 transition-all">
+            <!-- VIEW 1: FORM LOGIN MASUK -->
+            <div id="loginFormView">
+                <div class="mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-esdmNavy flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-shield-halved text-base"></i>
                     </div>
+                    <h3 class="text-xl font-bold text-esdmNavy">Masuk Ke Akun Kedinasan</h3>
+                    <p class="text-xs text-gray-500 mt-1">Gunakan email resmi ESDM dan kata sandi yang terdaftar.</p>
                 </div>
 
-                <div>
-                    <div class="flex justify-between items-center mb-1.5">
-                        <label for="loginPwd" class="text-xs font-semibold text-gray-700">Kata Sandi</label>
-                        <button type="button" onclick="openResetModal()" class="text-[11px] text-esdmNavy font-semibold hover:text-blue-700 hover:underline transition-colors">
-                            Lupa kata sandi?
-                        </button>
+                <form onsubmit="handleManualLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Email Kedinasan</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 text-xs">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <input type="email" id="loginEmail" required placeholder="nama@esdm.go.id" class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white transition-all">
+                        </div>
                     </div>
-                    <div class="relative group">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 group-focus-within:text-esdmNavy transition-colors text-xs">
-                            <i class="fa-solid fa-lock"></i>
-                        </span>
-                        <input type="password" id="loginPwd" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-slate-50 border border-gray-200 rounded-xl pl-10 pr-10 py-3 text-xs text-gray-800 focus:outline-none focus:border-esdmNavy focus:bg-white focus:ring-4 focus:ring-esdmNavy/10 transition-all">
-                        <button type="button" aria-label="Tampilkan sandi" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 text-xs transition-colors" onclick="togglePassword('loginPwd', 'eye1')">
-                            <i id="eye1" class="fa-regular fa-eye"></i>
-                        </button>
-                    </div>
-                </div>
 
-                <div class="pt-2">
-                    <button type="submit" id="btnLoginSubmit" class="w-full bg-esdmNavy hover:bg-esdmBlue active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all duration-200 shadow-lg shadow-esdmNavy/20">
-                        <span>Masuk Ke Dashboard</span>
-                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-gray-700">Kata Sandi</label>
+                            <a href="#" onclick="alert('Silakan hubungi Administrator untuk reset kata sandi akun kedinasan Anda.')" class="text-[11px] text-esdmNavy font-medium hover:underline">Lupa kata sandi?</a>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 text-xs">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="loginPwd" required placeholder="••••••••" class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-10 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white transition-all">
+                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 text-xs cursor-pointer" onclick="togglePassword('loginPwd', 'eye1')">
+                                <i id="eye1" class="fa-regular fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnLoginSubmit" class="w-full bg-esdmNavy hover:bg-blue-900 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-md">
+                        Masuk Ke Sistem <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </button>
-                </div>
-            </form>
+                </form>
 
-            <!-- CATATAN BANTUAN AKUN -->
-            <div class="mt-7 pt-5 border-t border-gray-100 flex items-start gap-3 text-[11px] text-gray-500">
-                <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <i class="fa-solid fa-user-shield text-xs"></i>
+                <!-- INFORMASI PENDAFTARAN AKUN OLEH ADMINISTRATOR -->
+                <div class="text-center text-xs text-gray-500 border-t border-gray-100 pt-4 mt-6">
+                    Belum memiliki akun kedinasan? Silakan hubungi <span class="font-bold text-esdmNavy">Administrator</span> untuk pendaftaran akun.
                 </div>
-                <p class="leading-relaxed">
-                    Belum memiliki akun kedinasan? Silakan hubungi <span class="font-semibold text-esdmNavy">Administrator</span> untuk pendaftaran akun dan pemberian hak akses ruangan.
-                </p>
             </div>
 
         </div>
 
-        <!-- COPYRIGHT MOBILE ONLY -->
-        <div class="md:hidden px-8 py-4 bg-slate-50 border-t border-gray-100 text-center text-[11px] text-gray-400">
+        <!-- COPYRIGHT MOBILE ONLY (PALING BAWAH DI HP) -->
+        <div class="md:hidden px-8 py-5 bg-gray-50/70 border-t border-gray-100 text-center text-[11px] text-gray-400">
             © 2026 Badan Pengembangan Sumber Daya Manusia ESDM. All rights reserved.
         </div>
 
     </div>
 
-    <!-- MODAL PENGAJUAN RESET KATA SANDI KE ADMINISTRATOR -->
-    <div id="resetPwdModal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="modal-card bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 p-6">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                        <i class="fa-solid fa-key text-sm"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-bold text-esdmNavy">Permintaan Ubah Kata Sandi</h4>
-                        <p class="text-[11px] text-gray-500">Memerlukan persetujuan Administrator</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeResetModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form onsubmit="handleRequestPasswordReset(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Email Kedinasan Terdaftar</label>
-                    <input type="email" id="resetEmail" required placeholder="nama@esdm.go.id" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Kata Sandi Baru yang Diajukan</label>
-                    <input type="password" id="resetNewPwd" required minlength="6" placeholder="Minimal 6 karakter" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Konfirmasi Kata Sandi Baru</label>
-                    <input type="password" id="resetConfirmPwd" required minlength="6" placeholder="Ulangi kata sandi baru" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white">
-                </div>
-
-                <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-[11px] text-esdmNavy leading-relaxed">
-                    <i class="fa-solid fa-bell mr-1"></i>
-                    Notifikasi permintaan akan dikirim ke <strong>Administrator</strong>. Kata sandi baru aktif setelah disetujui (<em>Accept</em>).
-                </div>
-
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors">
-                        Batal
-                    </button>
-                    <button type="submit" id="btnResetSubmit" class="px-4 py-2 rounded-xl text-xs font-bold bg-esdmNavy hover:bg-esdmBlue text-white transition-all shadow-sm">
-                        Kirim Permintaan
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <script>
-        // Animasi Transisi Masuk Halaman
-        window.addEventListener('DOMContentLoaded', () => {
-            requestAnimationFrame(() => {
-                document.body.classList.add('page-ready');
-            });
-        });
-
-        function showLoginAlert(message, type = 'error') {
-            const box = document.getElementById('loginAlert');
-            const icon = document.getElementById('loginAlertIcon');
-            const text = document.getElementById('loginAlertText');
-
-            box.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'border');
-            
-            if (type === 'success') {
-                box.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
-                icon.className = 'fa-solid fa-circle-check mt-0.5';
-            } else {
-                box.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
-                icon.className = 'fa-solid fa-circle-exclamation mt-0.5';
-            }
-
-            text.textContent = message;
-        }
-
         function togglePassword(inputId, eyeId) {
             const input = document.getElementById(inputId);
             const eye = document.getElementById(eyeId);
             if (input.type === 'password') {
                 input.type = 'text';
-                eye.classList.replace('fa-eye', 'fa-eye-slash');
+                eye.classList.remove('fa-eye');
+                eye.classList.add('fa-eye-slash');
             } else {
                 input.type = 'password';
-                eye.classList.replace('fa-eye-slash', 'fa-eye');
+                eye.classList.remove('fa-eye-slash');
+                eye.classList.add('fa-eye');
             }
         }
 
-        function openResetModal() {
-            const loginEmail = document.getElementById('loginEmail').value.trim();
-            if (loginEmail) document.getElementById('resetEmail').value = loginEmail;
-            document.getElementById('resetPwdModal').classList.add('active');
-        }
-
-        function closeResetModal() {
-            document.getElementById('resetPwdModal').classList.remove('active');
-        }
-
-        // Normalisasi Role (admin_rt / admin -> administrator)
-        function normalizeRole(rawRole) {
-            const r = (rawRole || 'internal').toLowerCase().trim();
+        function normalizeUserRole(rawRole) {
+            const r = (rawRole || '').toLowerCase().trim();
             if (r === 'admin' || r === 'admin_rt' || r === 'administrator') return 'administrator';
             if (r === 'eksternal') return 'eksternal';
             return 'internal';
         }
 
         function saveSessionAndRedirect(userRecord) {
-            const displayName = userRecord.nama_lengkap || userRecord.nama || 'Pengguna';
-            const displayAvatar = userRecord.foto_profil || userRecord.avatar || '';
-            const normalizedRole = normalizeRole(userRecord.role);
+            const displayName = userRecord.nama || userRecord.nama_lengkap || 'Pengguna';
+            const displayAvatar = userRecord.avatar || userRecord.foto_profil || '';
+            const normalizedRole = normalizeUserRole(userRecord.role);
 
-            localStorage.setItem('userId', userRecord.id_pengguna || '');
             localStorage.setItem('profileName', displayName);
             localStorage.setItem('profileEmail', userRecord.email);
             localStorage.setItem('userRole', normalizedRole);
-            localStorage.setItem('profilePhone', userRecord.no_telepon || userRecord.no_wa || '');
-            localStorage.setItem('profileUnit', normalizedRole === 'administrator' ? '' : (userRecord.unit_kerja || ''));
-
+            localStorage.setItem('profileUnit', userRecord.unit_kerja || '');
+            if (userRecord.jabatan) {
+                localStorage.setItem('profileJabatan', userRecord.jabatan);
+            }
             if (displayAvatar) {
                 localStorage.setItem('profilePicture', displayAvatar);
                 localStorage.setItem('customAvatar', displayAvatar);
@@ -323,15 +164,10 @@
                 localStorage.removeItem('profilePicture');
                 localStorage.removeItem('customAvatar');
             }
-
-            // Transisi Halus Keluar Sebelum Pindah Halaman
-            document.body.classList.add('page-leaving');
-            setTimeout(() => {
-                window.location.href = 'beranda.html';
-            }, 260);
+            window.location.href = 'beranda.html';
         }
 
-        // 1. LOGIN TUNGGAL BERBASIS EMAIL KEDINASAN
+        // LOGIN TUNGGAL VIA EMAIL RESMI ESDM & KATA SANDI
         async function handleManualLogin(event) {
             event.preventDefault();
             const btn = document.getElementById('btnLoginSubmit');
@@ -339,7 +175,7 @@
             const pwd = document.getElementById('loginPwd').value;
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memverifikasi Akun...</span>';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
 
             try {
                 if (typeof db === 'undefined') {
@@ -355,76 +191,22 @@
                 if (error) throw error;
 
                 if (!user) {
-                    showLoginAlert('Email dinas belum terdaftar. Silakan hubungi Administrator untuk pembuatan akun.');
+                    alert('Email kedinasan belum terdaftar. Silakan hubungi Administrator untuk pendaftaran akun.');
                     return;
                 }
 
                 if (user.password_hash && user.password_hash !== pwd) {
-                    showLoginAlert('Kata sandi tidak sesuai. Silakan periksa kembali atau ajukan reset ke Administrator.');
+                    alert('Kata sandi salah. Silakan periksa kembali.');
                     return;
                 }
 
-                showLoginAlert('Login berhasil! Mengalihkan ke dashboard...', 'success');
                 saveSessionAndRedirect(user);
             } catch (err) {
                 console.error('Detail error login:', err);
-                showLoginAlert('Terjadi kendala koneksi: ' + (err.message || 'Gagal terhubung ke server.'));
+                alert('Gagal login: ' + (err.message || err.details || JSON.stringify(err)));
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<span>Masuk Ke Dashboard</span> <i class="fa-solid fa-arrow-right text-[11px]"></i>';
-            }
-        }
-
-        // 2. PENGAJUAN UBAH KATA SANDI (MENUNGGU ACCEPT ADMINISTRATOR)
-        async function handleRequestPasswordReset(event) {
-            event.preventDefault();
-            const email = document.getElementById('resetEmail').value.trim().toLowerCase();
-            const newPwd = document.getElementById('resetNewPwd').value;
-            const confirmPwd = document.getElementById('resetConfirmPwd').value;
-            const btn = document.getElementById('btnResetSubmit');
-
-            if (newPwd !== confirmPwd) {
-                alert('Konfirmasi kata sandi tidak cocok.');
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'Mengirim...';
-
-            try {
-                if (typeof db === 'undefined') throw new Error('Database belum terhubung.');
-
-                const { data: user, error } = await db
-                    .from('pengguna')
-                    .select('id_pengguna, nama_lengkap, email')
-                    .eq('email', email)
-                    .maybeSingle();
-
-                if (error) throw error;
-                if (!user) {
-                    alert('Email kedinasan tidak ditemukan dalam sistem.');
-                    return;
-                }
-
-                // Simpan antrean notifikasi ganti password untuk Administrator
-                const pendingRequests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
-                const filtered = pendingRequests.filter(item => item.email !== email);
-                filtered.push({
-                    id_pengguna: user.id_pengguna,
-                    nama_lengkap: user.nama_lengkap,
-                    email: user.email,
-                    password_baru: newPwd,
-                    waktu_pengajuan: new Date().toISOString()
-                });
-                localStorage.setItem('pendingPasswordRequests', JSON.stringify(filtered));
-
-                closeResetModal();
-                showLoginAlert('Permintaan ubah kata sandi telah dikirim ke Administrator. Silakan tunggu persetujuan (Accept).', 'success');
-            } catch (err) {
-                alert('Gagal mengirim permintaan: ' + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Kirim Permintaan';
+                btn.innerHTML = 'Masuk Ke Sistem <i class="fa-solid fa-arrow-right text-[10px]"></i>';
             }
         }
     </script>
