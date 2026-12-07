@@ -6,7 +6,7 @@
     <title>Riwayat Pemesanan - Smart Meeting BPSDM ESDM</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Supabase SDK & Konfigurasi Terpusat -->
@@ -19,8 +19,9 @@
                 extend: {
                     colors: {
                         esdmNavy: '#1A365D',
+                        esdmBlue: '#254E8A',
                         esdmYellow: '#FEDD00',
-                        esdmDark: '#2B2B2B',
+                        esdmDark: '#1E293B',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -29,104 +30,251 @@
             }
         }
     </script>
+
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+
+        body {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.page-ready {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        body.page-leaving {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        #leftSidebar {
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #sidebarBackdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        #sidebarBackdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            transform: scale(0.95) translateY(8px);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .modal-backdrop.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+    </style>
 </head>
-<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex flex-col justify-between">
+<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
 
-    <!-- HEADER NAVIGATION BAR -->
-    <header class="bg-esdmNavy text-white px-4 md:px-10 py-3.5 flex justify-between items-center shadow-md sticky top-0 z-40">
-        <div class="flex items-center gap-2.5">
-            <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-8 h-8 md:w-9 md:h-9 object-contain">
-            <div>
-                <h1 class="text-xs md:text-sm font-bold tracking-wide">Smart Meeting BPSDM ESDM</h1>
-                <p id="portalBadge" class="text-[9px] md:text-[10px] text-gray-300 tracking-wider uppercase">Portal Internal DEN</p>
-            </div>
-        </div>
+    <!-- BACKDROP SIDEBAR -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 lg:hidden"></div>
 
-        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
-            <a href="beranda.html" class="text-gray-300 hover:text-white transition-colors">Dashboard Utama</a>
-            <a href="riwayat.html" class="text-esdmYellow border-b-2 border-esdmYellow pb-1 font-bold">Riwayat Pemesanan</a>
-            <a href="profil.html" class="text-gray-300 hover:text-white transition-colors">Pengaturan Akun</a>
-        </nav>
-
-        <div class="flex items-center">
-            <a href="profil.html" class="flex items-center gap-2.5 p-1 rounded-xl hover:bg-white/10 transition-colors group">
-                <img id="userAvatarHeader" src="https://ui-avatars.com/api/?name=User&background=CBD5E1&color=475569" alt="Foto Profil" class="w-9 h-9 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
-                <div class="text-left hidden sm:block">
-                    <p id="userName" class="text-xs font-bold leading-tight group-hover:text-esdmYellow transition-colors">Pengguna</p>
-                    <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-medium opacity-90">Pegawai Internal DEN</p>
-                </div>
-            </a>
-        </div>
-    </header>
-
-    <!-- MENU BOTTOM BAR (MOBILE ONLY) -->
-    <div id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 flex justify-around py-2 shadow-lg">
-        <a href="beranda.html" class="flex flex-col items-center text-gray-500 hover:text-esdmNavy text-[10px] font-medium">
-            <i class="fa-solid fa-house text-base mb-0.5"></i> Dashboard
-        </a>
-        <a href="riwayat.html" class="flex flex-col items-center text-esdmNavy text-[10px] font-bold">
-            <i class="fa-solid fa-clock-rotate-left text-base text-esdmNavy mb-0.5"></i> Riwayat
-        </a>
-        <a href="profil.html" class="flex flex-col items-center text-gray-500 hover:text-esdmNavy text-[10px] font-medium">
-            <i class="fa-solid fa-user text-base mb-0.5"></i> Akun Saya
-        </a>
-    </div>
-
-    <!-- KONTEN UTAMA RIWAYAT -->
-    <main class="max-w-7xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 flex-grow mb-14 md:mb-0">
+    <!-- SIDEBAR KIRI TERPADU (NAVIGASI + PROFIL) -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-esdmNavy text-white flex flex-col justify-between shadow-2xl lg:shadow-xl -translate-x-full lg:translate-x-0 shrink-0">
         
-        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6">
-            <div>
-                <h1 class="text-xl font-extrabold text-esdmNavy">Riwayat Pemesanan Ruang Rapat</h1>
-                <p class="text-xs text-gray-500 mt-1">Daftar seluruh pemesanan ruang rapat pribadi Anda yang tersimpan di database beserta akses E-Ticket dan pembatalan jadwal.</p>
+        <div>
+            <!-- BRANDING -->
+            <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
+                <a href="beranda.html" class="nav-link flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shrink-0">
+                        <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="text-xs font-extrabold tracking-wide text-white leading-tight">Smart Meeting</h1>
+                        <p class="text-[10px] text-esdmYellow font-semibold tracking-wider uppercase">BPSDM ESDM</p>
+                    </div>
+                </a>
+                <button type="button" onclick="toggleSidebar(false)" aria-label="Tutup Menu" class="lg:hidden w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
             </div>
-            <div class="flex items-center gap-2">
-                <select id="statusFilterSelect" onchange="renderHistoryTable()" class="bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-esdmNavy focus:outline-none">
-                    <option value="all">Semua Status</option>
-                    <option value="Terjadwal">Terjadwal</option>
-                    <option value="Selesai">Selesai</option>
-                    <option value="Dibatalkan">Dibatalkan</option>
-                </select>
-                <a href="beranda.html" class="bg-esdmNavy hover:bg-blue-900 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Reservasi Baru
+
+            <!-- KARTU PROFIL TERPADU -->
+            <div class="p-4 border-b border-white/10">
+                <a href="profil.html" class="nav-link flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all group">
+                    <div class="relative shrink-0">
+                        <img id="userAvatarSidebar" src="https://ui-avatars.com/api/?name=User&background=FEDD00&color=1A365D" alt="Foto Profil" class="w-11 h-11 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
+                        <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-esdmNavy"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p id="userNameSidebar" class="text-xs font-bold text-white truncate group-hover:text-esdmYellow transition-colors">Pengguna</p>
+                        <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-semibold truncate mt-0.5">Internal DEN</p>
+                        <p id="userUnitText" class="text-[10px] text-blue-200/75 truncate">Sekretariat DEN</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-blue-200/60 group-hover:translate-x-0.5 transition-transform"></i>
                 </a>
             </div>
+
+            <!-- MENU NAVIGASI -->
+            <nav class="p-4 space-y-1.5 text-xs font-medium">
+                <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
+
+                <a href="beranda.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-grid-2 w-4 text-center text-esdmYellow/80"></i>
+                    <span>Dashboard Utama</span>
+                </a>
+
+                <a href="reservasi.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-calendar-plus w-4 text-center text-esdmYellow/80"></i>
+                    <span>Reservasi Ruangan</span>
+                </a>
+
+                <a href="riwayat.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
+                    <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>
+                    <span>Riwayat Pemesanan</span>
+                </a>
+
+                <a href="profil.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-user-gear w-4 text-center text-esdmYellow/80"></i>
+                    <span>Profil & Kata Sandi</span>
+                </a>
+
+                <div id="adminSidebarSection" class="hidden pt-3 mt-3 border-t border-white/10">
+                    <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-esdmYellow/80">Administrator</p>
+                    <a href="admin.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow"></i>
+                        <span>Panel Administrator</span>
+                    </a>
+                </div>
+            </nav>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-gray-100">
-            <div class="overflow-x-auto border border-gray-100 rounded-xl">
-                <table class="w-full text-left text-xs min-w-[720px]">
-                    <thead>
-                        <tr class="bg-gray-50 text-gray-500 font-semibold border-b border-gray-100">
-                            <th class="py-3 px-4">ID RESERVASI</th>
-                            <th class="py-3 px-4">AGENDA RAPAT</th>
-                            <th class="py-3 px-4">RUANGAN</th>
-                            <th class="py-3 px-4">TANGGAL & WAKTU</th>
-                            <th class="py-3 px-4">STATUS</th>
-                            <th class="py-3 px-4 text-center">AKSI</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody" class="divide-y divide-gray-100 font-medium">
-                        <tr>
-                            <td colspan="6" class="py-8 text-center text-gray-400">
-                                <i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat riwayat pemesanan dari database...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+        <!-- KELUAR SISTEM -->
+        <div class="p-4 border-t border-white/10">
+            <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Keluar Sistem</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- AREA KONTEN KANAN -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- TOP BAR RINGKAS (TOMBOL GARIS TIGA ☰) -->
+        <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+                <div>
+                    <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Riwayat Pemesanan</h2>
+                    <p id="portalBadge" class="text-[11px] text-gray-500">Pemantauan status ACC PIC, E-Ticket & pembatalan H-30 menit</p>
+                </div>
             </div>
-        </div>
 
-    </main>
+            <span id="liveClockBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-esdmNavy text-xs font-bold">
+                --:-- WIB
+            </span>
+        </header>
 
-    <!-- MODAL KONFIRMASI PEMBATALAN RESERVASI -->
-    <div id="cancelModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+        <!-- KONTEN UTAMA RIWAYAT -->
+        <main class="max-w-7xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 flex-grow">
+            
+            <!-- BANNER KEBIJAKAN PEMBATALAN & VERIFIKASI -->
+            <div class="bg-blue-50/90 border border-blue-100 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-blue-950">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-esdmNavy text-esdmYellow flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                        <i class="fa-solid fa-clock text-sm"></i>
+                    </div>
+                    <div class="space-y-0.5">
+                        <p class="font-bold text-esdmNavy">Kebijakan Pembatalan Mandiri & Verifikasi Dua Langkah</p>
+                        <p class="text-[11px] text-blue-900/85 leading-relaxed">
+                            Pembatalan mandiri hanya dapat dilakukan lebih dari <strong>30 menit sebelum rapat dimulai</strong>. Jika kurang dari 30 menit, pembatalan wajib menghubungi PIC/Administrator. Reservasi berstatus <strong>Lock</strong> yang belum di-ACC melewati jam mulai akan otomatis kedaluwarsa.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILTER & TOMBOL RESERVASI BARU -->
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
+                <div>
+                    <h3 class="text-base font-extrabold text-esdmNavy">Daftar Reservasi Ruang Rapat</h3>
+                    <p class="text-xs text-gray-500">Menampilkan identitas lengkap pemohon serta status jadwal terkini</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <select id="statusFilterSelect" onchange="renderHistoryTable()" class="bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-esdmNavy focus:outline-none focus:border-esdmNavy">
+                        <option value="all">Semua Status</option>
+                        <option value="Menunggu ACC">Lock (Menunggu ACC)</option>
+                        <option value="Terjadwal">Terkonfirmasi (Terjadwal)</option>
+                        <option value="Selesai">Selesai</option>
+                        <option value="Kedaluwarsa">Kedaluwarsa</option>
+                        <option value="Dibatalkan">Dibatalkan</option>
+                    </select>
+                    <a href="reservasi.html" class="nav-link bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-all shadow-sm">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Reservasi Baru</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- TABEL RIWAYAT -->
+            <div class="bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-gray-100">
+                <div class="overflow-x-auto border border-gray-100 rounded-xl">
+                    <table class="w-full text-left text-xs min-w-[880px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-gray-500 font-bold border-b border-gray-200/70">
+                                <th class="py-3.5 px-4">ID BOOKING</th>
+                                <th class="py-3.5 px-4">PEMOHON</th>
+                                <th class="py-3.5 px-4">AGENDA RAPAT</th>
+                                <th class="py-3.5 px-4">RUANGAN</th>
+                                <th class="py-3.5 px-4">TANGGAL & WAKTU</th>
+                                <th class="py-3.5 px-4">STATUS</th>
+                                <th class="py-3.5 px-4 text-center">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-gray-100 font-medium">
+                            <tr>
+                                <td colspan="7" class="py-10 text-center text-gray-400">
+                                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Memuat riwayat pemesanan dari database...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-gray-200/70 px-4 md:px-8 py-4 text-center text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>Badan Pengembangan Sumber Daya Manusia ESDM</p>
+            <p>© 2026 Smart Meeting BPSDM ESDM. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- MODAL KONFIRMASI PEMBATALAN RESERVASI (> 30 MENIT) -->
+    <div id="cancelModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <h3 class="text-sm font-bold text-red-600 flex items-center gap-2">
+                <h3 class="text-sm font-extrabold text-red-600 flex items-center gap-2">
                     <i class="fa-solid fa-triangle-exclamation"></i> Batalkan Reservasi Ruang Rapat
                 </h3>
-                <button onclick="closeCancelModal()" class="text-gray-400 hover:text-gray-600 text-sm">
+                <button type="button" onclick="closeCancelModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -142,11 +290,11 @@
 
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1">Alasan Pembatalan <span class="text-red-500">*</span></label>
-                    <textarea id="cancelReasonInput" rows="3" required placeholder="Contoh: Agenda rapat dijadwalkan ulang ke minggu depan" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500"></textarea>
+                    <textarea id="cancelReasonInput" rows="3" required placeholder="Contoh: Agenda rapat dijadwalkan ulang ke minggu depan" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-500 focus:bg-white"></textarea>
                 </div>
 
-                <p class="text-[10px] text-gray-400">
-                    Slot jam ruangan akan otomatis dibuka kembali untuk pemohon lain setelah dibatalkan.
+                <p class="text-[11px] text-gray-500 leading-relaxed">
+                    Slot jam ruangan akan otomatis dibuka kembali untuk pemohon lain dan notifikasi pembatalan tercatat pada sistem Administrator.
                 </p>
 
                 <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
@@ -162,46 +310,41 @@
     </div>
 
     <!-- MODAL INFO DETAIL PEMBATALAN -->
-    <div id="cancelDetailModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+    <div id="cancelDetailModal" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <h3 class="text-sm font-bold text-esdmNavy">Informasi Pembatalan Reservasi</h3>
-                <button onclick="closeCancelDetailModal()" class="text-gray-400 hover:text-gray-600 text-sm">
+                <h3 class="text-sm font-extrabold text-esdmNavy">Informasi Pembatalan Reservasi</h3>
+                <button type="button" onclick="closeCancelDetailModal()" class="w-8 h-8 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 flex items-center justify-center transition-colors">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <div class="space-y-2.5 text-xs">
                 <div class="flex justify-between">
-                    <span class="text-gray-500">ID Reservasi:</span>
+                    <span class="text-gray-500">ID Booking:</span>
                     <span id="detailCancelId" class="font-bold text-esdmNavy">-</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-500">Status:</span>
-                    <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">● Dibatalkan</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">● Dibatalkan</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-500">Waktu Pembatalan:</span>
                     <span id="detailCancelDate" class="font-semibold text-gray-700">-</span>
                 </div>
-                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 mt-2">
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-gray-100 mt-2">
                     <p class="text-[11px] font-semibold text-gray-500 mb-1">Alasan Pembatalan:</p>
                     <p id="detailCancelReason" class="text-gray-800 font-medium italic">-</p>
                 </div>
             </div>
 
             <div class="pt-2 flex justify-end border-t border-gray-100">
-                <button type="button" onclick="closeCancelDetailModal()" class="px-5 py-2 rounded-xl bg-esdmNavy text-white font-bold text-xs hover:bg-blue-900 transition-colors">
+                <button type="button" onclick="closeCancelDetailModal()" class="px-5 py-2 rounded-xl bg-esdmNavy text-white font-bold text-xs hover:bg-esdmBlue transition-colors">
                     Tutup
                 </button>
             </div>
         </div>
     </div>
-
-    <footer class="bg-white border-t border-gray-100 px-4 md:px-10 py-4 md:py-6 text-center text-xs text-gray-500 flex flex-col md:flex-row justify-between items-center gap-2">
-        <p>Badan Pengembangan Sumber Daya Manusia ESDM</p>
-        <p>© 2026 Smart Meeting BPSDM ESDM. All rights reserved.</p>
-    </footer>
 
     <script>
         let userHistoryCache = [];
@@ -212,109 +355,192 @@
             return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
         }
 
-        function computeEffectiveStatus(item) {
-            if (item.status === 'Dibatalkan') return 'Dibatalkan';
-            if (item.status === 'Selesai') return 'Selesai';
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('leftSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
 
-            // Otomatis tandai Selesai jika tanggal & jam rapat sudah lewat
+            if (shouldOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.add('active');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.remove('active');
+            }
+        }
+
+        function setupSmoothNavigation() {
+            requestAnimationFrame(() => {
+                document.body.classList.add('page-ready');
+            });
+
+            document.querySelectorAll('a.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (!href || href.startsWith('#') || link.target === '_blank') return;
+                    if (window.location.pathname.endsWith(href)) {
+                        e.preventDefault();
+                        toggleSidebar(false);
+                        return;
+                    }
+                    e.preventDefault();
+                    document.body.classList.add('page-leaving');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 230);
+                });
+            });
+        }
+
+        function handleLogout() {
+            localStorage.clear();
+            document.body.classList.add('page-leaving');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 230);
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const badge = document.getElementById('liveClockBadge');
+            if (badge) badge.textContent = `${hh}:${mm} WIB`;
+        }
+
+        // Hitung selisih menit antara waktu sekarang dan jam mulai rapat
+        function getMinutesUntilStart(item) {
+            if (!item.tanggal_rapat || !item.jam_mulai) return 9999;
+            const startDT = new Date(`${item.tanggal_rapat}T${item.jam_mulai}:00`);
+            if (isNaN(startDT.getTime())) return 9999;
+            return Math.floor((startDT.getTime() - Date.now()) / 60000);
+        }
+
+        // Hitung status efektif:
+        // - Jika masih "Menunggu ACC" dan sudah melewati jam_mulai -> Kedaluwarsa otomatis
+        // - Jika "Terjadwal" dan sudah melewati jam_selesai -> Selesai otomatis
+        function computeEffectiveStatus(item) {
+            const rawStatus = (item.status || 'Terjadwal').trim();
+            const lower = rawStatus.toLowerCase();
+
+            if (lower === 'dibatalkan') return 'Dibatalkan';
+            if (lower === 'kedaluwarsa') return 'Kedaluwarsa';
+            if (lower === 'selesai') return 'Selesai';
+
+            const now = new Date();
+
+            if (lower.includes('menunggu') || lower === 'lock') {
+                if (item.tanggal_rapat && item.jam_mulai) {
+                    const startDT = new Date(`${item.tanggal_rapat}T${item.jam_mulai}:00`);
+                    if (!isNaN(startDT.getTime()) && now >= startDT) {
+                        return 'Kedaluwarsa';
+                    }
+                }
+                return 'Menunggu ACC';
+            }
+
             if (item.tanggal_rapat && item.jam_selesai) {
                 const endDateTime = new Date(`${item.tanggal_rapat}T${item.jam_selesai}:00`);
-                if (!isNaN(endDateTime.getTime()) && endDateTime < new Date()) {
+                if (!isNaN(endDateTime.getTime()) && endDateTime < now) {
                     return 'Selesai';
                 }
             }
-            return item.status || 'Terjadwal';
+            return 'Terjadwal';
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            setupSmoothNavigation();
+            updateLiveClock();
+            setInterval(updateLiveClock, 15000);
+
             const savedEmail = localStorage.getItem('profileEmail');
             if (!savedEmail) {
                 window.location.href = 'index.html';
                 return;
             }
 
-            const role = localStorage.getItem('userRole') || 'internal';
+            const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
+            const role = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator') ? 'administrator' : rawRole;
             const savedName = localStorage.getItem('profileName') || 'Pengguna';
+            const savedUnit = localStorage.getItem('profileUnit') || '';
             const savedAvatar = localStorage.getItem('customAvatar');
-            const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=CBD5E1&color=475569";
+            const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=FEDD00&color=1A365D";
             
             const portalBadge = document.getElementById('portalBadge');
             const userRoleBadge = document.getElementById('userRoleBadge');
-            const userNameEl = document.getElementById('userName');
-            const userAvatarEl = document.getElementById('userAvatarHeader');
+            const userUnitText = document.getElementById('userUnitText');
+            const adminSidebarSection = document.getElementById('adminSidebarSection');
 
-            // Inject Panel Admin di Navbar Desktop
-            const navContainer = document.querySelector('header nav');
-            if (role === 'admin_rt' && navContainer && !document.getElementById('adminNavLink')) {
-                const adminLink = document.createElement('a');
-                adminLink.id = 'adminNavLink';
-                adminLink.href = 'admin.html';
-                adminLink.className = 'text-gray-300 hover:text-white transition-colors flex items-center gap-1.5';
-                adminLink.innerHTML = '<i class="fa-solid fa-user-shield text-xs"></i> Panel Admin';
-                
-                const profilLink = Array.from(navContainer.children).find(el => el.getAttribute('href') === 'profil.html');
-                if (profilLink) {
-                    navContainer.insertBefore(adminLink, profilLink);
-                } else {
-                    navContainer.appendChild(adminLink);
-                }
-            }
+            document.getElementById('userNameSidebar').innerText = savedName;
+            document.getElementById('userAvatarSidebar').src = (savedAvatar && savedAvatar !== 'none') ? savedAvatar : defaultAvatarUrl;
 
-            // Inject Panel Admin di Bottom Bar Mobile
-            const mobileNav = document.getElementById('mobileBottomNav');
-            if (role === 'admin_rt' && mobileNav && !document.getElementById('mobileAdminNavLink')) {
-                const mobileAdminLink = document.createElement('a');
-                mobileAdminLink.id = 'mobileAdminNavLink';
-                mobileAdminLink.href = 'admin.html';
-                mobileAdminLink.className = 'flex flex-col items-center text-gray-500 hover:text-esdmNavy text-[10px] font-medium';
-                mobileAdminLink.innerHTML = '<i class="fa-solid fa-user-shield text-base mb-0.5"></i> Panel Admin';
-
-                const mobileProfilLink = Array.from(mobileNav.children).find(el => el.getAttribute('href') === 'profil.html');
-                if (mobileProfilLink) {
-                    mobileNav.insertBefore(mobileAdminLink, mobileProfilLink);
-                } else {
-                    mobileNav.appendChild(mobileAdminLink);
-                }
-            }
-
-            if (userNameEl) userNameEl.innerText = savedName;
-            if (userAvatarEl) userAvatarEl.src = (savedAvatar && savedAvatar !== 'none') ? savedAvatar : defaultAvatarUrl;
-
-            if (role === 'eksternal') {
-                if (portalBadge) portalBadge.innerText = 'Portal Eksternal ESDM';
-                if (userRoleBadge) userRoleBadge.innerText = 'Pengguna Eksternal';
-            } else if (role === 'admin_rt') {
-                if (portalBadge) portalBadge.innerText = 'Portal Internal DEN — Admin';
-                if (userRoleBadge) userRoleBadge.innerText = 'Admin Rumah Tangga';
+            if (role === 'administrator') {
+                adminSidebarSection.classList.remove('hidden');
+                portalBadge.innerText = 'Portal Administrator — Seluruh Riwayat Reservasi';
+                userRoleBadge.innerText = 'Administrator';
+                userUnitText.classList.add('hidden');
+            } else if (role === 'eksternal') {
+                portalBadge.innerText = 'Portal Eksternal ESDM';
+                userRoleBadge.innerText = 'Pengguna Eksternal';
+                userUnitText.innerText = savedUnit || 'Instansi Eksternal ESDM';
             } else {
-                if (portalBadge) portalBadge.innerText = 'Portal Internal DEN';
-                if (userRoleBadge) userRoleBadge.innerText = 'Pegawai Internal DEN';
+                portalBadge.innerText = 'Portal Internal DEN';
+                userRoleBadge.innerText = 'Pegawai Internal DEN';
+                userUnitText.innerText = savedUnit || 'Sekretariat DEN';
             }
 
             await fetchUserHistoryFromSupabase();
+
+            // Auto-refresh status (misal batas H-30 menit atau kedaluwarsa) tiap 30 detik
+            setInterval(() => {
+                renderHistoryTable();
+            }, 30000);
         });
 
         async function fetchUserHistoryFromSupabase() {
             const savedEmail = localStorage.getItem('profileEmail');
+            const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
+            const isAdmin = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator');
             const tbody = document.getElementById('historyTableBody');
 
             try {
-                const { data, error } = await db
+                let query = db
                     .from('reservasi')
                     .select('*, ruang(nama_ruang, lantai)')
-                    .eq('email_pengguna', savedEmail)
                     .order('tanggal_rapat', { ascending: false });
 
+                if (!isAdmin) {
+                    query = query.eq('email_pengguna', savedEmail);
+                }
+
+                const { data, error } = await query;
                 if (error) throw error;
 
                 userHistoryCache = data || [];
+
+                // Sinkronkan otomatis ke database jika ada yang melewati jam mulai tanpa ACC -> Kedaluwarsa
+                for (const item of userHistoryCache) {
+                    const eff = computeEffectiveStatus(item);
+                    if (eff === 'Kedaluwarsa' && (item.status || '').toLowerCase().includes('menunggu')) {
+                        await db
+                            .from('reservasi')
+                            .update({
+                                status: 'Kedaluwarsa',
+                                alasan_batal: 'Kedaluwarsa otomatis (tidak dikonfirmasi PIC hingga jam mulai rapat).'
+                            })
+                            .eq('id_reservasi', item.id_reservasi);
+                        item.status = 'Kedaluwarsa';
+                    }
+                }
+
                 renderHistoryTable();
             } catch (err) {
                 console.error('Gagal memuat riwayat dari Supabase:', err);
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-8 text-center text-red-500 text-xs">
-                            Gagal memuat data riwayat dari database Supabase. Silakan muat ulang halaman.
+                        <td colspan="7" class="py-8 text-center text-red-500 text-xs">
+                            Gagal memuat data riwayat dari database. Silakan muat ulang halaman.
                         </td>
                     </tr>
                 `;
@@ -334,7 +560,7 @@
             if (filteredList.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-10 text-center text-gray-400 text-xs">
+                        <td colspan="7" class="py-10 text-center text-gray-400 text-xs">
                             <i class="fa-regular fa-calendar-xmark text-2xl mb-2 block text-gray-300"></i>
                             Belum ada riwayat pemesanan ruang rapat untuk kategori ini.
                         </td>
@@ -348,40 +574,98 @@
                 const roomName = (item.ruang && item.ruang.nama_ruang) ? item.ruang.nama_ruang : `Ruang ${item.id_ruang}`;
                 const floorKey = (item.ruang && item.ruang.lantai) ? item.ruang.lantai : 'lantai4';
                 const dateTimeText = `${formatIndoDate(item.tanggal_rapat)} · ${item.jam_mulai} - ${item.jam_selesai} WIB`;
+                const applicantName = item.nama_pengguna || 'Pemohon';
+                const applicantUnit = item.unit_kerja || '';
+
+                const minsUntilStart = getMinutesUntilStart(item);
+                const canSelfCancel = minsUntilStart > 30;
+
+                const waEscalationText = encodeURIComponent(
+                    `Halo PIC / Administrator Smart Meeting ESDM,\n` +
+                    `Saya bermaksud mengajukan pembatalan mendadak (< 30 menit sebelum mulai) untuk jadwal berikut:\n` +
+                    `• ID Booking: ${item.id_reservasi}\n` +
+                    `• Pemohon: ${applicantName}\n` +
+                    `• Ruangan: ${roomName}\n` +
+                    `• Jadwal: ${dateTimeText}\n` +
+                    `• Agenda: ${item.agenda}\n\nMohon bantuannya untuk pembatalan jadwal. Terima kasih.`
+                );
+
+                const waConfirmPicText = encodeURIComponent(
+                    `Halo PIC / Administrator Smart Meeting ESDM,\n` +
+                    `Mohon konfirmasi (ACC) untuk reservasi ruang rapat berikut:\n` +
+                    `• ID Booking: ${item.id_reservasi}\n` +
+                    `• Pemohon: ${applicantName}\n` +
+                    `• Ruangan: ${roomName}\n` +
+                    `• Jadwal: ${dateTimeText}\n` +
+                    `• Agenda: ${item.agenda}\nTerima kasih.`
+                );
 
                 let statusBadge = '';
                 let actionHtml = '';
 
-                if (effStatus === 'Terjadwal') {
-                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-blue-100 text-esdmNavy font-bold text-[10px]">● Terjadwal</span>`;
+                if (effStatus === 'Menunggu ACC') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]"><i class="fa-solid fa-lock text-[9px]"></i> Lock (Menunggu ACC)</span>`;
+                    const cancelControl = canSelfCancel
+                        ? `<button type="button" onclick="openCancelModal('${item.id_reservasi}')" class="text-red-600 font-bold hover:underline flex items-center gap-1">
+                               <i class="fa-solid fa-ban text-[10px]"></i> Batalkan
+                           </button>`
+                        : `<a href="https://wa.me/?text=${waEscalationText}" target="_blank" title="Sisa waktu ≤ 30 menit, hubungi PIC/Admin" class="text-amber-700 font-bold hover:underline flex items-center gap-1">
+                               <i class="fa-brands fa-whatsapp text-xs"></i> Batal via PIC
+                           </a>`;
+
                     actionHtml = `
-                        <div class="flex items-center justify-center gap-3">
-                            <a href="reservasi.html?id=${encodeURIComponent(item.id_ruang)}&floorKey=${encodeURIComponent(floorKey)}&mode=eticket&bookingId=${encodeURIComponent(item.id_reservasi)}" class="text-esdmNavy font-bold hover:underline">Lihat E-Ticket</a>
+                        <div class="flex flex-wrap items-center justify-center gap-2.5">
+                            <a href="https://wa.me/?text=${waConfirmPicText}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors">
+                                <i class="fa-brands fa-whatsapp"></i> Konfirmasi PIC
+                            </a>
+                            <a href="reservasi.html?id=${encodeURIComponent(item.id_ruang)}&floorKey=${encodeURIComponent(floorKey)}&mode=eticket&bookingId=${encodeURIComponent(item.id_reservasi)}" class="text-esdmNavy font-bold hover:underline">E-Ticket</a>
                             <span class="text-gray-300">|</span>
-                            <button onclick="openCancelModal('${item.id_reservasi}')" class="text-red-600 font-bold hover:underline flex items-center gap-1">
-                                <i class="fa-solid fa-ban text-[10px]"></i> Batalkan
-                            </button>
+                            ${cancelControl}
                         </div>
                     `;
-                } else if (effStatus === 'Dibatalkan') {
-                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">● Dibatalkan</span>`;
+                } else if (effStatus === 'Terjadwal') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">● Terkonfirmasi</span>`;
+                    const cancelControl = canSelfCancel
+                        ? `<button type="button" onclick="openCancelModal('${item.id_reservasi}')" class="text-red-600 font-bold hover:underline flex items-center gap-1">
+                               <i class="fa-solid fa-ban text-[10px]"></i> Batalkan
+                           </button>`
+                        : `<a href="https://wa.me/?text=${waEscalationText}" target="_blank" title="Pembatalan ≤ 30 menit sebelum mulai harus melalui PIC/Administrator" class="px-2 py-1 rounded-lg bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-800 font-semibold text-[10px] inline-flex items-center gap-1 transition-colors">
+                               <i class="fa-solid fa-lock text-[9px]"></i> Batal via PIC (≤30m)
+                           </a>`;
+
                     actionHtml = `
-                        <button onclick="openCancelDetailModal('${item.id_reservasi}')" class="text-gray-500 font-semibold hover:text-esdmNavy hover:underline">
+                        <div class="flex flex-wrap items-center justify-center gap-2.5">
+                            <a href="reservasi.html?id=${encodeURIComponent(item.id_ruang)}&floorKey=${encodeURIComponent(floorKey)}&mode=eticket&bookingId=${encodeURIComponent(item.id_reservasi)}" class="text-esdmNavy font-bold hover:underline">Lihat E-Ticket</a>
+                            <span class="text-gray-300">|</span>
+                            ${cancelControl}
+                        </div>
+                    `;
+                } else if (effStatus === 'Kedaluwarsa') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">● Kedaluwarsa</span>`;
+                    actionHtml = `<span class="text-[11px] text-gray-400 italic">Tidak di-ACC sebelum mulai</span>`;
+                } else if (effStatus === 'Dibatalkan') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">● Dibatalkan</span>`;
+                    actionHtml = `
+                        <button type="button" onclick="openCancelDetailModal('${item.id_reservasi}')" class="text-gray-600 font-semibold hover:text-esdmNavy hover:underline">
                             Alasan Pembatalan
                         </button>
                     `;
                 } else {
-                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 font-bold text-[10px]">● Selesai</span>`;
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-esdmNavy font-bold text-[10px]">● Selesai</span>`;
                     actionHtml = `
                         <a href="reservasi.html?id=${encodeURIComponent(item.id_ruang)}&floorKey=${encodeURIComponent(floorKey)}&mode=eticket&bookingId=${encodeURIComponent(item.id_reservasi)}" class="text-esdmNavy font-bold hover:underline">Lihat E-Ticket</a>
                     `;
                 }
 
                 tbody.innerHTML += `
-                    <tr class="${effStatus === 'Dibatalkan' ? 'bg-red-50/20' : ''}">
-                        <td class="py-4 px-4 font-bold text-esdmNavy">${item.id_reservasi}</td>
+                    <tr class="hover:bg-slate-50/70 transition-colors ${effStatus === 'Dibatalkan' ? 'bg-red-50/20' : ''}">
+                        <td class="py-4 px-4 font-extrabold text-esdmNavy">${item.id_reservasi}</td>
+                        <td class="py-4 px-4">
+                            <p class="font-bold text-gray-800">${applicantName}</p>
+                            ${applicantUnit ? `<p class="text-[10px] text-gray-400">${applicantUnit}</p>` : ''}
+                        </td>
                         <td class="py-4 px-4 text-gray-800 font-bold">${item.agenda}</td>
-                        <td class="py-4 px-4 text-gray-600">${roomName}</td>
+                        <td class="py-4 px-4 text-gray-700 font-semibold">${roomName}</td>
                         <td class="py-4 px-4 text-gray-600">${dateTimeText}</td>
                         <td class="py-4 px-4">${statusBadge}</td>
                         <td class="py-4 px-4 text-center">${actionHtml}</td>
@@ -394,6 +678,12 @@
             const item = userHistoryCache.find(b => b.id_reservasi === bookingId);
             if (!item) return;
 
+            if (getMinutesUntilStart(item) <= 30) {
+                alert('Batas waktu pembatalan mandiri (H-30 menit) telah lewat. Silakan hubungi PIC/Administrator.');
+                renderHistoryTable();
+                return;
+            }
+
             const roomName = (item.ruang && item.ruang.nama_ruang) ? item.ruang.nama_ruang : `Ruang ${item.id_ruang}`;
             const dateTimeText = `${formatIndoDate(item.tanggal_rapat)} · ${item.jam_mulai} - ${item.jam_selesai} WIB`;
 
@@ -401,11 +691,11 @@
             document.getElementById('cancelBookingTitle').innerText = `${item.id_reservasi} — ${item.agenda}`;
             document.getElementById('cancelBookingTime').innerText = `${roomName} · ${dateTimeText}`;
             document.getElementById('cancelReasonInput').value = '';
-            document.getElementById('cancelModal').classList.remove('hidden');
+            document.getElementById('cancelModal').classList.add('active');
         }
 
         function closeCancelModal() {
-            document.getElementById('cancelModal').classList.add('hidden');
+            document.getElementById('cancelModal').classList.remove('active');
         }
 
         async function confirmCancelBooking(event) {
@@ -441,10 +731,9 @@
 
                 closeCancelModal();
                 await fetchUserHistoryFromSupabase();
-                alert('Reservasi berhasil dibatalkan di database. Slot jam ruangan telah dibuka kembali.');
             } catch (err) {
                 console.error('Gagal membatalkan reservasi:', err);
-                alert('Gagal membatalkan jadwal di database. Pastikan kolom alasan_batal dan dibatalkan_pada tersedia di tabel reservasi.');
+                alert('Gagal membatalkan jadwal di database: ' + (err.message || 'Terjadi kesalahan.'));
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = 'Ya, Batalkan Jadwal';
@@ -458,11 +747,11 @@
             document.getElementById('detailCancelId').innerText = item.id_reservasi;
             document.getElementById('detailCancelDate').innerText = item.dibatalkan_pada || '-';
             document.getElementById('detailCancelReason').innerText = item.alasan_batal || '-';
-            document.getElementById('cancelDetailModal').classList.remove('hidden');
+            document.getElementById('cancelDetailModal').classList.add('active');
         }
 
         function closeCancelDetailModal() {
-            document.getElementById('cancelDetailModal').classList.add('hidden');
+            document.getElementById('cancelDetailModal').classList.remove('active');
         }
     </script>
 </body>

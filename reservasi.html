@@ -6,7 +6,7 @@
     <title>Form Reservasi Ruang Rapat - Smart Meeting BPSDM ESDM</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Supabase SDK & Konfigurasi Terpusat -->
@@ -19,8 +19,9 @@
                 extend: {
                     colors: {
                         esdmNavy: '#1A365D',
+                        esdmBlue: '#254E8A',
                         esdmYellow: '#FEDD00',
-                        esdmDark: '#2B2B2B',
+                        esdmDark: '#1E293B',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -31,373 +32,562 @@
     </script>
 
     <style>
+        @view-transition {
+            navigation: auto;
+        }
+
+        body {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.page-ready {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        body.page-leaving {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        #leftSidebar {
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #sidebarBackdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        #sidebarBackdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .step-panel {
+            animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { background: white !important; margin: 0 !important; padding: 0 !important; }
-            header, footer, #mobileBottomNav, main > a, #roomSummaryBox, #stepperBox, #stepSection1, #stepSection2 { display: none !important; }
+            body { background: white !important; margin: 0 !important; padding: 0 !important; display: block !important; opacity: 1 !important; transform: none !important; }
+            aside, header, footer, #sidebarBackdrop, #backLinkBar, #roomSummaryBox, #stepperBox, #stepSection1, #stepSection2, #step3HeaderBox, #step3ActionBtns { display: none !important; }
             main { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            #formMainCard { box-shadow: none !important; border: none !important; padding: 0 !important; }
             #stepSection3 { display: block !important; padding: 0 !important; margin: 0 !important; }
-            #stepSection3 > div:first-child, #stepSection3 > div:nth-child(2), #stepSection3 > div:last-child { display: none !important; }
-            #ticketPrintWrapper { display: block !important; position: relative !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            #ticketPrintWrapper { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
             #ticketPdfContent { box-shadow: none !important; border: 1px solid #CBD5E1 !important; width: 100% !important; margin: 0 auto !important; }
         }
     </style>
 </head>
-<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex flex-col justify-between">
+<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
 
-    <!-- HEADER NAVIGATION BAR -->
-    <header class="bg-esdmNavy text-white px-4 md:px-10 py-3.5 flex justify-between items-center shadow-md sticky top-0 z-40">
-        <div class="flex items-center gap-2.5">
-            <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-8 h-8 md:w-9 md:h-9 object-contain">
-            <div>
-                <h1 class="text-xs md:text-sm font-bold tracking-wide">Smart Meeting BPSDM ESDM</h1>
-                <p id="portalBadge" class="text-[9px] md:text-[10px] text-gray-300 tracking-wider uppercase">Portal Internal DEN</p>
-            </div>
-        </div>
+    <!-- BACKDROP SIDEBAR -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 lg:hidden"></div>
 
-        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
-            <a href="beranda.html" class="text-gray-300 hover:text-white transition-colors">Dashboard Utama</a>
-            <a href="riwayat.html" class="text-gray-300 hover:text-white transition-colors">Riwayat Pemesanan</a>
-            <a href="profil.html" class="text-gray-300 hover:text-white transition-colors">Pengaturan Akun</a>
-        </nav>
-
-        <div class="flex items-center">
-            <a href="profil.html" class="flex items-center gap-2.5 p-1 rounded-xl hover:bg-white/10 transition-colors group">
-                <img id="userAvatarHeader" src="https://ui-avatars.com/api/?name=User&background=CBD5E1&color=475569" alt="Foto Profil" class="w-9 h-9 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
-                <div class="text-left hidden sm:block">
-                    <p id="userNameHeader" class="text-xs font-bold leading-tight group-hover:text-esdmYellow transition-colors">Pengguna</p>
-                    <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-medium opacity-90">Pegawai Internal DEN</p>
-                </div>
-            </a>
-        </div>
-    </header>
-
-    <!-- MENU BOTTOM BAR (MOBILE ONLY) -->
-    <div id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 flex justify-around py-2 shadow-lg">
-        <a href="beranda.html" class="flex flex-col items-center text-gray-500 hover:text-esdmNavy text-[10px] font-medium">
-            <i class="fa-solid fa-house text-base mb-0.5"></i> Dashboard
-        </a>
-        <a href="riwayat.html" class="flex flex-col items-center text-gray-500 hover:text-esdmNavy text-[10px] font-medium">
-            <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i> Riwayat
-        </a>
-        <a href="profil.html" class="flex flex-col items-center text-gray-500 hover:text-esdmNavy text-[10px] font-medium">
-            <i class="fa-solid fa-user text-base mb-0.5"></i> Akun Saya
-        </a>
-    </div>
-
-    <!-- KONTEN UTAMA FORM RESERVASI -->
-    <main class="max-w-4xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 flex-grow mb-14 md:mb-0">
+    <!-- SIDEBAR KIRI TERPADU (NAVIGASI + PROFIL) -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-esdmNavy text-white flex flex-col justify-between shadow-2xl lg:shadow-xl -translate-x-full lg:translate-x-0 shrink-0">
         
-        <a href="beranda.html" class="inline-flex items-center gap-2 text-xs font-semibold text-esdmNavy hover:underline mb-6">
-            <i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali ke Dashboard Utama
-        </a>
-
-        <!-- STEPPER WIZARD -->
-        <div id="stepperBox" class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8">
-            <div class="flex items-center justify-between max-w-2xl mx-auto relative">
-                <div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-100 z-0"></div>
-                <div id="stepLineProgress" class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-esdmNavy z-0 transition-all duration-300" style="width: 0%;"></div>
-
-                <div class="relative z-10 flex flex-col items-center">
-                    <div id="stepCircle1" class="w-10 h-10 rounded-full bg-esdmNavy text-white font-bold flex items-center justify-center text-xs shadow-md">1</div>
-                    <span id="stepText1" class="text-[11px] font-bold text-esdmNavy mt-2">Detail Jadwal & Fasilitas</span>
-                </div>
-
-                <div class="relative z-10 flex flex-col items-center">
-                    <div id="stepCircle2" class="w-10 h-10 rounded-full bg-gray-100 text-gray-400 font-bold flex items-center justify-center text-xs border border-gray-200">2</div>
-                    <span id="stepText2" class="text-[11px] font-semibold text-gray-400 mt-2">Lampiran Dokumen</span>
-                </div>
-
-                <div class="relative z-10 flex flex-col items-center">
-                    <div id="stepCircle3" class="w-10 h-10 rounded-full bg-gray-100 text-gray-400 font-bold flex items-center justify-center text-xs border border-gray-200">3</div>
-                    <span id="stepText3" class="text-[11px] font-semibold text-gray-400 mt-2">Konfirmasi & E-Ticket</span>
-                </div>
+        <div>
+            <!-- BRANDING -->
+            <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
+                <a href="beranda.html" class="nav-link flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shrink-0">
+                        <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="text-xs font-extrabold tracking-wide text-white leading-tight">Smart Meeting</h1>
+                        <p class="text-[10px] text-esdmYellow font-semibold tracking-wider uppercase">BPSDM ESDM</p>
+                    </div>
+                </a>
+                <button type="button" onclick="toggleSidebar(false)" aria-label="Tutup Menu" class="lg:hidden w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
             </div>
+
+            <!-- KARTU PROFIL TERPADU -->
+            <div class="p-4 border-b border-white/10">
+                <a href="profil.html" class="nav-link flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all group">
+                    <div class="relative shrink-0">
+                        <img id="userAvatarSidebar" src="https://ui-avatars.com/api/?name=User&background=FEDD00&color=1A365D" alt="Foto Profil" class="w-11 h-11 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
+                        <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-esdmNavy"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p id="userNameSidebar" class="text-xs font-bold text-white truncate group-hover:text-esdmYellow transition-colors">Pengguna</p>
+                        <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-semibold truncate mt-0.5">Internal DEN</p>
+                        <p id="userUnitText" class="text-[10px] text-blue-200/75 truncate">Sekretariat DEN</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-blue-200/60 group-hover:translate-x-0.5 transition-transform"></i>
+                </a>
+            </div>
+
+            <!-- MENU NAVIGASI -->
+            <nav class="p-4 space-y-1.5 text-xs font-medium">
+                <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
+
+                <a href="beranda.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-grid-2 w-4 text-center text-esdmYellow/80"></i>
+                    <span>Dashboard Utama</span>
+                </a>
+
+                <a href="reservasi.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
+                    <i class="fa-solid fa-calendar-plus w-4 text-center"></i>
+                    <span>Reservasi Ruangan</span>
+                </a>
+
+                <a href="riwayat.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-clock-rotate-left w-4 text-center text-esdmYellow/80"></i>
+                    <span>Riwayat Pemesanan</span>
+                </a>
+
+                <a href="profil.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-user-gear w-4 text-center text-esdmYellow/80"></i>
+                    <span>Profil & Kata Sandi</span>
+                </a>
+
+                <div id="adminSidebarSection" class="hidden pt-3 mt-3 border-t border-white/10">
+                    <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-esdmYellow/80">Administrator</p>
+                    <a href="admin.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow"></i>
+                        <span>Panel Administrator</span>
+                    </a>
+                </div>
+            </nav>
         </div>
 
-        <!-- FORM CONTAINER -->
-        <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
-            
-            <div id="roomSummaryBox" class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 mb-8">
-                <img id="roomImg" src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop" class="w-24 h-20 rounded-lg object-cover border border-gray-200">
+        <!-- KELUAR SISTEM -->
+        <div class="p-4 border-t border-white/10">
+            <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Keluar Sistem</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- AREA KONTEN KANAN -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- TOP BAR RINGKAS (TOMBOL GARIS TIGA ☰) -->
+        <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
                 <div>
-                    <span id="roomFloorBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-esdmYellow/20 text-esdmNavy text-[10px] font-bold mb-1">Lantai 4</span>
-                    <h2 id="roomTitle" class="text-base font-bold text-esdmNavy">Memuat ruangan...</h2>
-                    <p id="roomCapacity" class="text-xs text-gray-500"><i class="fa-regular fa-user text-[10px]"></i> Kapasitas: -</p>
+                    <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Reservasi Ruang Rapat</h2>
+                    <p id="portalBadge" class="text-[11px] text-gray-500">Pengajuan jadwal per 30 menit & verifikasi PIC</p>
                 </div>
             </div>
 
-            <!-- TAHAP 1 -->
-            <div id="stepSection1" class="space-y-6">
-                <h3 class="text-sm font-bold text-esdmNavy border-b border-gray-100 pb-3">Informasi Acara & Rapat</h3>
+            <span id="liveClockBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-esdmNavy text-xs font-bold">
+                --:-- WIB
+            </span>
+        </header>
 
-                <div id="timeConflictAlert" class="hidden p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium flex items-start gap-3">
-                    <i class="fa-solid fa-triangle-exclamation text-red-500 text-base mt-0.5"></i>
-                    <div>
-                        <p class="font-bold">Pilihan Slot Tidak Valid!</p>
-                        <p id="conflictAlertMessage" class="mt-0.5">Rentang jam yang dipilih melewati slot yang sudah dipakai. Silakan pilih slot lain.</p>
+        <!-- KONTEN UTAMA FORM RESERVASI -->
+        <main class="max-w-4xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 flex-grow">
+            
+            <div id="backLinkBar" class="mb-5 flex items-center justify-between">
+                <a href="beranda.html" class="nav-link inline-flex items-center gap-2 text-xs font-bold text-esdmNavy hover:underline">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali ke Dashboard Utama
+                </a>
+                <span class="text-[11px] text-gray-400">Verifikasi 2 Langkah Aktif</span>
+            </div>
+
+            <!-- STEPPER WIZARD -->
+            <div id="stepperBox" class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+                <div class="flex items-center justify-between max-w-2xl mx-auto relative">
+                    <div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-100 z-0"></div>
+                    <div id="stepLineProgress" class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-esdmNavy z-0 transition-all duration-300" style="width: 0%;"></div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div id="stepCircle1" class="w-10 h-10 rounded-full bg-esdmNavy text-white font-bold flex items-center justify-center text-xs shadow-md transition-all">1</div>
+                        <span id="stepText1" class="text-[11px] font-bold text-esdmNavy mt-2">Jadwal & Fasilitas</span>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div id="stepCircle2" class="w-10 h-10 rounded-full bg-gray-100 text-gray-400 font-bold flex items-center justify-center text-xs border border-gray-200 transition-all">2</div>
+                        <span id="stepText2" class="text-[11px] font-semibold text-gray-400 mt-2">Lampiran Dokumen</span>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        <div id="stepCircle3" class="w-10 h-10 rounded-full bg-gray-100 text-gray-400 font-bold flex items-center justify-center text-xs border border-gray-200 transition-all">3</div>
+                        <span id="stepText3" class="text-[11px] font-semibold text-gray-400 mt-2">Verifikasi PIC & E-Ticket</span>
                     </div>
                 </div>
+            </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Agenda / Subjek Rapat <span class="text-red-500">*</span></label>
-                    <input type="text" id="agendaInput" placeholder="Contoh: Rapat Koordinasi Evaluasi Program Kerja Q1" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
-                </div>
-
-                <!-- TANGGAL RAPAT & JUMLAH PESERTA -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Rapat <span class="text-red-500">*</span></label>
-                        <input type="date" id="dateInput" onchange="handleDateChange()" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Peserta (Orang) <span class="text-red-500">*</span></label>
-                        <input type="number" id="participantsInput" value="10" min="1" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
-                    </div>
-                </div>
-
-                <!-- PILIHAN SLOT JAM INTERAKTIF -->
-                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 md:p-5">
-                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
+            <!-- FORM CONTAINER -->
+            <div id="formMainCard" class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+                
+                <!-- RINGKASAN RUANGAN + PILIHAN GANTI RUANGAN -->
+                <div id="roomSummaryBox" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-50 rounded-2xl border border-gray-200/70 mb-7">
+                    <div class="flex items-center gap-4">
+                        <img id="roomImg" src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop" class="w-24 h-20 rounded-xl object-cover border border-gray-200 shrink-0">
                         <div>
-                            <label class="text-[11px] font-bold text-esdmNavy uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-regular fa-clock text-esdmYellow text-sm"></i> Pilih Slot Jam Rapat <span class="text-red-500">*</span>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span id="roomFloorBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-esdmYellow/30 text-esdmNavy text-[10px] font-extrabold">Lantai 4</span>
+                                <span id="roomVipBadge" class="hidden px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">Khusus Pimpinan</span>
+                            </div>
+                            <h2 id="roomTitle" class="text-base font-extrabold text-esdmNavy">Memuat ruangan...</h2>
+                            <p id="roomCapacity" class="text-xs text-gray-500 mt-0.5"><i class="fa-regular fa-user text-[10px]"></i> Kapasitas: -</p>
+                        </div>
+                    </div>
+
+                    <div class="sm:w-56">
+                        <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Ganti Ruang Rapat</label>
+                        <select id="roomSelectorDropdown" onchange="handleRoomDropdownChange()" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-esdmNavy focus:outline-none focus:border-esdmNavy"></select>
+                    </div>
+                </div>
+
+                <!-- PERINGATAN AKSES RUANG 5.1 UNTUK EKSTERNAL -->
+                <div id="restrictedRoomAlert" class="hidden p-5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-800 mb-6">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-ban text-red-600 text-lg mt-0.5"></i>
+                        <div>
+                            <p class="font-extrabold text-sm">Akses Ruangan Dibatasi</p>
+                            <p class="mt-1 leading-relaxed"><strong>Ruang 5.1</strong> dialokasikan khusus untuk agenda pimpinan internal DEN dan tidak dapat dipesan oleh akun eksternal. Silakan pilih <strong>Ruang 5.2</strong> melalui pilihan ruangan di atas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAHAP 1: INFORMASI RAPAT, SLOT PER 30 MENIT & VALIDASI -->
+                <div id="stepSection1" class="step-panel space-y-6">
+                    <h3 class="text-sm font-extrabold text-esdmNavy border-b border-gray-100 pb-3">Informasi Acara, Kontak & Slot Waktu</h3>
+
+                    <div id="timeConflictAlert" class="hidden p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-red-500 text-base mt-0.5"></i>
+                        <div>
+                            <p class="font-bold">Pilihan Slot Tidak Valid!</p>
+                            <p id="conflictAlertMessage" class="mt-0.5">Rentang jam melewati slot yang sudah dipakai atau terlewat.</p>
+                        </div>
+                    </div>
+
+                    <!-- NAMA AGENDA & NOMOR WHATSAPP -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-7">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Agenda / Subjek Rapat <span class="text-red-500">*</span></label>
+                            <input type="text" id="agendaInput" placeholder="Contoh: Rapat Koordinasi Evaluasi Program Kerja" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                        </div>
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor WhatsApp / Telepon Pemohon <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-emerald-600 text-xs">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                </span>
+                                <input type="tel" id="whatsappInput" required placeholder="0812xxxxxxxx" class="w-full bg-white border border-gray-300 rounded-xl pl-9 pr-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TANGGAL RAPAT & JUMLAH PESERTA (DENGAN VALIDASI KAPASITAS REAL-TIME) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Rapat <span class="text-red-500">*</span></label>
+                            <input type="date" id="dateInput" onchange="handleDateChange()" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Peserta (Orang) <span class="text-red-500">*</span></label>
+                            <input type="number" id="participantsInput" value="10" min="1" oninput="validateRoomCapacity()" class="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy transition-colors">
+                            <!-- PESAN PERINGATAN KAPASITAS BERLEBIH -->
+                            <p id="capacityWarningText" class="hidden text-[11px] font-bold text-red-600 mt-1.5 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                <span>melebihi kapasitas ruangan</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- PILIHAN SLOT JAM INTERAKTIF KELIPATAN 30 MENIT -->
+                    <div class="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 md:p-5">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
+                            <div>
+                                <label class="text-[11px] font-extrabold text-esdmNavy uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-regular fa-clock text-esdmYellow text-sm"></i> Pilih Slot Jam Rapat (Per 30 Menit) <span class="text-red-500">*</span>
+                                </label>
+                                <p class="text-[10px] text-gray-500 mt-0.5">Klik 1 slot untuk durasi 30 menit, atau klik slot mulai lalu slot selesai. Jam yang sudah lewat otomatis abu-abu.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5 text-[10px] font-semibold">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Tersedia</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span> Lock</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-red-500"></span> Dipakai</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-gray-300"></span> Lewat</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-esdmNavy"></span> Dipilih</span>
+                            </div>
+                        </div>
+
+                        <div id="slotBadgesContainer" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[10px] font-bold my-4">
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-gray-200 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="text-gray-500 font-medium">Waktu Rapat Terpilih:</span>
+                                <span id="selectedTimeSummary" class="font-extrabold text-esdmNavy bg-esdmYellow/30 px-3 py-1 rounded-lg border border-esdmYellow">
+                                    Memuat slot...
+                                </span>
+                            </div>
+                            <button type="button" onclick="resetSlotSelection()" class="text-[11px] font-semibold text-gray-500 hover:text-esdmNavy underline self-start sm:self-auto">
+                                Reset Pilihan Jam
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- FASILITAS TAMBAHAN (CHECKBOX + INPUT KETIK MANUAL) -->
+                    <div class="pt-3 border-t border-gray-100 space-y-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-esdmNavy mb-1">
+                                <i class="fa-solid fa-sliders text-esdmYellow mr-1"></i> Pilihan & Penambahan Fasilitas Tambahan (Opsional)
                             </label>
-                            <p class="text-[10px] text-gray-500 mt-0.5">Klik 1 slot untuk 1 jam (selesai :59), atau klik jam mulai lalu jam selesai untuk memblokir beberapa jam sekaligus.</p>
+                            <p class="text-[11px] text-gray-500">Centang fasilitas tersedia atau ketik kebutuhan fasilitas tambahan lainnya secara manual:</p>
                         </div>
-                        <div class="flex items-center gap-3 text-[10px] font-medium">
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Tersedia</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-red-500"></span> Dipakai</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-esdmNavy"></span> Dipilih</span>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="facilityOpt" value="Extra Wireless Microphones (2-4 Mic)" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
+                                <span class="font-medium text-gray-700"><i class="fa-solid fa-microphone text-gray-400 mr-1.5"></i> Extra Wireless Microphones</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="facilityOpt" value="Papan Tulis Whiteboard & Spidol" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
+                                <span class="font-medium text-gray-700"><i class="fa-solid fa-chalkboard text-gray-400 mr-1.5"></i> Whiteboard & Spidol</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="facilityOpt" value="Pendampingan Operator Sound & IT Support" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
+                                <span class="font-medium text-gray-700"><i class="fa-solid fa-headset text-gray-400 mr-1.5"></i> Pendampingan IT / Sound Engineer</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                                <input type="checkbox" name="facilityOpt" value="Meja Konsumsi / Setup Coffee Break" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
+                                <span class="font-medium text-gray-700"><i class="fa-solid fa-mug-hot text-gray-400 mr-1.5"></i> Setup Meja Coffee Break</span>
+                            </label>
+                        </div>
+
+                        <!-- KOLOM KETIK MANUAL FASILITAS TAMBAHAN -->
+                        <div class="pt-1">
+                            <label for="customFacilityInput" class="block text-[11px] font-semibold text-gray-700 mb-1">Fasilitas Tambahan Lainnya (Ketik Manual)</label>
+                            <input type="text" id="customFacilityInput" placeholder="Contoh: Kabel HDMI 10 meter, Laser Pointer, Zoom Hybrid Tripod (pisahkan dengan koma)" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white transition-all">
                         </div>
                     </div>
 
-                    <div id="slotBadgesContainer" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-y-3 text-center text-[10px] font-bold my-4">
-                    </div>
-
-                    <div class="mt-3 pt-3 border-t border-gray-200 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="text-gray-500 font-medium">Waktu Rapat Terpilih:</span>
-                            <span id="selectedTimeSummary" class="font-extrabold text-esdmNavy bg-esdmYellow/30 px-3 py-1 rounded-lg border border-esdmYellow">
-                                Memuat slot...
-                            </span>
-                        </div>
-                        <button type="button" onclick="resetSlotSelection()" class="text-[11px] font-semibold text-gray-500 hover:text-esdmNavy underline self-start sm:self-auto">
-                            Reset Pilihan
+                    <div class="pt-4 flex justify-end">
+                        <button type="button" id="btnNextStep1" onclick="goToStep(2)" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-6 py-3 rounded-xl text-xs flex items-center gap-2 transition-all shadow-sm">
+                            <span>Lanjut ke Lampiran Dokumen</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- FASILITAS TAMBAHAN -->
-                <div class="pt-2 border-t border-gray-100">
-                    <label class="block text-xs font-bold text-esdmNavy mb-2">
-                        <i class="fa-solid fa-sliders text-esdmYellow mr-1"></i> Pilihan Permintaan Fasilitas Tambahan (Opsional)
-                    </label>
-                    <p class="text-[11px] text-gray-400 mb-3">Centang fasilitas pendukung yang ingin disiapkan oleh petugas pengelola gedung:</p>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors">
-                            <input type="checkbox" name="facilityOpt" value="Extra Wireless Microphones (2-4 Mic)" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
-                            <span class="font-medium text-gray-700"><i class="fa-solid fa-microphone text-gray-400 mr-1.5"></i> Extra Wireless Microphones</span>
-                        </label>
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors">
-                            <input type="checkbox" name="facilityOpt" value="Papan Tulis Whiteboard & Spidol" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
-                            <span class="font-medium text-gray-700"><i class="fa-solid fa-chalkboard text-gray-400 mr-1.5"></i> Whiteboard & Spidol</span>
-                        </label>
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors">
-                            <input type="checkbox" name="facilityOpt" value="Pendampingan Operator Sound & IT Support" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
-                            <span class="font-medium text-gray-700"><i class="fa-solid fa-headset text-gray-400 mr-1.5"></i> Pendampingan IT / Sound Engineer</span>
-                        </label>
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors">
-                            <input type="checkbox" name="facilityOpt" value="Meja Konsumsi / Setup Coffee Break" class="w-4 h-4 text-esdmNavy rounded border-gray-300 focus:ring-esdmNavy">
-                            <span class="font-medium text-gray-700"><i class="fa-solid fa-mug-hot text-gray-400 mr-1.5"></i> Setup Meja Coffee Break</span>
-                        </label>
-                    </div>
-                </div>
+                <!-- TAHAP 2: LAMPIRAN NOTA DINAS -->
+                <div id="stepSection2" class="step-panel space-y-5 hidden">
+                    <h3 class="text-sm font-extrabold text-esdmNavy border-b border-gray-100 pb-3">Lampiran Nota Dinas / Surat Permohonan (Opsional)</h3>
 
-                <div class="pt-4 flex justify-end">
-                    <button type="button" onclick="goToStep(2)" class="bg-esdmNavy hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors">
-                        Lanjut ke Lampiran Dokumen <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- TAHAP 2 -->
-            <div id="stepSection2" class="space-y-5 hidden">
-                <h3 class="text-sm font-bold text-esdmNavy border-b border-gray-100 pb-3">Lampiran Nota Dinas / Surat Permohonan (Opsional)</h3>
-
-                <div class="border-2 border-dashed border-gray-300 hover:border-esdmNavy rounded-2xl p-8 text-center transition-colors bg-gray-50/50">
-                    <i class="fa-solid fa-file-pdf text-4xl text-gray-400 mb-3"></i>
-                    <p class="text-xs font-bold text-gray-700 mb-1">Unggah Surat Nota Dinas (PDF)</p>
-                    <p class="text-[11px] text-gray-400 mb-4">Maksimal ukuran file 5 MB (.pdf) — Opsional, dapat dilanjutkan tanpa unggah file</p>
-                    
-                    <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handleFileSelected(event)">
-                    <button type="button" onclick="document.getElementById('pdfFileInput').click()" class="bg-white border border-gray-300 text-gray-700 font-semibold px-4 py-2 rounded-xl text-xs hover:bg-gray-50 transition-colors">
-                        <i class="fa-solid fa-upload mr-1.5"></i> Pilih File Nota Dinas
-                    </button>
-
-                    <div id="fileStatus" class="hidden mt-4 text-xs font-bold text-emerald-600 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-circle-check"></i> <span id="fileNameDisplay">-</span>
-                    </div>
-                </div>
-
-                <div class="flex justify-between pt-4">
-                    <button type="button" onclick="goToStep(1)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors">
-                        <i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali
-                    </button>
-                    <button type="button" id="btnSubmitBooking" onclick="submitBookingToSupabase()" class="bg-esdmNavy hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-sm">
-                        Konfirmasi & Ajukan Reservasi <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- TAHAP 3 -->
-            <div id="stepSection3" class="text-center py-4 space-y-6 hidden">
-                <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-xl mx-auto shadow-sm">
-                    <i class="fa-solid fa-check"></i>
-                </div>
-
-                <div>
-                    <h3 class="text-lg font-bold text-esdmNavy mb-1">Pengajuan Reservasi Berhasil!</h3>
-                    <p class="text-xs text-gray-500">E-Ticket resmi telah diterbitkan dan disimpan ke database.</p>
-                </div>
-
-                <div id="ticketPrintWrapper" class="overflow-x-auto pb-4">
-                    <div id="ticketPdfContent" class="bg-white text-esdmDark p-8 rounded-xl border border-gray-200 text-left shadow-md mx-auto" style="width: 210mm; min-height: 297mm; box-sizing: border-box; font-family: 'Inter', sans-serif;">
+                    <div class="border-2 border-dashed border-gray-300 hover:border-esdmNavy rounded-2xl p-8 text-center transition-colors bg-slate-50/70">
+                        <i class="fa-solid fa-file-pdf text-4xl text-gray-400 mb-3"></i>
+                        <p class="text-xs font-bold text-gray-700 mb-1">Unggah Surat Nota Dinas (PDF)</p>
+                        <p class="text-[11px] text-gray-400 mb-4">Maksimal ukuran file 5 MB (.pdf) — Dapat dilanjutkan tanpa unggah file</p>
                         
-                        <div class="flex justify-between items-center border-b-2 border-esdmNavy pb-5 mb-6">
-                            <div class="flex items-center gap-4">
-                                <img src="img/logo-esdm.png" class="w-14 h-14 object-contain">
-                                <div>
-                                    <h2 class="text-base font-bold text-esdmNavy uppercase tracking-wider">KEMENTERIAN ENERGI DAN SUMBER DAYA MINERAL</h2>
-                                    <p class="text-xs font-semibold text-gray-700">BADAN PENGEMBANGAN SUMBER DAYA MANUSIA ESDM</p>
-                                    <p class="text-[10px] text-gray-500">Sistem Informasi Layanan Smart Meeting & Reservasi Ruang Rapat</p>
+                        <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handleFileSelected(event)">
+                        <button type="button" onclick="document.getElementById('pdfFileInput').click()" class="bg-white border border-gray-300 text-gray-700 font-semibold px-4 py-2 rounded-xl text-xs hover:bg-gray-50 transition-colors">
+                            <i class="fa-solid fa-upload mr-1.5"></i> Pilih File Nota Dinas
+                        </button>
+
+                        <div id="fileStatus" class="hidden mt-4 text-xs font-bold text-emerald-600 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> <span id="fileNameDisplay">-</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+                        <p class="font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-amber-600"></i> Ketentuan Verifikasi Dua Langkah (Anti-Spam):
+                        </p>
+                        <p class="text-[11px] leading-relaxed">
+                            Setelah dikirim, slot ruangan langsung dikunci sementara (<strong>Lock / Menunggu ACC PIC</strong>). Harap lakukan konfirmasi tahap kedua ke PIC ruangan sebelum jam rapat dimulai agar reservasi tidak kedaluwarsa otomatis.
+                        </p>
+                    </div>
+
+                    <div class="flex justify-between pt-4">
+                        <button type="button" onclick="goToStep(1)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors">
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali
+                        </button>
+                        <button type="button" id="btnSubmitBooking" onclick="submitBookingToSupabase()" class="bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-all shadow-md">
+                            <span>Ajukan & Kunci Slot Ruangan</span>
+                            <i class="fa-solid fa-lock text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAHAP 3: VERIFIKASI TAHAP KEDUA (PIC) & E-TICKET -->
+                <div id="stepSection3" class="step-panel text-center py-4 space-y-6 hidden">
+                    <div id="step3HeaderBox" class="space-y-3">
+                        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-xl mx-auto shadow-sm">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-extrabold text-esdmNavy mb-1">Slot Ruangan Berhasil Dikunci (Menunggu ACC PIC)</h3>
+                            <p class="text-xs text-gray-500 max-w-lg mx-auto leading-relaxed">
+                                Pengajuan Anda tercatat dengan status <strong>Lock</strong>. Silakan selesaikan <strong>Verifikasi Tahap 2</strong> dengan mengirimkan konfirmasi ke PIC ruangan sebelum jam mulai rapat.
+                            </p>
+                        </div>
+
+                        <!-- TOMBOL KONFIRMASI WHATSAPP KE PIC -->
+                        <div class="pt-1">
+                            <a id="btnConfirmPicWa" href="#" target="_blank" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>Konfirmasi & Minta ACC ke PIC via WhatsApp</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="ticketPrintWrapper" class="overflow-x-auto pb-4">
+                        <div id="ticketPdfContent" class="bg-white text-esdmDark p-8 rounded-xl border border-gray-200 text-left shadow-md mx-auto" style="width: 210mm; min-height: 297mm; box-sizing: border-box; font-family: 'Inter', sans-serif;">
+                            
+                            <div class="flex justify-between items-center border-b-2 border-esdmNavy pb-5 mb-6">
+                                <div class="flex items-center gap-4">
+                                    <img src="img/logo-esdm.png" class="w-14 h-14 object-contain">
+                                    <div>
+                                        <h2 class="text-base font-bold text-esdmNavy uppercase tracking-wider">KEMENTERIAN ENERGI DAN SUMBER DAYA MINERAL</h2>
+                                        <p class="text-xs font-semibold text-gray-700">BADAN PENGEMBANGAN SUMBER DAYA MANUSIA ESDM</p>
+                                        <p class="text-[10px] text-gray-500">Sistem Informasi Layanan Smart Meeting & Reservasi Ruang Rapat</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span id="ticketStatusPill" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300">
+                                        🔒 MENUNGGU ACC PIC
+                                    </span>
+                                    <p id="ticketValidationCode" class="text-[10px] text-gray-400 mt-1">Kode Validasi: -</p>
                                 </div>
                             </div>
-                            <div class="text-right">
-                                <span id="ticketStatusPill" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-300">
-                                    ● TERJADWAL
-                                </span>
-                                <p id="ticketValidationCode" class="text-[10px] text-gray-400 mt-1">Kode Validasi: -</p>
-                            </div>
-                        </div>
 
-                        <div class="bg-blue-50 border-l-4 border-esdmNavy p-4 mb-6 flex justify-between items-center rounded-r-lg">
-                            <div>
-                                <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">BUKTI RESERVASI RESMI (E-TICKET)</p>
-                                <h3 id="ticketReservationCode" class="text-xl font-extrabold text-esdmNavy">#SM-2026-0000</h3>
+                            <div class="bg-blue-50 border-l-4 border-esdmNavy p-4 mb-6 flex justify-between items-center rounded-r-lg">
+                                <div>
+                                    <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">BUKTI RESERVASI RESMI (E-TICKET)</p>
+                                    <h3 id="ticketReservationCode" class="text-xl font-extrabold text-esdmNavy">#SM-2026-0000</h3>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] text-gray-500">Tanggal Diterbitkan:</p>
+                                    <p id="ticketIssuedDate" class="text-xs font-bold text-gray-800">-</p>
+                                </div>
                             </div>
-                            <div class="text-right">
-                                <p class="text-[10px] text-gray-500">Tanggal Diterbitkan:</p>
-                                <p id="ticketIssuedDate" class="text-xs font-bold text-gray-800">-</p>
-                            </div>
-                        </div>
 
-                        <div class="grid grid-cols-2 gap-6 mb-6 text-xs">
-                            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2">
-                                <h4 class="font-bold text-esdmNavy text-xs border-b border-gray-200 pb-1.5 uppercase tracking-wide">
-                                    <i class="fa-solid fa-user-gear mr-1 text-esdmYellow"></i> Informasi Pemohon
+                            <div class="grid grid-cols-2 gap-6 mb-6 text-xs">
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2">
+                                    <h4 class="font-bold text-esdmNavy text-xs border-b border-gray-200 pb-1.5 uppercase tracking-wide">
+                                        <i class="fa-solid fa-user-gear mr-1 text-esdmYellow"></i> Informasi Pemohon
+                                    </h4>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">Nama Lengkap:</span> <span id="summaryApplicant" class="font-bold text-gray-800">-</span></div>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">Unit / Instansi:</span> <span id="summaryUnit" class="font-semibold text-gray-800">-</span></div>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">No. WhatsApp:</span> <span id="summaryWa" class="font-semibold text-gray-800">-</span></div>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">Kontak Email:</span> <span id="summaryEmail" class="font-semibold text-gray-800">-</span></div>
+                                </div>
+
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2">
+                                    <h4 class="font-bold text-esdmNavy text-xs border-b border-gray-200 pb-1.5 uppercase tracking-wide">
+                                        <i class="fa-solid fa-location-dot mr-1 text-esdmYellow"></i> Detail Lokasi & Ruangan
+                                    </h4>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">Nama Ruangan:</span> <span id="summaryRoom" class="font-bold text-esdmNavy">-</span></div>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">Lantai Gedung:</span> <span id="summaryFloor" class="font-semibold text-gray-800">-</span></div>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">Kapasitas Maksimal:</span> <span id="summaryCap" class="font-semibold text-gray-800">-</span></div>
+                                    <div class="flex justify-between py-1"><span class="text-gray-500">Estimasi Peserta:</span> <span id="summaryParticipants" class="font-bold text-esdmNavy">-</span></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-6 text-xs">
+                                <h4 class="font-bold text-esdmNavy text-xs mb-3 uppercase tracking-wide">
+                                    <i class="fa-solid fa-calendar-check mr-1 text-esdmYellow"></i> Rincian Waktu & Agenda Acara
                                 </h4>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Nama Lengkap:</span> <span id="summaryApplicant" class="font-bold text-gray-800">-</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Unit / Instansi:</span> <span id="summaryUnit" class="font-semibold text-gray-800">-</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Jabatan:</span> <span id="summaryPos" class="font-semibold text-gray-800">-</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Kontak Email:</span> <span id="summaryEmail" class="font-semibold text-gray-800">-</span></div>
+                                <table class="w-full border-collapse border border-gray-200 rounded-lg overflow-hidden">
+                                    <thead>
+                                        <tr class="bg-esdmNavy text-white text-left font-semibold">
+                                            <th class="p-3 border border-gray-300">Agenda / Subjek Rapat</th>
+                                            <th class="p-3 border border-gray-300">Tanggal Pelaksanaan</th>
+                                            <th class="p-3 border border-gray-300">Durasi Jam</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="bg-white text-gray-800 font-medium">
+                                            <td id="summaryAgenda" class="p-3 border border-gray-200 font-bold">-</td>
+                                            <td id="summaryDate" class="p-3 border border-gray-200">-</td>
+                                            <td id="summaryTime" class="p-3 border border-gray-200 font-bold text-esdmNavy">-</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
 
-                            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2">
-                                <h4 class="font-bold text-esdmNavy text-xs border-b border-gray-200 pb-1.5 uppercase tracking-wide">
-                                    <i class="fa-solid fa-location-dot mr-1 text-esdmYellow"></i> Detail Lokasi & Ruangan
+                            <div class="mb-6 text-xs bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                <h4 class="font-bold text-esdmNavy text-xs mb-1.5 uppercase tracking-wide">
+                                    <i class="fa-solid fa-list-check mr-1 text-esdmYellow"></i> Permintaan Fasilitas Tambahan
                                 </h4>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Nama Ruangan:</span> <span id="summaryRoom" class="font-bold text-esdmNavy">-</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Lantai Gedung:</span> <span id="summaryFloor" class="font-semibold text-gray-800">-</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Kapasitas Maksimal:</span> <span id="summaryCap" class="font-semibold text-gray-800">-</span></div>
-                                <div class="flex justify-between py-1"><span class="text-gray-500">Estimasi Peserta:</span> <span id="summaryParticipants" class="font-bold text-esdmNavy">-</span></div>
+                                <p id="summaryFacilities" class="text-gray-700 font-medium italic">- Tidak ada permintaan fasilitas tambahan -</p>
                             </div>
-                        </div>
 
-                        <div class="mb-6 text-xs">
-                            <h4 class="font-bold text-esdmNavy text-xs mb-3 uppercase tracking-wide">
-                                <i class="fa-solid fa-calendar-check mr-1 text-esdmYellow"></i> Rincian Waktu & Agenda Acara
-                            </h4>
-                            <table class="w-full border-collapse border border-gray-200 rounded-lg overflow-hidden">
-                                <thead>
-                                    <tr class="bg-esdmNavy text-white text-left font-semibold">
-                                        <th class="p-3 border border-gray-300">Agenda / Subjek Rapat</th>
-                                        <th class="p-3 border border-gray-300">Tanggal Pelaksanaan</th>
-                                        <th class="p-3 border border-gray-300">Durasi Jam</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr class="bg-white text-gray-800 font-medium">
-                                        <td id="summaryAgenda" class="p-3 border border-gray-200 font-bold">-</td>
-                                        <td id="summaryDate" class="p-3 border border-gray-200">-</td>
-                                        <td id="summaryTime" class="p-3 border border-gray-200 font-bold text-esdmNavy">-</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div class="mb-6 text-xs bg-gray-50 p-4 rounded-xl border border-gray-100">
-                            <h4 class="font-bold text-esdmNavy text-xs mb-1.5 uppercase tracking-wide">
-                                <i class="fa-solid fa-list-check mr-1 text-esdmYellow"></i> Permintaan Fasilitas Tambahan
-                            </h4>
-                            <p id="summaryFacilities" class="text-gray-700 font-medium italic">- Tidak ada permintaan fasilitas tambahan -</p>
-                        </div>
-
-                        <div class="bg-yellow-50/70 border border-yellow-200 rounded-xl p-4 text-[11px] text-yellow-900 mb-8 space-y-1.5">
-                            <p class="font-bold flex items-center gap-1.5 text-yellow-950">
-                                <i class="fa-solid fa-circle-exclamation text-yellow-600"></i> Ketentuan Penggunaan Ruang Rapat BPSDM ESDM:
-                            </p>
-                            <ul class="list-disc list-inside space-y-1 pl-1 text-gray-700">
-                                <li>Harap hadir 10 menit sebelum waktu rapat dimulai.</li>
-                                <li>Tunjukkan dokumen E-Ticket ini (digital/cetak) kepada petugas pengelola gedung atau teknisi di lokasi.</li>
-                                <li>Pastikan seluruh fasilitas (Touchscreen TV, Microphones, AC) dimatikan kembali setelah penggunaan selesai.</li>
-                            </ul>
-                        </div>
-
-                        <div class="pt-4 border-t border-gray-200 grid grid-cols-2 gap-8 text-xs text-center mt-auto">
-                            <div>
-                                <p class="text-gray-500 mb-8">Petugas Pengelola Gedung BPSDM ESDM,</p>
-                                <p class="font-bold text-esdmNavy underline">Tim Layanan Internal BPSDM</p>
-                                <p class="text-[10px] text-gray-400">Verifikasi Otomatis Sistem Smart Meeting</p>
+                            <div class="bg-yellow-50/70 border border-yellow-200 rounded-xl p-4 text-[11px] text-yellow-900 mb-8 space-y-1.5">
+                                <p class="font-bold flex items-center gap-1.5 text-yellow-950">
+                                    <i class="fa-solid fa-circle-exclamation text-yellow-600"></i> Ketentuan Penggunaan & Pembatalan Ruang Rapat:
+                                </p>
+                                <ul class="list-disc list-inside space-y-1 pl-1 text-gray-700">
+                                    <li>Reservasi berstatus <strong>Lock (Menunggu ACC PIC)</strong> wajib dikonfirmasi ke PIC sebelum jam mulai rapat agar tidak kedaluwarsa otomatis.</li>
+                                    <li>Pembatalan mandiri hanya dapat dilakukan lebih dari <strong>30 menit sebelum jam mulai</strong>; di bawah 30 menit wajib melalui PIC/Administrator.</li>
+                                    <li>Pastikan seluruh fasilitas ruangan (Touchscreen TV, Microphones, AC) dimatikan kembali setelah rapat selesai.</li>
+                                </ul>
                             </div>
-                            <div>
-                                <p class="text-gray-500 mb-8">Pemohon / Penanggung Jawab Agenda,</p>
-                                <p id="summarySignatureName" class="font-bold text-esdmNavy underline">-</p>
-                                <p id="summarySignatureUnit" class="text-[10px] text-gray-400">-</p>
-                            </div>
-                        </div>
 
+                            <div class="pt-4 border-t border-gray-200 grid grid-cols-2 gap-8 text-xs text-center mt-auto">
+                                <div>
+                                    <p class="text-gray-500 mb-8">Administrator / PIC Ruangan,</p>
+                                    <p class="font-bold text-esdmNavy underline">Tim Layanan Smart Meeting ESDM</p>
+                                    <p class="text-[10px] text-gray-400">Verifikasi Dua Langkah Sistem</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 mb-8">Pemohon / Penanggung Jawab Agenda,</p>
+                                    <p id="summarySignatureName" class="font-bold text-esdmNavy underline">-</p>
+                                    <p id="summarySignatureUnit" class="text-[10px] text-gray-400">-</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div id="step3ActionBtns" class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button type="button" onclick="downloadPdfTicket()" class="bg-esdmYellow hover:bg-yellow-400 text-esdmNavy font-bold px-6 py-3 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-md">
+                            <i class="fa-solid fa-file-pdf text-sm"></i> Unduh E-Ticket (PDF A4)
+                        </button>
+                        <a href="riwayat.html" class="nav-link bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-6 py-3 rounded-xl text-xs flex items-center gap-2 transition-colors">
+                            Lihat Riwayat Pemesanan
+                        </a>
                     </div>
                 </div>
 
-                <div class="flex justify-center gap-4 pt-2">
-                    <button type="button" onclick="downloadPdfTicket()" class="bg-esdmYellow hover:bg-yellow-400 text-esdmNavy font-bold px-8 py-3 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-md">
-                        <i class="fa-solid fa-file-pdf text-sm"></i> Unduh E-Ticket (PDF A4)
-                    </button>
-                    <a href="riwayat.html" class="bg-esdmNavy hover:bg-blue-900 text-white font-bold px-8 py-3 rounded-xl text-xs flex items-center gap-2 transition-colors">
-                        Lihat Riwayat Pemesanan
-                    </a>
-                </div>
             </div>
 
-        </div>
+        </main>
 
-    </main>
-
-    <footer class="bg-white border-t border-gray-100 px-4 md:px-10 py-4 md:py-6 text-center text-xs text-gray-500 flex flex-col md:flex-row justify-between items-center gap-2">
-        <p>Badan Pengembangan Sumber Daya Manusia ESDM</p>
-        <p>© 2026 Smart Meeting BPSDM ESDM. All rights reserved.</p>
-    </footer>
+        <footer class="bg-white border-t border-gray-200/70 px-4 md:px-8 py-4 text-center text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>Badan Pengembangan Sumber Daya Manusia ESDM</p>
+            <p>© 2026 Smart Meeting BPSDM ESDM. All rights reserved.</p>
+        </footer>
+    </div>
 
     <script>
-        const allHours = [8, 9, 10, 11, 12, 13, 14, 15, 16];
-        let occupiedHours = [];
+        // Daftar 18 slot waktu kelipatan 30 menit (08:00 s/d 16:30, masing-masing berdurasi 30 menit)
+        const allSlotStarts = [
+            '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
+            '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
+            '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'
+        ];
+
+        let slotStates = {}; // index -> 'available' | 'occupied' | 'locked' | 'passed'
+        let allRoomsList = [];
         let currentRoomObj = null;
         let uploadedPdfFile = null;
 
-        let selectionStart = null;
-        let selectionEnd = null;
+        let selectionStartIdx = null;
+        let selectionEndIdx = null;
         let waitingForSecondClick = false;
 
         function getTodayISODate() {
@@ -408,81 +598,250 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
+        function timeToMinutes(hhmm) {
+            const [h, m] = (hhmm || '00:00').split(':').map(Number);
+            return (h * 60) + (m || 0);
+        }
+
+        function minutesToTime(totalMin) {
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
         function formatIndoDate(isoStr) {
             if (!isoStr) return '-';
             const dateObj = new Date(isoStr + 'T00:00:00');
             return dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
         }
 
-        async function loadSelectedRoomData() {
-            const params = new URLSearchParams(window.location.search);
-            const roomId = params.get('id') || '4.1';
+        // Kontrol Sidebar Kiri (☰)
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('leftSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
 
-            try {
-                const { data: roomData, error } = await db
-                    .from('ruang')
-                    .select('*')
-                    .eq('id_ruang', roomId)
-                    .maybeSingle();
-
-                if (error) throw error;
-
-                if (roomData) {
-                    currentRoomObj = roomData;
-                    document.getElementById('roomTitle').innerText = roomData.nama_ruang;
-                    document.getElementById('roomCapacity').innerHTML = `<i class="fa-regular fa-user text-[10px]"></i> Kapasitas: ${roomData.kapasitas} Orang`;
-                    document.getElementById('roomImg').src = roomData.gambar || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop';
-                    document.getElementById('roomFloorBadge').innerText = roomData.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
-                    document.getElementById('participantsInput').max = roomData.kapasitas || 100;
-                }
-            } catch (err) {
-                console.error('Gagal memuat detail ruangan dari Supabase:', err);
+            if (shouldOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.add('active');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.remove('active');
             }
         }
 
-        async function fetchOccupiedHoursForSelectedDate(preselectHour = null) {
-            const params = new URLSearchParams(window.location.search);
-            const roomId = currentRoomObj ? currentRoomObj.id_ruang : (params.get('id') || '4.1');
-            const targetDate = document.getElementById('dateInput').value;
+        function setupSmoothNavigation() {
+            requestAnimationFrame(() => {
+                document.body.classList.add('page-ready');
+            });
 
-            occupiedHours = [];
+            document.querySelectorAll('a.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (!href || href.startsWith('#') || link.target === '_blank') return;
+                    if (window.location.pathname.endsWith(href)) {
+                        e.preventDefault();
+                        toggleSidebar(false);
+                        return;
+                    }
+                    e.preventDefault();
+                    document.body.classList.add('page-leaving');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 230);
+                });
+            });
+        }
+
+        function handleLogout() {
+            localStorage.clear();
+            document.body.classList.add('page-leaving');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 230);
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const badge = document.getElementById('liveClockBadge');
+            if (badge) badge.textContent = `${hh}:${mm} WIB`;
+        }
+
+        // Validasi Kapasitas Ruangan Real-Time
+        function validateRoomCapacity() {
+            const participantsInput = document.getElementById('participantsInput');
+            const warningText = document.getElementById('capacityWarningText');
+            const btnNext = document.getElementById('btnNextStep1');
+
+            const maxCap = currentRoomObj ? (currentRoomObj.kapasitas || 100) : 100;
+            const val = parseInt(participantsInput.value, 10) || 0;
+
+            if (val > maxCap) {
+                participantsInput.classList.remove('border-gray-300', 'focus:border-esdmNavy');
+                participantsInput.classList.add('border-red-500', 'bg-red-50/40', 'text-red-700');
+                warningText.classList.remove('hidden');
+                warningText.querySelector('span').textContent = `melebihi kapasitas ruangan (Maksimal ${maxCap} orang)`;
+                btnNext.disabled = true;
+                btnNext.className = "bg-gray-300 text-gray-500 font-bold px-6 py-3 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed transition-all";
+                return false;
+            } else {
+                participantsInput.classList.remove('border-red-500', 'bg-red-50/40', 'text-red-700');
+                participantsInput.classList.add('border-gray-300', 'focus:border-esdmNavy');
+                warningText.classList.add('hidden');
+                btnNext.disabled = false;
+                btnNext.className = "bg-esdmNavy hover:bg-esdmBlue text-white font-bold px-6 py-3 rounded-xl text-xs flex items-center gap-2 transition-all shadow-sm";
+                return true;
+            }
+        }
+
+        async function loadAllRoomsAndSelectCurrent() {
+            const params = new URLSearchParams(window.location.search);
+            const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
+            const role = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator') ? 'administrator' : rawRole;
+
+            const defaultRoomId = role === 'eksternal' ? '5.2' : '4.1';
+            const roomId = params.get('id') || defaultRoomId;
+
+            try {
+                const { data: rooms, error } = await db
+                    .from('ruang')
+                    .select('*')
+                    .order('id_ruang', { ascending: true });
+
+                if (error) throw error;
+                allRoomsList = rooms || [];
+
+                const dropdown = document.getElementById('roomSelectorDropdown');
+                dropdown.innerHTML = '';
+
+                allRoomsList.forEach(r => {
+                    if (role === 'eksternal' && r.lantai !== 'lantai5') return;
+                    const opt = document.createElement('option');
+                    opt.value = r.id_ruang;
+                    opt.textContent = `${r.nama_ruang} (Kapasitas ${r.kapasitas})`;
+                    if (String(r.id_ruang) === String(roomId)) opt.selected = true;
+                    dropdown.appendChild(opt);
+                });
+
+                const selected = allRoomsList.find(r => String(r.id_ruang) === String(roomId)) || allRoomsList[0];
+                if (selected) {
+                    applySelectedRoomUI(selected);
+                }
+            } catch (err) {
+                console.error('Gagal memuat daftar ruangan:', err);
+            }
+        }
+
+        function applySelectedRoomUI(roomData) {
+            currentRoomObj = roomData;
+            const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
+            const role = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator') ? 'administrator' : rawRole;
+
+            document.getElementById('roomTitle').innerText = roomData.nama_ruang;
+            document.getElementById('roomCapacity').innerHTML = `<i class="fa-regular fa-user text-[10px]"></i> Kapasitas Maksimal: <strong>${roomData.kapasitas} Orang</strong>`;
+            document.getElementById('roomImg').src = roomData.gambar || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop';
+            document.getElementById('roomFloorBadge').innerText = roomData.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+
+            const isRoom51 = String(roomData.id_ruang) === '5.1';
+            const vipBadge = document.getElementById('roomVipBadge');
+            if (isRoom51) vipBadge.classList.remove('hidden');
+            else vipBadge.classList.add('hidden');
+
+            const restrictedAlert = document.getElementById('restrictedRoomAlert');
+            const step1 = document.getElementById('stepSection1');
+
+            if (role === 'eksternal' && isRoom51) {
+                restrictedAlert.classList.remove('hidden');
+                step1.classList.add('hidden');
+            } else {
+                restrictedAlert.classList.add('hidden');
+                step1.classList.remove('hidden');
+            }
+
+            validateRoomCapacity();
+        }
+
+        async function handleRoomDropdownChange() {
+            const newRoomId = document.getElementById('roomSelectorDropdown').value;
+            const selected = allRoomsList.find(r => String(r.id_ruang) === String(newRoomId));
+            if (selected) {
+                applySelectedRoomUI(selected);
+                await fetchSlotStatesForSelectedDate(null);
+            }
+        }
+
+        async function fetchSlotStatesForSelectedDate(preselectSlotStr = null) {
+            const roomId = currentRoomObj ? currentRoomObj.id_ruang : '4.1';
+            const targetDate = document.getElementById('dateInput').value;
+            const todayStr = getTodayISODate();
+            const now = new Date();
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+            slotStates = {};
+            allSlotStarts.forEach((slotStr, idx) => {
+                if (targetDate < todayStr || (targetDate === todayStr && timeToMinutes(slotStr) <= nowMinutes)) {
+                    slotStates[idx] = 'passed';
+                } else {
+                    slotStates[idx] = 'available';
+                }
+            });
 
             try {
                 const { data: bookings, error } = await db
                     .from('reservasi')
-                    .select('jam_mulai, jam_selesai')
+                    .select('jam_mulai, jam_selesai, status')
                     .eq('id_ruang', roomId)
                     .eq('tanggal_rapat', targetDate)
-                    .neq('status', 'Dibatalkan');
+                    .not('status', 'in', '("Dibatalkan","Kedaluwarsa")');
 
                 if (error) throw error;
 
                 (bookings || []).forEach(b => {
-                    const startH = parseInt((b.jam_mulai || '00:00').split(':')[0], 10);
-                    const endH = parseInt((b.jam_selesai || '00:00').split(':')[0], 10);
-                    for (let h = startH; h <= endH; h++) {
-                        if (!occupiedHours.includes(h)) occupiedHours.push(h);
+                    const st = (b.status || '').toLowerCase();
+                    const isPending = st.includes('menunggu') || st === 'lock';
+                    const startMin = timeToMinutes(b.jam_mulai);
+                    const endMin = timeToMinutes(b.jam_selesai);
+
+                    // Abaikan jika sudah lewat jam mulai namun masih Menunggu ACC (otomatis kedaluwarsa)
+                    if (isPending && (targetDate < todayStr || (targetDate === todayStr && startMin <= nowMinutes))) {
+                        return;
                     }
+
+                    allSlotStarts.forEach((slotStr, idx) => {
+                        const sMin = timeToMinutes(slotStr);
+                        if (sMin >= startMin && sMin < endMin) {
+                            slotStates[idx] = isPending ? 'locked' : 'occupied';
+                        }
+                    });
                 });
             } catch (err) {
                 console.error('Gagal memeriksa slot jam ruangan:', err);
             }
 
-            if (preselectHour !== null && !occupiedHours.includes(preselectHour)) {
-                selectionStart = preselectHour;
-                selectionEnd = preselectHour;
+            let targetIdx = null;
+            if (preselectSlotStr) {
+                const foundIdx = allSlotStarts.indexOf(preselectSlotStr);
+                if (foundIdx !== -1 && slotStates[foundIdx] === 'available') {
+                    targetIdx = foundIdx;
+                }
+            }
+
+            if (targetIdx === null) {
+                const firstAvail = allSlotStarts.findIndex((_, idx) => slotStates[idx] === 'available');
+                if (firstAvail !== -1) targetIdx = firstAvail;
+            }
+
+            if (targetIdx !== null) {
+                selectionStartIdx = targetIdx;
+                selectionEndIdx = targetIdx;
                 waitingForSecondClick = true;
             } else {
-                const firstAvailable = allHours.find(h => !occupiedHours.includes(h));
-                if (firstAvailable !== undefined) {
-                    selectionStart = firstAvailable;
-                    selectionEnd = firstAvailable;
-                    waitingForSecondClick = true;
-                } else {
-                    selectionStart = null;
-                    selectionEnd = null;
-                    waitingForSecondClick = false;
-                }
+                selectionStartIdx = null;
+                selectionEndIdx = null;
+                waitingForSecondClick = false;
             }
 
             renderInteractiveSlots();
@@ -490,185 +849,41 @@
 
         async function handleDateChange() {
             document.getElementById('timeConflictAlert').classList.add('hidden');
-            await fetchOccupiedHoursForSelectedDate(null);
+            await fetchSlotStatesForSelectedDate(null);
         }
 
-        async function checkDirectETicketMode() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('mode') !== 'eticket') return;
-
-            const bookingId = params.get('bookingId');
-            if (!bookingId) return;
-
-            const backLink = document.querySelector('main > a');
-            if (backLink) {
-                backLink.href = 'riwayat.html';
-                backLink.innerHTML = '<i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali ke Riwayat Pemesanan';
-            }
-
-            goToStep(3);
-
-            const step3Title = document.querySelector('#stepSection3 h3');
-            const step3Sub = document.querySelector('#stepSection3 > div:nth-child(2) p');
-            if (step3Title) step3Title.innerText = 'Detail Bukti Reservasi (E-Ticket)';
-            if (step3Sub) step3Sub.innerText = 'Berikut dokumen E-Ticket resmi yang tersimpan di database untuk jadwal ruang rapat Anda.';
-
-            try {
-                const { data: booking, error } = await db
-                    .from('reservasi')
-                    .select('*, ruang(nama_ruang, lantai, kapasitas), e_ticket(kode_validasi, diterbitkan_pada)')
-                    .eq('id_reservasi', bookingId)
-                    .maybeSingle();
-
-                if (error) throw error;
-                if (booking) {
-                    populateTicketView(booking);
-                }
-            } catch (err) {
-                console.error('Gagal memuat detail E-Ticket:', err);
-            }
-        }
-
-        function populateTicketView(booking) {
-            const roomInfo = booking.ruang || currentRoomObj || {};
-            const ticketInfo = (booking.e_ticket && booking.e_ticket[0]) ? booking.e_ticket[0] : null;
-
-            document.getElementById('ticketReservationCode').innerText = booking.id_reservasi;
-            document.getElementById('ticketStatusPill').innerText = `● ${(booking.status || 'TERJADWAL').toUpperCase()}`;
-            document.getElementById('ticketValidationCode').innerText = ticketInfo
-                ? `Kode Validasi: ${ticketInfo.kode_validasi}`
-                : 'Status Sistem: Terverifikasi Database';
-
-            const issuedStr = ticketInfo && ticketInfo.diterbitkan_pada
-                ? new Date(ticketInfo.diterbitkan_pada).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
-                : formatIndoDate(getTodayISODate());
-            document.getElementById('ticketIssuedDate').innerText = issuedStr;
-
-            document.getElementById('summaryApplicant').innerText = booking.nama_pengguna || '-';
-            document.getElementById('summaryUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
-            document.getElementById('summaryPos').innerText = localStorage.getItem('profilePos') || 'Pegawai / Pemohon';
-            document.getElementById('summaryEmail').innerText = booking.email_pengguna || '-';
-
-            document.getElementById('summaryRoom').innerText = roomInfo.nama_ruang || `Ruang ${booking.id_ruang}`;
-            document.getElementById('summaryFloor').innerText = roomInfo.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
-            document.getElementById('summaryCap').innerText = `${roomInfo.kapasitas || '-'} Orang`;
-            document.getElementById('summaryParticipants').innerText = `${booking.jumlah_peserta || '-'} Orang`;
-
-            document.getElementById('summaryAgenda').innerText = booking.agenda || '-';
-            document.getElementById('summaryDate').innerText = formatIndoDate(booking.tanggal_rapat);
-            document.getElementById('summaryTime').innerText = `${booking.jam_mulai} - ${booking.jam_selesai} WIB`;
-
-            const facText = booking.fasilitas_tambahan
-                ? booking.fasilitas_tambahan.split(', ').map(f => `• ${f}`).join('<br>')
-                : '- Tidak ada permintaan fasilitas tambahan -';
-            document.getElementById('summaryFacilities').innerHTML = facText;
-
-            document.getElementById('summarySignatureName').innerText = booking.nama_pengguna || '-';
-            document.getElementById('summarySignatureUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
-        }
-
-        document.addEventListener('DOMContentLoaded', async () => {
-            const role = localStorage.getItem('userRole') || 'internal';
-            const savedName = localStorage.getItem('profileName') || 'Pengguna';
-            const savedAvatar = localStorage.getItem('customAvatar');
-            const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=CBD5E1&color=475569";
-
-            const userNameEl = document.getElementById('userNameHeader');
-            const userAvatarEl = document.getElementById('userAvatarHeader');
-            const portalBadge = document.getElementById('portalBadge');
-            const userRoleBadge = document.getElementById('userRoleBadge');
-
-            const navContainer = document.querySelector('header nav');
-            if (role === 'admin_rt' && navContainer && !document.getElementById('adminNavLink')) {
-                const adminLink = document.createElement('a');
-                adminLink.id = 'adminNavLink';
-                adminLink.href = 'admin.html';
-                adminLink.className = 'text-gray-300 hover:text-white transition-colors flex items-center gap-1.5';
-                adminLink.innerHTML = '<i class="fa-solid fa-user-shield text-xs"></i> Panel Admin';
-                
-                const profilLink = Array.from(navContainer.children).find(el => el.getAttribute('href') === 'profil.html');
-                if (profilLink) {
-                    navContainer.insertBefore(adminLink, profilLink);
-                } else {
-                    navContainer.appendChild(adminLink);
-                }
-            }
-
-            const mobileNav = document.getElementById('mobileBottomNav');
-            if (role === 'admin_rt' && mobileNav && !document.getElementById('mobileAdminNavLink')) {
-                const mobileAdminLink = document.createElement('a');
-                mobileAdminLink.id = 'mobileAdminNavLink';
-                mobileAdminLink.href = 'admin.html';
-                mobileAdminLink.className = 'flex flex-col items-center text-gray-500 hover:text-esdmNavy text-[10px] font-medium';
-                mobileAdminLink.innerHTML = '<i class="fa-solid fa-user-shield text-base mb-0.5"></i> Panel Admin';
-
-                const mobileProfilLink = Array.from(mobileNav.children).find(el => el.getAttribute('href') === 'profil.html');
-                if (mobileProfilLink) {
-                    mobileNav.insertBefore(mobileAdminLink, mobileProfilLink);
-                } else {
-                    mobileNav.appendChild(mobileAdminLink);
-                }
-            }
-
-            if (userNameEl) userNameEl.innerText = savedName;
-            if (userAvatarEl) userAvatarEl.src = (savedAvatar && savedAvatar !== 'none') ? savedAvatar : defaultAvatarUrl;
-
-            if (role === 'eksternal') {
-                if (portalBadge) portalBadge.innerText = 'Portal Eksternal ESDM';
-                if (userRoleBadge) userRoleBadge.innerText = 'Pengguna Eksternal';
-            } else if (role === 'admin_rt') {
-                if (portalBadge) portalBadge.innerText = 'Portal Internal DEN — Admin';
-                if (userRoleBadge) userRoleBadge.innerText = 'Admin Rumah Tangga';
-            } else {
-                if (portalBadge) portalBadge.innerText = 'Portal Internal DEN';
-                if (userRoleBadge) userRoleBadge.innerText = 'Pegawai Internal DEN';
-            }
-
-            const params = new URLSearchParams(window.location.search);
-            const dateInput = document.getElementById('dateInput');
-            const todayStr = getTodayISODate();
-            dateInput.min = todayStr;
-            dateInput.value = params.get('date') || todayStr;
-
-            const hourParam = params.get('hour');
-            const preselectH = hourParam ? parseInt(hourParam.split(':')[0], 10) : null;
-
-            await loadSelectedRoomData();
-            await fetchOccupiedHoursForSelectedDate(preselectH);
-            await checkDirectETicketMode();
-        });
-
-        function handleSlotClick(hour) {
-            if (occupiedHours.includes(hour)) return;
+        function handleSlotClick(idx) {
+            const state = slotStates[idx];
+            if (state !== 'available') return;
 
             const alertBox = document.getElementById('timeConflictAlert');
             alertBox.classList.add('hidden');
 
             if (!waitingForSecondClick) {
-                selectionStart = hour;
-                selectionEnd = hour;
+                selectionStartIdx = idx;
+                selectionEndIdx = idx;
                 waitingForSecondClick = true;
             } else {
-                const start = Math.min(selectionStart, hour);
-                const end = Math.max(selectionStart, hour);
+                const start = Math.min(selectionStartIdx, idx);
+                const end = Math.max(selectionStartIdx, idx);
 
-                let hasOccupiedInBetween = false;
-                for (let h = start; h <= end; h++) {
-                    if (occupiedHours.includes(h)) {
-                        hasOccupiedInBetween = true;
+                let hasBlockedInBetween = false;
+                for (let i = start; i <= end; i++) {
+                    if (slotStates[i] !== 'available') {
+                        hasBlockedInBetween = true;
                         break;
                     }
                 }
 
-                if (hasOccupiedInBetween) {
+                if (hasBlockedInBetween) {
                     alertBox.classList.remove('hidden');
-                    document.getElementById('conflictAlertMessage').innerText = `Rentang jam melewati slot yang sudah dipakai. Pilihan direset ke jam ${String(hour).padStart(2, '0')}:00.`;
-                    selectionStart = hour;
-                    selectionEnd = hour;
+                    document.getElementById('conflictAlertMessage').innerText = `Rentang waktu melewati slot yang terpakai atau sudah terlewat. Pilihan direset ke pukul ${allSlotStarts[idx]} WIB.`;
+                    selectionStartIdx = idx;
+                    selectionEndIdx = idx;
                     waitingForSecondClick = true;
                 } else {
-                    selectionStart = start;
-                    selectionEnd = end;
+                    selectionStartIdx = start;
+                    selectionEndIdx = end;
                     waitingForSecondClick = false;
                 }
             }
@@ -677,23 +892,28 @@
         }
 
         function resetSlotSelection() {
-            selectionStart = null;
-            selectionEnd = null;
+            selectionStartIdx = null;
+            selectionEndIdx = null;
             waitingForSecondClick = false;
             document.getElementById('timeConflictAlert').classList.add('hidden');
             renderInteractiveSlots();
         }
 
         function getFormattedTimeRange() {
-            if (selectionStart === null || selectionEnd === null) return null;
-            const startStr = `${String(selectionStart).padStart(2, '0')}:00`;
-            const endStr = `${String(selectionEnd).padStart(2, '0')}:59`;
-            const duration = (selectionEnd - selectionStart) + 1;
+            if (selectionStartIdx === null || selectionEndIdx === null) return null;
+            const startStr = allSlotStarts[selectionStartIdx];
+            const endMinutes = timeToMinutes(allSlotStarts[selectionEndIdx]) + 30;
+            const endStr = minutesToTime(endMinutes);
+            const totalMinutes = (selectionEndIdx - selectionStartIdx + 1) * 30;
+            const durationLabel = totalMinutes >= 60
+                ? `${Math.floor(totalMinutes / 60)} Jam${totalMinutes % 60 ? ' 30 Menit' : ''}`
+                : '30 Menit';
+
             return {
                 startStr,
                 endStr,
                 text: `${startStr} - ${endStr} WIB`,
-                summary: `${startStr} - ${endStr} WIB (${duration} Jam)`
+                summary: `${startStr} - ${endStr} WIB (${durationLabel})`
             };
         }
 
@@ -702,54 +922,49 @@
             const summaryEl = document.getElementById('selectedTimeSummary');
             container.innerHTML = '';
 
-            allHours.forEach(h => {
-                const isOccupied = occupiedHours.includes(h);
-                const hasSelection = selectionStart !== null && selectionEnd !== null;
-                const isStart = hasSelection && h === selectionStart;
-                const isEnd = hasSelection && h === selectionEnd;
-                const isInRange = hasSelection && h >= selectionStart && h <= selectionEnd;
+            allSlotStarts.forEach((slotStr, idx) => {
+                const state = slotStates[idx] || 'available';
+                const endSlotStr = minutesToTime(timeToMinutes(slotStr) + 30);
+
+                const hasSelection = selectionStartIdx !== null && selectionEndIdx !== null;
+                const isStart = hasSelection && idx === selectionStartIdx;
+                const isEnd = hasSelection && idx === selectionEndIdx;
+                const isInRange = hasSelection && idx >= selectionStartIdx && idx <= selectionEndIdx;
                 const isSingle = isStart && isEnd;
 
-                const formatHour = `${String(h).padStart(2, '0')}:00`;
-
-                let wrapperClass = "relative flex items-center justify-center px-1 ";
-                let lineHtml = "";
-
-                if (isInRange && !isSingle) {
-                    if (isStart) {
-                        lineHtml = `<div class="absolute right-0 top-1/2 -translate-y-1/2 w-1/2 h-2 bg-esdmNavy/25 z-0"></div>`;
-                    } else if (isEnd) {
-                        lineHtml = `<div class="absolute left-0 top-1/2 -translate-y-1/2 w-1/2 h-2 bg-esdmNavy/25 z-0"></div>`;
-                    } else {
-                        lineHtml = `<div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 bg-esdmNavy/25 z-0"></div>`;
-                    }
-                }
-
-                let btnClass = "relative z-10 w-full py-2 px-1.5 rounded-xl border transition-all select-none ";
+                let btnClass = "w-full py-2.5 px-2 rounded-xl border transition-all select-none ";
                 let statusText = "Tersedia";
+                let isDisabled = false;
 
-                if (isOccupied) {
-                    btnClass += "bg-red-100 text-red-800 border-red-300 cursor-not-allowed opacity-80";
+                if (state === 'passed') {
+                    btnClass += "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60";
+                    statusText = "Lewat";
+                    isDisabled = true;
+                } else if (state === 'occupied') {
+                    btnClass += "bg-red-100 text-red-700 border-red-200 cursor-not-allowed opacity-85";
                     statusText = "Dipakai";
+                    isDisabled = true;
+                } else if (state === 'locked') {
+                    btnClass += "bg-amber-100 text-amber-800 border-amber-300 cursor-not-allowed opacity-90";
+                    statusText = "🔒 Lock";
+                    isDisabled = true;
                 } else if (isStart || isEnd) {
-                    btnClass += "bg-esdmNavy text-white border-esdmNavy ring-2 ring-esdmYellow shadow-md cursor-pointer scale-105";
+                    btnClass += "bg-esdmNavy text-white border-esdmNavy ring-2 ring-esdmYellow shadow-sm cursor-pointer";
                     statusText = isSingle ? "Dipilih" : (isStart ? "Mulai" : "Selesai");
                 } else if (isInRange) {
                     btnClass += "bg-blue-100 text-esdmNavy border-esdmNavy/40 font-extrabold cursor-pointer";
-                    statusText = "Terblokir";
+                    statusText = "Terpilih";
                 } else {
-                    btnClass += "bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-emerald-300 cursor-pointer";
+                    btnClass += "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 cursor-pointer";
                     statusText = "Tersedia";
                 }
 
                 container.innerHTML += `
-                    <div class="${wrapperClass}">
-                        ${lineHtml}
-                        <button type="button" ${isOccupied ? 'disabled' : `onclick="handleSlotClick(${h})"`} class="${btnClass}">
-                            <p class="font-extrabold text-[11px]">${formatHour}</p>
-                            <p class="text-[8px] font-medium opacity-90 mt-0.5">${statusText}</p>
-                        </button>
-                    </div>
+                    <button type="button" ${isDisabled ? 'disabled' : `onclick="handleSlotClick(${idx})"`} class="${btnClass}">
+                        <p class="font-extrabold text-[11px]">${slotStr}</p>
+                        <p class="text-[9px] opacity-75">s/d ${endSlotStr}</p>
+                        <p class="text-[8px] font-bold uppercase mt-0.5">${statusText}</p>
+                    </button>
                 `;
             });
 
@@ -783,12 +998,21 @@
                 progress.style.width = "0%";
             } else if (step === 2) {
                 const agenda = document.getElementById('agendaInput').value.trim();
+                const waNumber = document.getElementById('whatsappInput').value.trim();
+
                 if (!agenda) {
                     alert('Silakan isi Nama Agenda / Subjek Rapat terlebih dahulu.');
                     return;
                 }
-
-                if (selectionStart === null || selectionEnd === null) {
+                if (!waNumber) {
+                    alert('Silakan isi Nomor WhatsApp / Telepon pemohon terlebih dahulu.');
+                    return;
+                }
+                if (!validateRoomCapacity()) {
+                    alert('Jumlah peserta melebihi kapasitas ruangan yang dipilih.');
+                    return;
+                }
+                if (selectionStartIdx === null || selectionEndIdx === null) {
                     alert('Silakan pilih minimal 1 slot jam rapat terlebih dahulu.');
                     return;
                 }
@@ -817,24 +1041,32 @@
 
         async function submitBookingToSupabase() {
             const btn = document.getElementById('btnSubmitBooking');
-            const params = new URLSearchParams(window.location.search);
-            const roomId = currentRoomObj ? currentRoomObj.id_ruang : (params.get('id') || '4.1');
+            const roomId = currentRoomObj ? currentRoomObj.id_ruang : '4.1';
 
             const savedName = localStorage.getItem('profileName') || 'Pengguna';
             const savedEmail = localStorage.getItem('profileEmail') || 'user@esdm.go.id';
             const savedUnit = localStorage.getItem('profileUnit') || 'Sekretariat DEN';
 
             const agenda = document.getElementById('agendaInput').value.trim();
+            const waNumber = document.getElementById('whatsappInput').value.trim();
             const dateVal = document.getElementById('dateInput').value;
             const participantsVal = parseInt(document.getElementById('participantsInput').value, 10) || 1;
             const timeData = getFormattedTimeRange();
+
+            // Gabungkan fasilitas checkbox + fasilitas ketik manual
             const checkedFacs = Array.from(document.querySelectorAll('input[name="facilityOpt"]:checked')).map(cb => cb.value);
+            const customFacRaw = document.getElementById('customFacilityInput').value.trim();
+            if (customFacRaw) {
+                customFacRaw.split(',').map(item => item.trim()).filter(Boolean).forEach(item => checkedFacs.push(item));
+            }
+
+            // Simpan nomor WA ke profil lokal agar otomatis terisi di pemesanan berikutnya
+            localStorage.setItem('profilePhone', waNumber);
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan Reservasi...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengunci Slot Ruangan...</span>';
 
             try {
-                // Pastikan user tercatat di tabel pengguna (untuk relasi foreign key)
                 let userId = null;
                 const { data: userRec } = await db
                     .from('pengguna')
@@ -847,7 +1079,6 @@
                 const newReservationId = `#SM-${new Date().getFullYear()}-${randomNum}`;
                 const validationCode = `ESDM-${Date.now().toString().slice(-6)}`;
 
-                // 1. Insert ke tabel reservasi
                 const newBookingPayload = {
                     id_reservasi: newReservationId,
                     id_pengguna: userId,
@@ -861,7 +1092,7 @@
                     jam_selesai: timeData.endStr,
                     jumlah_peserta: participantsVal,
                     fasilitas_tambahan: checkedFacs.join(', '),
-                    status: 'Terjadwal'
+                    status: 'Menunggu ACC'
                 };
 
                 const { error: resErr } = await db
@@ -870,7 +1101,6 @@
 
                 if (resErr) throw resErr;
 
-                // 2. Insert ke tabel dokumen jika ada file PDF nota dinas yang dilampirkan
                 if (uploadedPdfFile) {
                     await db.from('dokumen').insert([{
                         id_reservasi: newReservationId,
@@ -880,15 +1110,29 @@
                     }]);
                 }
 
-                // 3. Insert ke tabel e_ticket
                 await db.from('e_ticket').insert([{
                     id_reservasi: newReservationId,
                     kode_validasi: validationCode
                 }]);
 
-                // Render E-Ticket pada Tahap 3
+                // Siapkan pesan WhatsApp konfirmasi 2 langkah ke PIC
+                const roomName = currentRoomObj ? currentRoomObj.nama_ruang : `Ruang ${roomId}`;
+                const waText = encodeURIComponent(
+                    `Halo PIC / Administrator Smart Meeting ESDM,\n\n` +
+                    `Saya mengajukan reservasi ruang rapat dengan detail berikut:\n` +
+                    `• ID Booking: ${newReservationId}\n` +
+                    `• Pemohon: ${savedName} (${savedUnit})\n` +
+                    `• No. WA: ${waNumber}\n` +
+                    `• Ruangan: ${roomName}\n` +
+                    `• Tanggal & Jam: ${formatIndoDate(dateVal)}, ${timeData.startStr} - ${timeData.endStr} WIB\n` +
+                    `• Agenda: ${agenda}\n\n` +
+                    `Mohon verifikasi (ACC) agar jadwal terkonfirmasi. Terima kasih.`
+                );
+                document.getElementById('btnConfirmPicWa').href = `https://wa.me/?text=${waText}`;
+
                 populateTicketView({
                     ...newBookingPayload,
+                    no_wa: waNumber,
                     ruang: currentRoomObj,
                     e_ticket: [{ kode_validasi: validationCode, diterbitkan_pada: new Date().toISOString() }]
                 });
@@ -896,12 +1140,144 @@
                 goToStep(3);
             } catch (err) {
                 console.error('Gagal menyimpan reservasi:', err);
-                alert('Gagal menyimpan pengajuan reservasi ke database Supabase. Silakan coba lagi.');
+                alert('Gagal menyimpan pengajuan reservasi ke database: ' + (err.message || 'Terjadi kesalahan.'));
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = 'Konfirmasi & Ajukan Reservasi <i class="fa-solid fa-arrow-right text-[10px]"></i>';
+                btn.innerHTML = '<span>Ajukan & Kunci Slot Ruangan</span> <i class="fa-solid fa-lock text-[10px]"></i>';
             }
         }
+
+        function populateTicketView(booking) {
+            const roomInfo = booking.ruang || currentRoomObj || {};
+            const ticketInfo = (booking.e_ticket && booking.e_ticket[0]) ? booking.e_ticket[0] : null;
+            const statusUpper = (booking.status || 'MENUNGGU ACC').toUpperCase();
+
+            document.getElementById('ticketReservationCode').innerText = booking.id_reservasi;
+            document.getElementById('ticketStatusPill').innerText = statusUpper.includes('MENUNGGU')
+                ? `🔒 ${statusUpper} PIC`
+                : `● ${statusUpper}`;
+            document.getElementById('ticketValidationCode').innerText = ticketInfo
+                ? `Kode Validasi: ${ticketInfo.kode_validasi}`
+                : 'Status Sistem: Terverifikasi Database';
+
+            const issuedStr = ticketInfo && ticketInfo.diterbitkan_pada
+                ? new Date(ticketInfo.diterbitkan_pada).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+                : formatIndoDate(getTodayISODate());
+            document.getElementById('ticketIssuedDate').innerText = issuedStr;
+
+            document.getElementById('summaryApplicant').innerText = booking.nama_pengguna || '-';
+            document.getElementById('summaryUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
+            document.getElementById('summaryWa').innerText = booking.no_wa || localStorage.getItem('profilePhone') || '-';
+            document.getElementById('summaryEmail').innerText = booking.email_pengguna || '-';
+
+            document.getElementById('summaryRoom').innerText = roomInfo.nama_ruang || `Ruang ${booking.id_ruang}`;
+            document.getElementById('summaryFloor').innerText = roomInfo.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+            document.getElementById('summaryCap').innerText = `${roomInfo.kapasitas || '-'} Orang`;
+            document.getElementById('summaryParticipants').innerText = `${booking.jumlah_peserta || '-'} Orang`;
+
+            document.getElementById('summaryAgenda').innerText = booking.agenda || '-';
+            document.getElementById('summaryDate').innerText = formatIndoDate(booking.tanggal_rapat);
+            document.getElementById('summaryTime').innerText = `${booking.jam_mulai} - ${booking.jam_selesai} WIB`;
+
+            const facText = booking.fasilitas_tambahan
+                ? booking.fasilitas_tambahan.split(', ').map(f => `• ${f}`).join('<br>')
+                : '- Tidak ada permintaan fasilitas tambahan -';
+            document.getElementById('summaryFacilities').innerHTML = facText;
+
+            document.getElementById('summarySignatureName').innerText = booking.nama_pengguna || '-';
+            document.getElementById('summarySignatureUnit').innerText = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
+        }
+
+        async function checkDirectETicketMode() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') !== 'eticket') return;
+
+            const bookingId = params.get('bookingId');
+            if (!bookingId) return;
+
+            const backLink = document.querySelector('#backLinkBar a');
+            if (backLink) {
+                backLink.href = 'riwayat.html';
+                backLink.innerHTML = '<i class="fa-solid fa-arrow-left text-[10px]"></i> Kembali ke Riwayat Pemesanan';
+            }
+
+            goToStep(3);
+
+            const step3Title = document.querySelector('#step3HeaderBox h3');
+            const step3Sub = document.querySelector('#step3HeaderBox p');
+            if (step3Title) step3Title.innerText = 'Detail Bukti Reservasi (E-Ticket)';
+            if (step3Sub) step3Sub.innerText = 'Berikut dokumen E-Ticket resmi untuk jadwal ruang rapat Anda.';
+
+            try {
+                const { data: booking, error } = await db
+                    .from('reservasi')
+                    .select('*, ruang(nama_ruang, lantai, kapasitas), e_ticket(kode_validasi, diterbitkan_pada)')
+                    .eq('id_reservasi', bookingId)
+                    .maybeSingle();
+
+                if (error) throw error;
+                if (booking) {
+                    populateTicketView(booking);
+                }
+            } catch (err) {
+                console.error('Gagal memuat detail E-Ticket:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupSmoothNavigation();
+            updateLiveClock();
+            setInterval(updateLiveClock, 15000);
+
+            const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
+            const role = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator') ? 'administrator' : rawRole;
+            const savedName = localStorage.getItem('profileName') || 'Pengguna';
+            const savedUnit = localStorage.getItem('profileUnit') || '';
+            const savedPhone = localStorage.getItem('profilePhone') || '';
+            const savedAvatar = localStorage.getItem('customAvatar');
+            const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=FEDD00&color=1A365D";
+
+            document.getElementById('userNameSidebar').innerText = savedName;
+            document.getElementById('userAvatarSidebar').src = (savedAvatar && savedAvatar !== 'none') ? savedAvatar : defaultAvatarUrl;
+            if (savedPhone) document.getElementById('whatsappInput').value = savedPhone;
+
+            const portalBadge = document.getElementById('portalBadge');
+            const userRoleBadge = document.getElementById('userRoleBadge');
+            const userUnitText = document.getElementById('userUnitText');
+            const adminSidebarSection = document.getElementById('adminSidebarSection');
+
+            if (role === 'administrator') {
+                adminSidebarSection.classList.remove('hidden');
+                portalBadge.innerText = 'Portal Administrator — Akses Penuh';
+                userRoleBadge.innerText = 'Administrator';
+                userUnitText.classList.add('hidden');
+            } else if (role === 'eksternal') {
+                portalBadge.innerText = 'Portal Eksternal ESDM';
+                userRoleBadge.innerText = 'Pengguna Eksternal';
+                userUnitText.innerText = savedUnit || 'Instansi Eksternal ESDM';
+            } else {
+                portalBadge.innerText = 'Portal Internal DEN';
+                userRoleBadge.innerText = 'Pegawai Internal DEN';
+                userUnitText.innerText = savedUnit || 'Sekretariat DEN';
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const dateInput = document.getElementById('dateInput');
+            const todayStr = getTodayISODate();
+            dateInput.min = todayStr;
+            dateInput.value = params.get('date') || todayStr;
+
+            const hourParam = params.get('hour');
+
+            await loadAllRoomsAndSelectCurrent();
+            await fetchSlotStatesForSelectedDate(hourParam);
+            await checkDirectETicketMode();
+
+            // Auto-refresh status slot tiap 30 detik agar jam yang lewat otomatis abu-abu
+            setInterval(() => {
+                fetchSlotStatesForSelectedDate(null);
+            }, 30000);
+        });
 
         function handleFileSelected(event) {
             const file = event.target.files[0];
