@@ -52,9 +52,17 @@
             transform: translateY(-6px);
         }
 
-        /* Sidebar Transition */
+        /* Sidebar Transition (Desktop & Mobile) */
         #leftSidebar {
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        @media (min-width: 1024px) {
+            body.sidebar-collapsed #leftSidebar {
+                width: 0 !important;
+                border-right-width: 0;
+            }
         }
 
         #sidebarBackdrop {
@@ -93,7 +101,7 @@
     <!-- SIDEBAR KIRI TERPADU (NAVIGASI + PROFIL) -->
     <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-esdmNavy text-white flex flex-col justify-between shadow-2xl lg:shadow-xl -translate-x-full lg:translate-x-0 shrink-0">
         
-        <div>
+        <div class="w-72">
             <!-- BRANDING & TOMBOL TUTUP MOBILE -->
             <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
                 <a href="beranda.html" class="nav-link flex items-center gap-3">
@@ -131,7 +139,7 @@
                 <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
 
                 <a href="beranda.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
-                    <i class="fa-solid fa-grid-2 w-4 text-center"></i>
+                    <i class="fa-solid fa-table-columns w-4 text-center"></i>
                     <span>Dashboard Utama</span>
                 </a>
 
@@ -162,7 +170,7 @@
         </div>
 
         <!-- BAGIAN BAWAH SIDEBAR: KELUAR SISTEM -->
-        <div class="p-4 border-t border-white/10">
+        <div class="w-72 p-4 border-t border-white/10">
             <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 <span>Keluar Sistem</span>
@@ -176,7 +184,7 @@
         <!-- TOP BAR RINGKAS (TOMBOL GARIS TIGA ☰ + STATUS REAL-TIME) -->
         <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleSidebar()" aria-label="Buka Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all shadow-2xs">
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka/Tutup Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all shadow-2xs cursor-pointer">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 <div>
@@ -290,16 +298,16 @@
 
                     <!-- 3 TOMBOL BUKA TV SELASAR -->
                     <div class="space-y-2 pt-2 border-t border-gray-100">
-                        <a href="display-tv.html?lantai=semua" target="_blank" class="w-full bg-esdmNavy hover:bg-esdmBlue text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-sm">
+                        <a href="display-tv.html?lantai=all" target="_blank" class="w-full bg-esdmNavy hover:bg-esdmBlue text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-sm">
                             <i class="fa-solid fa-display text-esdmYellow"></i>
                             <span>Buka TV Selasar (Semua Lantai 4 & 5)</span>
                         </a>
                         <div class="grid grid-cols-2 gap-2">
-                            <a href="display-tv.html?lantai=4" target="_blank" class="bg-slate-50 hover:bg-blue-50 text-esdmNavy border border-gray-200 hover:border-esdmNavy/30 font-bold py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition-all">
+                            <a href="display-tv.html?lantai=lantai4" target="_blank" class="bg-slate-50 hover:bg-blue-50 text-esdmNavy border border-gray-200 hover:border-esdmNavy/30 font-bold py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition-all">
                                 <i class="fa-solid fa-tv text-emerald-600 text-[10px]"></i>
                                 <span>Khusus Lantai 4</span>
                             </a>
-                            <a href="display-tv.html?lantai=5" target="_blank" class="bg-slate-50 hover:bg-blue-50 text-esdmNavy border border-gray-200 hover:border-esdmNavy/30 font-bold py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition-all">
+                            <a href="display-tv.html?lantai=lantai5" target="_blank" class="bg-slate-50 hover:bg-blue-50 text-esdmNavy border border-gray-200 hover:border-esdmNavy/30 font-bold py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition-all">
                                 <i class="fa-solid fa-tv text-emerald-600 text-[10px]"></i>
                                 <span>Khusus Lantai 5</span>
                             </a>
@@ -319,12 +327,12 @@
                         <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Tersedia</span>
                         <span class="flex items-center gap-1.5 text-amber-700"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span> Lock (Menunggu ACC)</span>
                         <span class="flex items-center gap-1.5 text-red-700"><span class="w-2.5 h-2.5 rounded bg-red-500"></span> Dipakai</span>
-                        <span class="flex items-center gap-1.5 text-gray-400"><span class="w-2.5 h-2.5 rounded bg-gray-300"></span> Terlewat</span>
+                        <span class="flex items-center gap-1.5 text-gray-400"><span class="w-2.5 h-2.5 rounded bg-gray-200 border border-gray-300"></span> Terlewat</span>
                     </div>
                 </div>
 
                 <div class="overflow-x-auto border border-gray-100 rounded-xl">
-                    <table class="w-full text-center text-xs min-w-[950px]">
+                    <table class="w-full text-center text-xs">
                         <thead id="matrixTableHead"></thead>
                         <tbody id="matrixTableBody" class="divide-y divide-gray-100 font-medium">
                             <tr>
@@ -405,11 +413,12 @@
     </div>
 
     <script>
-        // Slot waktu kelipatan 30 menit (08:00 - 16:30) selaras dengan TV Selasar
+        // Slot waktu kelipatan 30 menit (08:00 - 17:30) selaras dengan TV Selasar
         const timeSlots = [
             '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
             '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
-            '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'
+            '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
+            '17:00', '17:30'
         ];
 
         let allRoomsCache = [];
@@ -429,6 +438,7 @@
             return (h * 60) + (m || 0);
         }
 
+        // Slot dianggap lewat apabila akhir sesi 30 menitnya sudah berlalu (selaras dengan TV Selasar)
         function isSlotPassed(slotStr, targetDate) {
             const todayStr = getTodayDateString();
             if (targetDate < todayStr) return true;
@@ -436,7 +446,7 @@
 
             const now = new Date();
             const nowMinutes = now.getHours() * 60 + now.getMinutes();
-            return timeToMinutes(slotStr) <= nowMinutes;
+            return (timeToMinutes(slotStr) + 30) <= nowMinutes;
         }
 
         function getFacilityIcon(facName) {
@@ -451,19 +461,27 @@
             return map[facName] || 'fa-circle-check';
         }
 
-        // Kontrol Sidebar Kiri (☰)
+        // Kontrol Sidebar Kiri (☰) — bekerja di Desktop & Mobile
         function toggleSidebar(forceState) {
             const sidebar = document.getElementById('leftSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
-            const isOpen = !sidebar.classList.contains('-translate-x-full');
-            const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+            const isDesktop = window.innerWidth >= 1024;
 
-            if (shouldOpen) {
-                sidebar.classList.remove('-translate-x-full');
-                backdrop.classList.add('active');
+            if (isDesktop) {
+                const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                const shouldCollapse = typeof forceState === 'boolean' ? !forceState : !isCollapsed;
+                document.body.classList.toggle('sidebar-collapsed', shouldCollapse);
             } else {
-                sidebar.classList.add('-translate-x-full');
-                backdrop.classList.remove('active');
+                const isOpen = !sidebar.classList.contains('-translate-x-full');
+                const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+
+                if (shouldOpen) {
+                    sidebar.classList.remove('-translate-x-full');
+                    backdrop.classList.add('active');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.remove('active');
+                }
             }
         }
 
@@ -479,7 +497,7 @@
                     if (!href || href.startsWith('#') || link.target === '_blank') return;
                     if (window.location.pathname.endsWith(href)) {
                         e.preventDefault();
-                        toggleSidebar(false);
+                        if (window.innerWidth < 1024) toggleSidebar(false);
                         return;
                     }
                     e.preventDefault();
@@ -742,8 +760,8 @@
             const displayedSlots = hourFilter === 'all' ? timeSlots : [hourFilter];
             matrixHead.innerHTML = `
                 <tr class="bg-slate-50 text-gray-500 font-bold border-b border-gray-200/70">
-                    <th class="text-left py-3 px-4 sticky left-0 bg-slate-50 z-10 min-w-[160px]">Ruangan</th>
-                    ${displayedSlots.map(slot => `<th class="py-3 px-2 ${hourFilter !== 'all' ? 'text-esdmNavy bg-blue-50/70' : ''}">${slot}</th>`).join('')}
+                    <th class="text-left py-2.5 px-3.5 sticky left-0 bg-slate-50 z-10 min-w-[155px] border-r border-gray-200/70">Ruangan</th>
+                    ${displayedSlots.map(slot => `<th class="py-2.5 px-1.5 text-[11px] min-w-[54px] ${hourFilter !== 'all' ? 'text-esdmNavy bg-blue-50/70' : ''}">${slot}</th>`).join('')}
                 </tr>
             `;
 
@@ -771,20 +789,20 @@
                     const highlightBg = hourFilter !== 'all' ? 'bg-blue-50/30' : '';
 
                     if (status === 'occupied') {
-                        return `<td class="py-2.5 px-1.5 ${highlightBg}"><span class="inline-block px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[9px]">DIPAKAI</span></td>`;
+                        return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-red-100 text-red-700 font-bold text-[9px]">DIPAKAI</span></td>`;
                     }
                     if (status === 'locked') {
-                        return `<td class="py-2.5 px-1.5 ${highlightBg}"><span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[9px]"><i class="fa-solid fa-lock text-[8px] mr-0.5"></i>LOCK</span></td>`;
+                        return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-amber-100 text-amber-800 font-bold text-[9px]"><i class="fa-solid fa-lock text-[8px] mr-0.5"></i>LOCK</span></td>`;
                     }
                     if (passed) {
-                        return `<td class="py-2.5 px-1.5 ${highlightBg}"><span class="inline-block px-2 py-0.5 rounded bg-gray-100 text-gray-400 font-semibold text-[9px]">LEWAT</span></td>`;
+                        return `<td class="py-2 px-1 ${highlightBg}"><span class="block w-full h-5 rounded bg-slate-200/75" title="Slot ${slot} sudah berlalu"></span></td>`;
                     }
-                    return `<td class="py-2.5 px-1.5 ${highlightBg}"><span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[9px]">TERSEDIA</span></td>`;
+                    return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[9px]">TERSEDIA</span></td>`;
                 }).join('');
 
                 matrixContainer.innerHTML += `
                     <tr class="hover:bg-slate-50/70 transition-colors">
-                        <td class="text-left py-3 px-4 font-bold text-esdmNavy sticky left-0 bg-white z-10 border-r border-gray-100">
+                        <td class="text-left py-2.5 px-3.5 font-bold text-esdmNavy sticky left-0 bg-white z-10 border-r border-gray-100">
                             <div class="flex items-center gap-1.5">
                                 <span>${room.nama_ruang}</span>
                                 ${isRoom51 ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">Pimpinan</span>' : ''}

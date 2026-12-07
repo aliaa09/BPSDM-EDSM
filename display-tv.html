@@ -206,7 +206,7 @@
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-400 inline-block"></span> Tersedia</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> Lock (Menunggu ACC)</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-red-400 inline-block"></span> Terpakai</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-300 inline-block"></span> Lewat</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-300 inline-block"></span> Terlewat</span>
                 </div>
             </div>
             <p>Reservasi ruang rapat melalui portal: <span class="text-esdmNavy font-bold">smartmeeting.esdm.go.id</span></p>
@@ -473,7 +473,7 @@
                     `;
                 }
 
-                // Render 20 slot (per 30 menit) — slot yang sudah lewat dari jam sekarang otomatis abu-abu
+                // Render 20 slot (per 30 menit) — slot yang sudah lewat hanya menampilkan jam di atas kotak abu-abu tanpa teks "Lewat"
                 const slotsHtml = timeSlots30Min.map(slot => {
                     const st = slotMap[slot] || 'free';
                     const slotMins = timeToMinutes(slot);
@@ -482,8 +482,9 @@
                     const activeRing = isCurrentSlot ? 'ring-2 ring-esdmNavy shadow-sm scale-[1.02]' : '';
 
                     if (isPastSlot) {
-                        return `<div class="tv-slot-item bg-slate-200/90 border border-slate-300/80 text-slate-500 font-semibold text-center opacity-75">
-                            ${slot}<span class="tv-slot-status font-normal">Lewat</span>
+                        return `<div class="tv-slot-item bg-slate-200/90 border border-slate-300/80 text-slate-500 font-semibold flex flex-col items-center justify-center opacity-75">
+                            <span>${slot}</span>
+                            <span class="tv-slot-status opacity-0 select-none">-</span>
                         </div>`;
                     }
                     if (st === 'confirmed') {
