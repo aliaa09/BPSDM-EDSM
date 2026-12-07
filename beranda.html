@@ -178,8 +178,8 @@
         </div>
     </aside>
 
-    <!-- AREA KONTEN KANAN -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <!-- AREA KONTEN KANAN (OTOMATIS MELEBAR SAAT SIDEBAR DITUTUP) -->
+    <div class="flex-1 flex flex-col min-w-0 w-full transition-all duration-300">
 
         <!-- TOP BAR RINGKAS (TOMBOL GARIS TIGA ☰ + STATUS REAL-TIME) -->
         <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
@@ -204,8 +204,8 @@
             </div>
         </header>
 
-        <!-- KONTEN UTAMA DASHBOARD -->
-        <main class="max-w-7xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 flex-grow">
+        <!-- KONTEN UTAMA DASHBOARD (MELEBAR PENUH SAAT SIDEBAR COLLAPSED) -->
+        <main class="w-full px-4 md:px-8 py-6 md:py-8 flex-grow">
             
             <!-- BANNER INFORMASI AKSES -->
             <div id="infoBanner" class="bg-blue-50/90 border border-blue-100 rounded-2xl p-4 mb-6 flex items-start md:items-center gap-3 text-xs text-blue-950 shadow-2xs">
@@ -215,109 +215,53 @@
                 <p id="infoBannerText" class="leading-relaxed font-medium">Akses Portal Internal DEN (Lantai 4 & Lantai 5) — Silakan pilih lantai atau langsung reservasi ruangan.</p>
             </div>
 
-            <!-- BARIS ATAS: TAB PILIH LANTAI + KARTU KONTROL TV SELASAR (3 TOMBOL) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-7 items-stretch">
-                
-                <!-- KOLOM KIRI (7 KOLOM): PILIH LANTAI & FILTER PENCARIAN -->
-                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Filter Lokasi Lantai</span>
-                            <button type="button" id="resetFilterBtn" onclick="resetFilters()" class="hidden text-xs font-semibold text-esdmNavy hover:underline">
-                                <i class="fa-solid fa-rotate-left text-[10px] mr-1"></i> Reset Filter
-                            </button>
-                        </div>
-
-                        <!-- 3 TAB LANTAI: SEMUA LANTAI, LANTAI 4, LANTAI 5 -->
-                        <div id="floorTabContainer" class="grid grid-cols-3 gap-2.5 mb-5">
-                            <button type="button" onclick="switchFloor('semua')" id="btnSemuaLantai" class="px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-esdmNavy text-white shadow-sm transition-all">
-                                <i class="fa-solid fa-layer-group text-esdmYellow"></i>
-                                <span>Semua Lantai</span>
-                            </button>
-                            <button type="button" onclick="switchFloor('lantai4')" id="btnLantai4" class="px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-slate-50 text-gray-700 border border-gray-200 hover:bg-slate-100 transition-all">
-                                <i class="fa-solid fa-building text-gray-400"></i>
-                                <span>Lantai 4</span>
-                            </button>
-                            <button type="button" onclick="switchFloor('lantai5')" id="btnLantai5" class="px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-slate-50 text-gray-700 border border-gray-200 hover:bg-slate-100 transition-all">
-                                <i class="fa-solid fa-building text-gray-400"></i>
-                                <span>Lantai 5</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- FILTER KAPASITAS, TANGGAL & JAM (KELIPATAN 30 MENIT) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-gray-100">
-                        <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Kapasitas Minimal</label>
-                            <select id="filterCapacity" onchange="applyFilters()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
-                                <option value="all">Semua Kapasitas</option>
-                                <option value="15">Min. 15 Orang</option>
-                                <option value="30">Min. 30 Orang</option>
-                                <option value="80">Min. 80 Orang</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Tanggal Rapat</label>
-                            <input type="date" id="filterDate" onchange="applyFilters()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Slot Jam (Per 30m)</label>
-                            <select id="filterHour" onchange="applyFilters()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
-                                <option value="all">Semua Slot Jam</option>
-                            </select>
-                        </div>
-                    </div>
+            <!-- FILTER LANTAI & PENCARIAN MEMANJANG PENUH -->
+            <div class="w-full bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100 mb-7">
+                <div class="flex items-center justify-between mb-3.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Filter Lokasi Lantai</span>
+                    <button type="button" id="resetFilterBtn" onclick="resetFilters()" class="hidden text-xs font-semibold text-esdmNavy hover:underline cursor-pointer">
+                        <i class="fa-solid fa-rotate-left text-[10px] mr-1"></i> Reset Filter
+                    </button>
                 </div>
 
-                <!-- KOLOM KANAN (5 KOLOM): KONTROL MONITOR TV SELASAR (3 TOMBOL MODE) -->
-                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between">
+                <!-- 2 TAB LANTAI LANGSUNG: LANTAI 4 & LANTAI 5 -->
+                <div id="floorTabContainer" class="grid grid-cols-2 gap-3 mb-5">
+                    <button type="button" onclick="switchFloor('lantai4')" id="btnLantai4" class="px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-esdmNavy text-white shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-building text-esdmYellow"></i>
+                        <span>Lantai 4</span>
+                    </button>
+                    <button type="button" onclick="switchFloor('lantai5')" id="btnLantai5" class="px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-slate-50 text-gray-700 border border-gray-200 hover:bg-slate-100 transition-all cursor-pointer">
+                        <i class="fa-solid fa-building text-gray-400"></i>
+                        <span>Lantai 5</span>
+                    </button>
+                </div>
+
+                <!-- FILTER KAPASITAS, TANGGAL & JAM (KELIPATAN 30 MENIT) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-gray-100">
                     <div>
-                        <div class="flex items-center justify-between mb-3.5">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-xl bg-blue-50 text-esdmNavy flex items-center justify-center">
-                                    <i class="fa-solid fa-tv text-sm"></i>
-                                </div>
-                                <h3 class="text-sm font-extrabold text-esdmNavy">Kontrol Monitor TV Selasar</h3>
-                            </div>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
-                            </span>
-                        </div>
-
-                        <div class="space-y-2 mb-3.5 text-xs">
-                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-50 border border-gray-100">
-                                <span class="font-medium text-gray-700">TV Selasar Lantai 4 (4.1 & 4.2)</span>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">• Aktif</span>
-                            </div>
-                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-50 border border-gray-100">
-                                <span class="font-medium text-gray-700">TV Selasar Lantai 5 (5.1 & 5.2)</span>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">• Aktif</span>
-                            </div>
-                        </div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Kapasitas Minimal</label>
+                        <select id="filterCapacity" onchange="applyFilters()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                            <option value="all">Semua Kapasitas</option>
+                            <option value="15">Min. 15 Orang</option>
+                            <option value="30">Min. 30 Orang</option>
+                            <option value="80">Min. 80 Orang</option>
+                        </select>
                     </div>
-
-                    <!-- 3 TOMBOL BUKA TV SELASAR -->
-                    <div class="space-y-2 pt-2 border-t border-gray-100">
-                        <a href="display-tv.html?lantai=all" target="_blank" class="w-full bg-esdmNavy hover:bg-esdmBlue text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-sm">
-                            <i class="fa-solid fa-display text-esdmYellow"></i>
-                            <span>Buka TV Selasar (Semua Lantai 4 & 5)</span>
-                        </a>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="display-tv.html?lantai=lantai4" target="_blank" class="bg-slate-50 hover:bg-blue-50 text-esdmNavy border border-gray-200 hover:border-esdmNavy/30 font-bold py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition-all">
-                                <i class="fa-solid fa-tv text-emerald-600 text-[10px]"></i>
-                                <span>Khusus Lantai 4</span>
-                            </a>
-                            <a href="display-tv.html?lantai=lantai5" target="_blank" class="bg-slate-50 hover:bg-blue-50 text-esdmNavy border border-gray-200 hover:border-esdmNavy/30 font-bold py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition-all">
-                                <i class="fa-solid fa-tv text-emerald-600 text-[10px]"></i>
-                                <span>Khusus Lantai 5</span>
-                            </a>
-                        </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Tanggal Rapat</label>
+                        <input type="date" id="filterDate" onchange="applyFilters()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Slot Jam (Per 30m)</label>
+                        <select id="filterHour" onchange="applyFilters()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                            <option value="all">Semua Slot Jam</option>
+                        </select>
                     </div>
                 </div>
             </div>
 
             <!-- MATRIKS JADWAL REAL-TIME (INTERVAL PER 30 MENIT) -->
-            <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100 mb-8">
+            <div class="w-full bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100 mb-8">
                 <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-5">
                     <div>
                         <h2 class="text-sm md:text-base font-extrabold text-esdmNavy">Jadwal Real-Time Ruang Rapat (Per 30 Menit)</h2>
@@ -325,9 +269,9 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
                         <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Tersedia</span>
-                        <span class="flex items-center gap-1.5 text-amber-700"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span> Lock (Menunggu ACC)</span>
+                        <span class="flex items-center gap-1.5 text-amber-700"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span> Lock</span>
                         <span class="flex items-center gap-1.5 text-red-700"><span class="w-2.5 h-2.5 rounded bg-red-500"></span> Dipakai</span>
-                        <span class="flex items-center gap-1.5 text-gray-400"><span class="w-2.5 h-2.5 rounded bg-gray-200 border border-gray-300"></span> Terlewat</span>
+                        <span class="flex items-center gap-1.5 text-gray-500"><span class="w-2.5 h-2.5 rounded bg-slate-300 border border-slate-400/60"></span> Terlewat</span>
                     </div>
                 </div>
 
@@ -353,7 +297,7 @@
             </div>
 
             <!-- PUBLIC INSIGHT ANALYTICS -->
-            <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100 mb-6">
+            <div class="w-full bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100 mb-6">
                 <h2 class="text-sm md:text-base font-extrabold text-esdmNavy mb-1">Statistik Penggunaan Ruang Rapat</h2>
                 <p id="analyticsSubtitle" class="text-[11px] md:text-xs text-gray-500 mb-6">Ringkasan okupansi ruang rapat secara real-time</p>
 
@@ -413,7 +357,7 @@
     </div>
 
     <script>
-        // Slot waktu kelipatan 30 menit (08:00 - 17:30) selaras dengan TV Selasar
+        // Slot waktu kelipatan 30 menit (08:00 - 17:30)
         const timeSlots = [
             '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
             '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
@@ -423,7 +367,12 @@
 
         let allRoomsCache = [];
         let allReservationsCache = [];
-        let currentActiveFloor = 'semua';
+        let currentActiveFloor = 'lantai4';
+
+        function cleanRoomName(rawName, fallbackId) {
+            const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
+            return base.replace(/\s*\(?\s*pimpinan\s*\)?/gi, '').trim();
+        }
 
         function getTodayDateString() {
             const now = new Date();
@@ -438,7 +387,7 @@
             return (h * 60) + (m || 0);
         }
 
-        // Slot dianggap lewat apabila akhir sesi 30 menitnya sudah berlalu (selaras dengan TV Selasar)
+        // Slot dianggap terlewat jika sudah melewati jam mulai/slot aktif pada tanggal hari ini atau tanggal sudah lewat
         function isSlotPassed(slotStr, targetDate) {
             const todayStr = getTodayDateString();
             if (targetDate < todayStr) return true;
@@ -446,7 +395,7 @@
 
             const now = new Date();
             const nowMinutes = now.getHours() * 60 + now.getMinutes();
-            return (timeToMinutes(slotStr) + 30) <= nowMinutes;
+            return timeToMinutes(slotStr) < nowMinutes;
         }
 
         function getFacilityIcon(facName) {
@@ -578,7 +527,10 @@
                     .order('id_ruang', { ascending: true });
 
                 if (roomErr) throw roomErr;
-                allRoomsCache = roomsData || [];
+                allRoomsCache = (roomsData || []).map(r => ({
+                    ...r,
+                    nama_ruang: cleanRoomName(r.nama_ruang, r.id_ruang)
+                }));
 
                 const { data: resData, error: resErr } = await db
                     .from('reservasi')
@@ -587,7 +539,6 @@
 
                 if (resErr) throw resErr;
 
-                // Filter otomatis: reservasi yang lewat jam mulai tapi masih "Menunggu ACC" dianggap Kedaluwarsa
                 const todayStr = getTodayDateString();
                 const now = new Date();
                 const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -667,19 +618,19 @@
             if (role === 'administrator') {
                 if (adminSidebarSection) adminSidebarSection.classList.remove('hidden');
                 if (floorTabContainer) floorTabContainer.classList.remove('hidden');
-                if (portalBadge) portalBadge.innerText = 'Portal Administrator — Akses Penuh Seluruh Gedung';
+                if (portalBadge) portalBadge.innerText = 'Portal Administrator BPSDM ESDM';
                 if (userRoleBadge) userRoleBadge.innerText = 'Administrator';
                 if (userUnitText) userUnitText.classList.add('hidden');
-                if (infoBannerText) infoBannerText.innerText = 'Mode Administrator Aktif — Anda memiliki akses penuh untuk mengelola seluruh ruangan (Lantai 4 & Lantai 5), jadwal, dan pengguna.';
+                if (infoBannerText) infoBannerText.innerText = 'Mode Administrator Aktif — Pilih tab Lantai 4 atau Lantai 5 untuk memantau jadwal dan ruangan.';
                 
-                switchFloor('semua');
+                switchFloor('lantai4');
                 renderAnalytics('administrator');
             } else if (role === 'eksternal') {
                 if (floorTabContainer) floorTabContainer.classList.add('hidden');
                 if (portalBadge) portalBadge.innerText = 'Portal Eksternal ESDM';
                 if (userRoleBadge) userRoleBadge.innerText = 'Pengguna Eksternal';
                 if (userUnitText) userUnitText.innerText = savedUnit || 'Instansi Eksternal ESDM';
-                if (infoBannerText) infoBannerText.innerText = 'Akses Portal Eksternal — Menampilkan ruang rapat Lantai 5. Catatan: Ruang 5.1 dikhususkan untuk agenda pimpinan.';
+                if (infoBannerText) infoBannerText.innerText = 'Akses Portal Eksternal — Menampilkan ruang rapat Lantai 5.';
                 
                 switchFloor('lantai5');
                 renderAnalytics('eksternal');
@@ -688,9 +639,9 @@
                 if (portalBadge) portalBadge.innerText = 'Portal Internal DEN';
                 if (userRoleBadge) userRoleBadge.innerText = 'Pegawai Internal DEN';
                 if (userUnitText) userUnitText.innerText = savedUnit || 'Sekretariat DEN';
-                if (infoBannerText) infoBannerText.innerText = 'Akses Portal Internal DEN (Lantai 4 & Lantai 5) — Silakan pilih lantai atau langsung reservasi ruangan sesuai kebutuhan rapat.';
+                if (infoBannerText) infoBannerText.innerText = 'Akses Portal Internal DEN — Silakan pilih tab Lantai 4 atau Lantai 5 untuk melihat jadwal dan reservasi ruangan.';
                 
-                switchFloor('semua');
+                switchFloor('lantai4');
                 renderAnalytics('internal');
             }
         }
@@ -698,7 +649,6 @@
         function switchFloor(floor) {
             currentActiveFloor = floor;
             const buttons = {
-                semua: document.getElementById('btnSemuaLantai'),
                 lantai4: document.getElementById('btnLantai4'),
                 lantai5: document.getElementById('btnLantai5')
             };
@@ -707,10 +657,10 @@
                 if (!btn) return;
                 const icon = btn.querySelector('i');
                 if (key === floor) {
-                    btn.className = "px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-esdmNavy text-white shadow-sm transition-all";
+                    btn.className = "px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-esdmNavy text-white shadow-sm transition-all cursor-pointer";
                     if (icon) icon.classList.replace('text-gray-400', 'text-esdmYellow');
                 } else {
-                    btn.className = "px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-slate-50 text-gray-700 border border-gray-200 hover:bg-slate-100 transition-all";
+                    btn.className = "px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-slate-50 text-gray-700 border border-gray-200 hover:bg-slate-100 transition-all cursor-pointer";
                     if (icon) icon.classList.replace('text-esdmYellow', 'text-gray-400');
                 }
             });
@@ -742,6 +692,7 @@
             const capFilter = document.getElementById('filterCapacity').value;
             const hourFilter = document.getElementById('filterHour').value;
             const dateFilter = document.getElementById('filterDate').value || getTodayDateString();
+            const floorLabel = floor === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
 
             if (capFilter !== 'all' || hourFilter !== 'all') {
                 resetFilterBtn.classList.remove('hidden');
@@ -750,27 +701,25 @@
             }
 
             if (hourFilter !== 'all') {
-                matrixSubtitle.innerText = `Filter Aktif: Menampilkan ketersediaan pukul ${hourFilter} WIB (${dateFilter})`;
-                cardsSectionTitle.innerText = `Daftar Ruang Rapat (${hourFilter} WIB)`;
+                matrixSubtitle.innerText = `${floorLabel} — Pukul ${hourFilter} WIB (${dateFilter})`;
+                cardsSectionTitle.innerText = `Daftar Ruang Rapat ${floorLabel} (${hourFilter} WIB)`;
             } else {
-                matrixSubtitle.innerText = `Pemantauan slot waktu per 30 menit untuk tanggal ${dateFilter}`;
-                cardsSectionTitle.innerText = 'Daftar Ruang Rapat';
+                matrixSubtitle.innerText = `${floorLabel} — Pemantauan slot waktu per 30 menit untuk tanggal ${dateFilter}`;
+                cardsSectionTitle.innerText = `Daftar Ruang Rapat ${floorLabel}`;
             }
 
             const displayedSlots = hourFilter === 'all' ? timeSlots : [hourFilter];
             matrixHead.innerHTML = `
                 <tr class="bg-slate-50 text-gray-500 font-bold border-b border-gray-200/70">
                     <th class="text-left py-2.5 px-3.5 sticky left-0 bg-slate-50 z-10 min-w-[155px] border-r border-gray-200/70">Ruangan</th>
-                    ${displayedSlots.map(slot => `<th class="py-2.5 px-1.5 text-[11px] min-w-[54px] ${hourFilter !== 'all' ? 'text-esdmNavy bg-blue-50/70' : ''}">${slot}</th>`).join('')}
+                    ${displayedSlots.map(slot => `<th class="py-2.5 px-1.5 text-[11px] min-w-[68px] ${hourFilter !== 'all' ? 'text-esdmNavy bg-blue-50/70' : ''}">${slot}</th>`).join('')}
                 </tr>
             `;
 
             matrixContainer.innerHTML = '';
             cardsContainer.innerHTML = '';
 
-            let rooms = floor === 'semua'
-                ? [...allRoomsCache]
-                : allRoomsCache.filter(r => r.lantai === floor);
+            let rooms = allRoomsCache.filter(r => r.lantai === floor);
 
             if (capFilter !== 'all') {
                 const minCap = parseInt(capFilter, 10);
@@ -789,24 +738,21 @@
                     const highlightBg = hourFilter !== 'all' ? 'bg-blue-50/30' : '';
 
                     if (status === 'occupied') {
-                        return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-red-100 text-red-700 font-bold text-[9px]">DIPAKAI</span></td>`;
+                        return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-red-100 text-red-700 font-bold text-[9px] whitespace-nowrap">DIPAKAI</span></td>`;
                     }
                     if (status === 'locked') {
-                        return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-amber-100 text-amber-800 font-bold text-[9px]"><i class="fa-solid fa-lock text-[8px] mr-0.5"></i>LOCK</span></td>`;
+                        return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-amber-100 text-amber-800 font-bold text-[9px] whitespace-nowrap"><i class="fa-solid fa-lock text-[8px] mr-0.5"></i>LOCK</span></td>`;
                     }
                     if (passed) {
-                        return `<td class="py-2 px-1 ${highlightBg}"><span class="block w-full h-5 rounded bg-slate-200/75" title="Slot ${slot} sudah berlalu"></span></td>`;
+                        return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-slate-200/90 text-slate-600 font-bold text-[9px] whitespace-nowrap" title="Slot ${slot} sudah lewat">TERLEWAT</span></td>`;
                     }
-                    return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[9px]">TERSEDIA</span></td>`;
+                    return `<td class="py-2 px-1 ${highlightBg}"><span class="inline-flex items-center justify-center w-full py-1 px-1.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[9px] whitespace-nowrap">TERSEDIA</span></td>`;
                 }).join('');
 
                 matrixContainer.innerHTML += `
                     <tr class="hover:bg-slate-50/70 transition-colors">
                         <td class="text-left py-2.5 px-3.5 font-bold text-esdmNavy sticky left-0 bg-white z-10 border-r border-gray-100">
-                            <div class="flex items-center gap-1.5">
-                                <span>${room.nama_ruang}</span>
-                                ${isRoom51 ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">Pimpinan</span>' : ''}
-                            </div>
+                            <div>${room.nama_ruang}</div>
                             <span class="text-[10px] font-normal text-gray-400">Kapasitas: ${room.kapasitas} Orang</span>
                         </td>
                         ${slotsCellsHtml}
@@ -835,7 +781,7 @@
 
                     const actionBtnHtml = isLockedForExternal
                         ? `<button type="button" disabled class="w-full bg-gray-100 text-gray-400 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 cursor-not-allowed">
-                               <i class="fa-solid fa-lock text-[10px]"></i> Khusus Pimpinan (Eksternal Dibatasi)
+                               <i class="fa-solid fa-lock text-[10px]"></i> Akses Eksternal Dibatasi
                            </button>`
                         : `<a href="${bookingUrl}" class="nav-link w-full bg-esdmYellow hover:bg-yellow-400 text-esdmNavy font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-xs">
                                <span>Reservasi Ruangan</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
@@ -849,7 +795,6 @@
                                     <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-esdmNavy/90 text-white text-[10px] font-bold backdrop-blur-xs">
                                         ${lantaiBadge}
                                     </span>
-                                    ${isRoom51 ? '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-esdmYellow text-esdmNavy text-[10px] font-extrabold shadow-xs">Ruang Pimpinan</span>' : ''}
                                 </div>
                                 <div class="p-4">
                                     <h3 class="font-extrabold text-esdmNavy text-sm mb-1">${room.nama_ruang}</h3>
