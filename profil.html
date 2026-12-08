@@ -286,7 +286,7 @@
 
                     <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-[11px] text-esdmNavy leading-relaxed">
                         <i class="fa-solid fa-bell mr-1"></i>
-                        Setelah diajukan, pemberitahuan akan muncul di pusat notifikasi <strong>Administrator</strong>. Kata sandi baru akan aktif otomatis setelah Administrator menekan tombol <strong>Accept</strong>.
+                        Setelah diajukan, pemberitahuan akan muncul di pusat notifikasi <strong>Administrator</strong>. Kata sandi baru akan diproses setelah Administrator menyetujui (<strong>Accept</strong>).
                     </div>
 
                     <div class="flex justify-end">
@@ -309,6 +309,14 @@
 
     <script>
         let tempAvatarData = null;
+        let isRefreshingFromBack = false;
+
+        function resetPageTransitionState() {
+            document.body.classList.remove('page-leaving');
+            requestAnimationFrame(() => {
+                document.body.classList.add('page-ready');
+            });
+        }
 
         function toggleSidebar(forceState) {
             const sidebar = document.getElementById('leftSidebar');
@@ -326,11 +334,12 @@
         }
 
         function setupSmoothNavigation() {
-            requestAnimationFrame(() => {
-                document.body.classList.add('page-ready');
-            });
+            resetPageTransitionState();
 
             document.querySelectorAll('a.nav-link').forEach(link => {
+                if (link.dataset.navBound === 'true') return;
+                link.dataset.navBound = 'true';
+
                 link.addEventListener('click', (e) => {
                     const href = link.getAttribute('href');
                     if (!href || href.startsWith('#') || link.target === '_blank') return;
@@ -343,7 +352,7 @@
                     document.body.classList.add('page-leaving');
                     setTimeout(() => {
                         window.location.href = href;
-                    }, 230);
+                    }, 220);
                 });
             });
         }
@@ -377,7 +386,7 @@
             const badge = document.getElementById('pendingPwdStatusBadge');
             if (!badge) return;
             const pendingList = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
-            const hasPending = pendingList.some(item => (item.email || '').toLowerCase() === (email || '').toLowerCase());
+            const hasPending = pendingList.some(item => (item.email || '').trim().toLowerCase() === (email || '').trim().toLowerCase());
             badge.classList.toggle('hidden', !hasPending);
         }
 
@@ -388,6 +397,25 @@
             }
         });
 
+        // Memastikan tombol Back browser selalu memuat ulang halaman dengan bersih tanpa harus refresh manual
+        window.addEventListener('pageshow', async (event) => {
+            resetPageTransitionState();
+            toggleSidebar(false);
+            if (event.persisted && !isRefreshingFromBack) {
+                isRefreshingFromBack = true;
+                window.location.reload();
+                return;
+            }
+            updateLiveClock();
+            await loadUserProfileData();
+        });
+
+        window.addEventListener('popstate', async () => {
+            resetPageTransitionState();
+            toggleSidebar(false);
+            await loadUserProfileData();
+        });
+
         document.addEventListener('DOMContentLoaded', async () => {
             setupSmoothNavigation();
             updateLiveClock();
@@ -396,7 +424,7 @@
         });
 
         async function loadUserProfileData() {
-            const savedEmail = localStorage.getItem('profileEmail');
+            const savedEmail = (localStorage.getItem('profileEmail') || '').trim();
             if (!savedEmail) {
                 window.location.href = 'index.html';
                 return;
@@ -410,26 +438,26 @@
             let savedAvatar = localStorage.getItem('customAvatar') || localStorage.getItem('profilePicture');
 
             try {
-                const { data: userRecord } = await db
-                    .from('pengguna')
-                    .select('*')
-                    .eq('email', savedEmail)
-                    .maybeSingle();
+                if (typeof db !== 'undefined' && db) {
+                    const { data: userRecord, error } = await db
+                        .from('pengguna')
+                        .select('id_pengguna, nama_lengkap, nama, email, role, unit_kerja, foto_profil, avatar')
+                        .ilike('email', savedEmail)
+                        .maybeSingle();
 
-                if (userRecord) {
-                    savedName = userRecord.nama_lengkap || userRecord.nama || savedName;
-                    const dbRole = (userRecord.role || role).toLowerCase();
-                    role = (dbRole === 'admin' || dbRole === 'admin_rt' || dbRole === 'administrator') ? 'administrator' : dbRole;
-                    savedUnit = role === 'administrator' ? '' : (userRecord.unit_kerja || savedUnit);
-                    savedPhone = userRecord.no_telepon || userRecord.no_wa || savedPhone;
-                    savedAvatar = userRecord.foto_profil || userRecord.avatar || savedAvatar;
+                    if (!error && userRecord) {
+                        savedName = userRecord.nama_lengkap || userRecord.nama || savedName;
+                        const dbRole = (userRecord.role || role).toLowerCase();
+                        role = (dbRole === 'admin' || dbRole === 'admin_rt' || dbRole === 'administrator') ? 'administrator' : dbRole;
+                        savedUnit = role === 'administrator' ? '' : (userRecord.unit_kerja || savedUnit);
+                        savedAvatar = userRecord.foto_profil || userRecord.avatar || savedAvatar;
 
-                    localStorage.setItem('userId', userRecord.id_pengguna || '');
-                    localStorage.setItem('profileName', savedName);
-                    localStorage.setItem('userRole', role);
-                    localStorage.setItem('profileUnit', savedUnit);
-                    localStorage.setItem('profilePhone', savedPhone);
-                    if (savedAvatar) localStorage.setItem('customAvatar', savedAvatar);
+                        localStorage.setItem('userId', userRecord.id_pengguna || '');
+                        localStorage.setItem('profileName', savedName);
+                        localStorage.setItem('userRole', role);
+                        localStorage.setItem('profileUnit', savedUnit);
+                        if (savedAvatar) localStorage.setItem('customAvatar', savedAvatar);
+                    }
                 }
             } catch (err) {
                 console.warn('Memuat data profil dari cache lokal:', err);
@@ -468,8 +496,10 @@
                 profileRoleBadgeBig.innerText = 'Administrator';
                 profileRoleBadgeBig.className = 'px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold';
             } else if (role === 'eksternal') {
+                adminSidebarSection.classList.add('hidden');
                 unitFieldWrapper.classList.remove('hidden');
                 inputProfileUnit.required = true;
+                userUnitText.classList.remove('hidden');
                 userUnitText.innerText = savedUnit;
 
                 portalBadge.innerText = 'Portal Eksternal ESDM';
@@ -477,8 +507,10 @@
                 profileRoleBadgeBig.innerText = 'Pengguna Eksternal';
                 profileRoleBadgeBig.className = 'px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-bold';
             } else {
+                adminSidebarSection.classList.add('hidden');
                 unitFieldWrapper.classList.remove('hidden');
                 inputProfileUnit.required = true;
+                userUnitText.classList.remove('hidden');
                 userUnitText.innerText = savedUnit;
 
                 portalBadge.innerText = 'Portal Internal DEN';
@@ -526,18 +558,31 @@
             try {
                 const updateFields = {
                     nama_lengkap: name,
+                    nama: name,
                     no_telepon: phone,
                     unit_kerja: isAdmin ? null : unit
                 };
 
                 if (tempAvatarData) {
                     updateFields.foto_profil = tempAvatarData;
+                    updateFields.avatar = tempAvatarData;
                 }
 
-                const { error } = await db
+                let { error } = await db
                     .from('pengguna')
                     .update(updateFields)
-                    .eq('email', email);
+                    .ilike('email', email);
+
+                // Fallback jika kolom no_telepon belum ada di tabel pengguna
+                if (error && /no_telepon/i.test(error.message || '')) {
+                    const fallbackFields = { ...updateFields };
+                    delete fallbackFields.no_telepon;
+                    const retry = await db
+                        .from('pengguna')
+                        .update(fallbackFields)
+                        .ilike('email', email);
+                    error = retry.error;
+                }
 
                 if (error) throw error;
 
@@ -552,7 +597,7 @@
                 document.getElementById('profileNameBig').innerText = name;
                 if (!isAdmin) document.getElementById('userUnitText').innerText = unit;
 
-                showProfileAlert('Perubahan profil berhasil disimpan ke database!');
+                showProfileAlert('Perubahan profil berhasil disimpan!');
             } catch (err) {
                 console.error(err);
                 showProfileAlert('Gagal menyimpan perubahan profil: ' + (err.message || 'Terjadi kesalahan.'), 'error');
@@ -570,8 +615,6 @@
             const email = (localStorage.getItem('profileEmail') || '').trim().toLowerCase();
             const nama = localStorage.getItem('profileName') || 'Pengguna';
             const userId = localStorage.getItem('userId') || '';
-            const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
-            const isAdmin = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator');
 
             if (newPwd !== confirmPwd) {
                 showProfileAlert('Konfirmasi kata sandi baru tidak cocok. Silakan periksa kembali.', 'error');
@@ -583,28 +626,12 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memproses...</span>';
 
             try {
-                // Jika user adalah Administrator sendiri, langsung update ke database
-                if (isAdmin) {
-                    const { error } = await db
-                        .from('pengguna')
-                        .update({ password_hash: newPwd })
-                        .eq('email', email);
-                    if (error) throw error;
-
-                    document.getElementById('newPasswordInput').value = '';
-                    document.getElementById('confirmPasswordInput').value = '';
-                    showProfileAlert('Kata sandi Administrator berhasil diperbarui.');
-                    return;
-                }
-
-                // Untuk user Internal/Eksternal: kirim ke antrean notifikasi Administrator untuk di-Accept
                 const pendingRequests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
                 const filtered = pendingRequests.filter(item => (item.email || '').toLowerCase() !== email);
                 filtered.push({
                     id_pengguna: userId,
                     nama_lengkap: nama,
                     email: email,
-                    password_baru: newPwd,
                     waktu_pengajuan: new Date().toISOString()
                 });
                 localStorage.setItem('pendingPasswordRequests', JSON.stringify(filtered));
@@ -613,7 +640,7 @@
                 document.getElementById('confirmPasswordInput').value = '';
                 syncPendingPasswordBadge(email);
 
-                showProfileAlert('Pengajuan perubahan kata sandi telah dikirim ke Administrator. Kata sandi baru aktif setelah disetujui (Accept).');
+                showProfileAlert('Pengajuan perubahan kata sandi telah dikirim untuk ditinjau Administrator.');
             } catch (err) {
                 showProfileAlert('Gagal mengajukan perubahan kata sandi: ' + err.message, 'error');
             } finally {
@@ -641,7 +668,7 @@
             document.body.classList.add('page-leaving');
             setTimeout(() => {
                 window.location.href = 'index.html';
-            }, 230);
+            }, 220);
         }
     </script>
 </body>

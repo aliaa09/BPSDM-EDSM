@@ -77,14 +77,18 @@
             width: 100%;
             background-color: #EFF6FF;
             border-left: 4px solid #254E8A;
+            border-right: 4px solid transparent;
             border-radius: 5px;
-            padding: 4px 7px;
+            padding: 5px 8px;
             color: #1E293B;
-            line-height: 1.25;
+            line-height: 1.3;
             font-size: clamp(9.5px, 0.82vw, 12.5px);
             display: flex;
             flex-direction: column;
             justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 2px;
         }
 
         .tv-slot-card.is-lock {
@@ -96,6 +100,15 @@
             background-color: #F1F5F9;
             border-left-color: #64748B;
             opacity: 0.9;
+        }
+
+        .tv-slot-line {
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
         }
 
         .tv-empty-cell {
@@ -408,7 +421,6 @@
                 </tr>
             `;
 
-            // Hitung rowspan per sel [rowIdx][roomIdx] agar kegiatan berurutan menyatu dalam 1 kartu
             const coveredCells = Array.from({ length: TIME_BLOCKS.length }, () =>
                 Array(visibleRooms.length).fill(false)
             );
@@ -420,7 +432,7 @@
 
                 visibleRooms.forEach((room, roomIdx) => {
                     if (coveredCells[rowIdx][roomIdx]) {
-                        return; // Sudah tergabung ke rowspan baris sebelumnya
+                        return;
                     }
 
                     const matched = activeReservations.filter(res =>
@@ -432,7 +444,6 @@
                         return;
                     }
 
-                    // Cari rowspan maksimum dari reservasi yang overlap di blok ini
                     let maxSpan = 1;
                     matched.forEach(res => {
                         let spanCount = 0;
@@ -446,7 +457,6 @@
                         if (spanCount > maxSpan) maxSpan = spanCount;
                     });
 
-                    // Tandai sel di bawahnya sebagai ter-cover rowspan
                     for (let r = rowIdx + 1; r < Math.min(rowIdx + maxSpan, TIME_BLOCKS.length); r++) {
                         coveredCells[r][roomIdx] = true;
                     }
@@ -469,13 +479,13 @@
                         return `
                             <div class="tv-slot-card ${cardClass}">
                                 ${statusTag}
-                                <div class="font-extrabold text-esdmNavy" style="font-size: clamp(8.5px, 0.74vw, 11px);">
+                                <div class="tv-slot-line font-extrabold text-esdmNavy" style="font-size: clamp(8.5px, 0.74vw, 11px);">
                                     <i class="fa-regular fa-clock mr-1 text-esdmBlue"></i>${res.jam_mulai} - ${res.jam_selesai} WIB
                                 </div>
-                                <div class="truncate" title="${res.agenda || '-'}"><span class="font-bold text-esdmNavy">Agenda :</span> ${res.agenda || '-'}</div>
-                                <div class="truncate" title="${picName}"><span class="font-bold text-esdmNavy">PIC :</span> ${picName}</div>
-                                <div class="truncate" title="${pelaksana}"><span class="font-bold text-esdmNavy">Pelaksana :</span> ${pelaksana}</div>
-                                ${keterangan ? `<div class="truncate text-slate-700" title="${keterangan}" style="font-size: clamp(8px, 0.7vw, 10.5px);"><span class="font-bold">Ket :</span> ${keterangan}</div>` : ''}
+                                <div class="tv-slot-line" title="${res.agenda || '-'}"><span class="font-bold text-esdmNavy">Agenda :</span> ${res.agenda || '-'}</div>
+                                <div class="tv-slot-line" title="${picName}"><span class="font-bold text-esdmNavy">PIC :</span> ${picName}</div>
+                                <div class="tv-slot-line" title="${pelaksana}"><span class="font-bold text-esdmNavy">Pelaksana :</span> ${pelaksana}</div>
+                                ${keterangan ? `<div class="tv-slot-line text-slate-700" title="${keterangan}" style="font-size: clamp(8px, 0.7vw, 10.5px);"><span class="font-bold">Ket :</span> ${keterangan}</div>` : ''}
                             </div>
                         `;
                     }).join('<div class="h-1 shrink-0"></div>');
