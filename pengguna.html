@@ -360,7 +360,19 @@
 
                 <div>
                     <label class="block font-semibold text-gray-700 mb-1">Nomor Telepon / WhatsApp <span class="text-gray-400 font-normal">(Opsional)</span></label>
-                    <input type="tel" id="userPhoneInput" placeholder="Contoh: 0812xxxxxxxx" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2">
+                    <div class="flex items-stretch rounded-xl border border-gray-200 bg-slate-50 focus-within:border-esdmNavy focus-within:bg-white overflow-hidden">
+                        <select id="userDialCodeInput" aria-label="Kode Negara" class="bg-slate-100/90 text-esdmNavy font-bold text-xs px-2.5 py-2 border-r border-gray-200 focus:outline-none cursor-pointer shrink-0">
+                            <option value="+62">ID +62</option>
+                            <option value="+65">SG +65</option>
+                            <option value="+60">MY +60</option>
+                            <option value="+81">JP +81</option>
+                            <option value="+82">KR +82</option>
+                            <option value="+61">AU +61</option>
+                            <option value="+1">US +1</option>
+                            <option value="+44">GB +44</option>
+                        </select>
+                        <input type="tel" id="userPhoneInput" placeholder="812xxxxxxxxxx" oninput="this.value = this.value.replace(/\D+/g, '')" class="w-full bg-transparent px-3 py-2 focus:outline-none">
+                    </div>
                 </div>
 
                 <div id="userUnitWrapper">
@@ -392,8 +404,46 @@
     <script>
         const DEFAULT_UNIFORM_PASSWORD = 'sekjenDEN';
         const SIDEBAR_COLLAPSED_KEY = 'sidebarDesktopCollapsed';
+        const DIAL_CODES = ['+62', '+65', '+60', '+81', '+82', '+61', '+1', '+44'];
         let allUsers = [];
         let filteredUsers = [];
+
+        function parsePhoneParts(rawPhone) {
+            const trimmed = String(rawPhone || '').trim();
+            if (!trimmed) return { dialCode: '+62', localNumber: '' };
+
+            const digits = trimmed.replace(/\D+/g, '');
+            if (!digits) return { dialCode: '+62', localNumber: '' };
+
+            if (trimmed.startsWith('+')) {
+                for (const code of DIAL_CODES) {
+                    const codeDigits = code.slice(1);
+                    if (digits.startsWith(codeDigits)) {
+                        return { dialCode: code, localNumber: digits.slice(codeDigits.length) };
+                    }
+                }
+            }
+
+            if (digits.startsWith('62') && digits.length > 5) {
+                return { dialCode: '+62', localNumber: digits.slice(2) };
+            }
+            if (digits.startsWith('0')) {
+                return { dialCode: '+62', localNumber: digits.slice(1) };
+            }
+            return { dialCode: '+62', localNumber: digits };
+        }
+
+        function composePhoneNumber(dialCode, localNumber) {
+            const cleanCode = DIAL_CODES.includes(dialCode) ? dialCode : '+62';
+            const cleanLocal = String(localNumber || '').replace(/\D+/g, '').replace(/^0+/, '');
+            return cleanLocal ? `${cleanCode}${cleanLocal}` : '';
+        }
+
+        function normalizeWaDigits(rawPhone) {
+            const parts = parsePhoneParts(rawPhone);
+            const full = composePhoneNumber(parts.dialCode, parts.localNumber);
+            return full.replace(/\D+/g, '');
+        }
 
         function ensureModalAtBodyRoot() {
             const modal = document.getElementById('userModalBackdrop');
@@ -543,24 +593,30 @@
         function getUserPhoneValue(userObj) {
             const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
             const emailKey = (userObj.email || '').trim().toLowerCase();
-            if (emailKey && localPhones[emailKey]) return localPhones[emailKey];
-            if (userObj.no_telepon) return userObj.no_telepon;
-            if (userObj.no_wa) return userObj.no_wa;
-            if (userObj.telepon) return userObj.telepon;
-            if (userObj.phone) return userObj.phone;
-            const currentEmail = (localStorage.getItem('profileEmail') || '').trim().toLowerCase();
-            if (emailKey && currentEmail && emailKey === currentEmail && localStorage.getItem('profilePhone')) {
-                return localStorage.getItem('profilePhone');
+            let raw = '';
+            if (emailKey && localPhones[emailKey]) raw = localPhones[emailKey];
+            else if (userObj.no_wa) raw = userObj.no_wa;
+            else if (userObj.no_telepon) raw = userObj.no_telepon;
+            else if (userObj.telepon) raw = userObj.telepon;
+            else if (userObj.phone) raw = userObj.phone;
+            else {
+                const currentEmail = (localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+                if (emailKey && currentEmail && emailKey === currentEmail && localStorage.getItem('profilePhone')) {
+                    raw = localStorage.getItem('profilePhone');
+                }
             }
-            return '';
+            const parts = parsePhoneParts(raw);
+            return composePhoneNumber(parts.dialCode, parts.localNumber);
         }
 
         function saveUserPhoneLocal(email, phoneVal) {
             const cleanEmail = (email || '').trim().toLowerCase();
             if (!cleanEmail) return;
+            const parts = parsePhoneParts(phoneVal);
+            const formatted = composePhoneNumber(parts.dialCode, parts.localNumber);
             const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
-            if (phoneVal) {
-                localPhones[cleanEmail] = phoneVal;
+            if (formatted) {
+                localPhones[cleanEmail] = formatted;
             } else {
                 delete localPhones[cleanEmail];
             }
@@ -568,8 +624,26 @@
 
             const currentEmail = (localStorage.getItem('profileEmail') || '').trim().toLowerCase();
             if (currentEmail && currentEmail === cleanEmail) {
-                if (phoneVal) localStorage.setItem('profilePhone', phoneVal);
+                if (formatted) localStorage.setItem('profilePhone', formatted);
                 else localStorage.removeItem('profilePhone');
+            }
+        }
+
+        function syncPrimaryPicAfterChange(targetUser, newRole, newPhone) {
+            if (!targetUser) return;
+            const activeWa = normalizeWaDigits(localStorage.getItem('primaryPicWa') || '');
+            const userWa = normalizeWaDigits(getUserPhoneValue(targetUser));
+            const updatedWa = normalizeWaDigits(newPhone || '');
+
+            if (activeWa && userWa && activeWa === userWa) {
+                if (newRole !== 'administrator') {
+                    localStorage.removeItem('primaryPicWa');
+                    localStorage.removeItem('primaryPicName');
+                } else if (updatedWa) {
+                    localStorage.setItem('primaryPicWa', updatedWa);
+                } else {
+                    localStorage.removeItem('primaryPicWa');
+                }
             }
         }
 
@@ -737,7 +811,7 @@
                                     Edit
                                 </button>
                                 ${!isSelf ? `
-                                    <button type="button" onclick="deleteUser('${id}', '${nameVal.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-semibold cursor-pointer">
+                                    <button type="button" onclick="deleteUser('${id}', '${nameVal.replace(/'/g, "\\'")}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-semibold cursor-pointer">
                                         Hapus
                                     </button>
                                 ` : ''}
@@ -760,6 +834,7 @@
             const nameInp = document.getElementById('userNameInput');
             const emailInp = document.getElementById('userEmailInput');
             const roleInp = document.getElementById('userRoleInput');
+            const dialInp = document.getElementById('userDialCodeInput');
             const phoneInp = document.getElementById('userPhoneInput');
             const unitInp = document.getElementById('userUnitInput');
             const pwdInp = document.getElementById('userPasswordInput');
@@ -769,13 +844,15 @@
                 const u = filteredUsers[index];
                 const rk = normalizeRole(u.role);
                 const hasCustom = isCustomPasswordUser(u);
+                const parts = parsePhoneParts(getUserPhoneValue(u));
 
                 title.innerText = 'Edit Akun Admin / Pengguna';
                 idInp.value = u.id_pengguna || u.id || '';
                 nameInp.value = u.nama_lengkap || u.nama || '';
                 emailInp.value = u.email || '';
                 roleInp.value = rk;
-                phoneInp.value = getUserPhoneValue(u);
+                dialInp.value = parts.dialCode;
+                phoneInp.value = parts.localNumber;
                 unitInp.value = u.unit_kerja || '';
                 pwdInp.value = DEFAULT_UNIFORM_PASSWORD;
                 pwdHelper.innerText = hasCustom
@@ -787,6 +864,7 @@
                 nameInp.value = '';
                 emailInp.value = '';
                 roleInp.value = 'administrator';
+                dialInp.value = '+62';
                 phoneInp.value = '';
                 unitInp.value = '';
                 pwdInp.value = DEFAULT_UNIFORM_PASSWORD;
@@ -809,10 +887,24 @@
             const nama = document.getElementById('userNameInput').value.trim();
             const email = document.getElementById('userEmailInput').value.trim().toLowerCase();
             const role = document.getElementById('userRoleInput').value;
-            const phone = document.getElementById('userPhoneInput').value.trim() || null;
+            const dialCode = document.getElementById('userDialCodeInput').value;
+            const localPhone = document.getElementById('userPhoneInput').value.trim();
+            const phone = composePhoneNumber(dialCode, localPhone) || null;
             const unit = document.getElementById('userUnitInput').value.trim() || null;
 
+            const existingUser = allUsers.find(item =>
+                (id && String(item.id_pengguna || item.id) === id) ||
+                String(item.email || '').trim().toLowerCase() === email
+            );
+
             saveUserPhoneLocal(email, phone || '');
+            syncPrimaryPicAfterChange(existingUser, role, phone || '');
+
+            const waDigits = normalizeWaDigits(phone);
+            if (waDigits && role === 'administrator' && !existingUser) {
+                localStorage.setItem('primaryPicName', nama);
+                localStorage.setItem('primaryPicWa', waDigits);
+            }
 
             const payload = {
                 nama_lengkap: nama,
@@ -820,7 +912,8 @@
                 email: email,
                 role: role,
                 unit_kerja: unit,
-                no_telepon: phone
+                no_telepon: phone,
+                no_wa: phone
             };
 
             try {
@@ -858,7 +951,7 @@
                     showUserAlert(`Akun baru "${nama}" berhasil ditambahkan.`);
                 }
 
-                broadcastRealtimeUpdate('pengguna', { email, role, unit_kerja: unit, no_telepon: phone });
+                broadcastRealtimeUpdate('pengguna', { email, role, unit_kerja: unit, no_telepon: phone, no_wa: phone });
                 closeUserModal();
                 await loadUsersData();
             } catch (err) {
@@ -866,12 +959,32 @@
             }
         }
 
-        async function deleteUser(id, nameVal) {
+        async function deleteUser(id, nameVal, rowIndex = null) {
             if (!confirm(`Hapus akun pengguna "${nameVal}"?`)) return;
+            const targetUser = (rowIndex !== null && filteredUsers[rowIndex])
+                ? filteredUsers[rowIndex]
+                : allUsers.find(item => String(item.id_pengguna || item.id) === String(id));
+
             try {
                 const { error } = await db.from('pengguna').delete().eq('id_pengguna', id);
                 if (error) throw error;
-                broadcastRealtimeUpdate('pengguna', { deleted: id });
+
+                if (targetUser) {
+                    const emailKey = String(targetUser.email || '').trim().toLowerCase();
+                    if (emailKey) {
+                        const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
+                        delete localPhones[emailKey];
+                        localStorage.setItem('smartMeetingUserPhones', JSON.stringify(localPhones));
+                    }
+                    const activeWa = normalizeWaDigits(localStorage.getItem('primaryPicWa') || '');
+                    const userWa = normalizeWaDigits(getUserPhoneValue(targetUser));
+                    if (activeWa && userWa && activeWa === userWa) {
+                        localStorage.removeItem('primaryPicWa');
+                        localStorage.removeItem('primaryPicName');
+                    }
+                }
+
+                broadcastRealtimeUpdate('pengguna', { deleted: id, email: targetUser?.email || '' });
                 showUserAlert(`Akun "${nameVal}" berhasil dihapus.`);
                 await loadUsersData();
             } catch (err) {

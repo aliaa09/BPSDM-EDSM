@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekapitulasi & Aksi - Smart Meeting BPSDM ESDM</title>
+    <title>Rekapitulasi Reservasi - Smart Meeting BPSDM ESDM</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -126,6 +126,24 @@
             display: flex;
             flex-direction: column;
         }
+
+        @media print {
+            body {
+                opacity: 1 !important;
+                background: #ffffff !important;
+            }
+            #leftSidebar,
+            #sidebarBackdrop,
+            header,
+            footer,
+            .no-print {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
@@ -198,9 +216,9 @@
                         <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow/80 shrink-0"></i>
                         <span class="sidebar-label">Panel Administrator</span>
                     </a>
-                    <a href="rekapitulasi.html" title="Rekapitulasi & Aksi" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
+                    <a href="rekapitulasi.html" title="Rekapitulasi Reservasi" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
                         <i class="fa-solid fa-file-lines w-4 text-center shrink-0"></i>
-                        <span class="sidebar-label">Rekapitulasi & Aksi</span>
+                        <span class="sidebar-label">Rekapitulasi Reservasi</span>
                     </a>
                     <a href="pengguna.html" title="Manajemen Pengguna" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
                         <i class="fa-solid fa-users-gear w-4 text-center text-esdmYellow/80 shrink-0"></i>
@@ -229,19 +247,19 @@
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 <div>
-                    <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Rekapitulasi & Aksi</h2>
-                    <p class="text-[11px] text-gray-500">Laporan reservasi (menunggu ACC, disetujui, selesai, terlewat, dibatalkan & dihapus)</p>
+                    <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Rekapitulasi Reservasi</h2>
+                    <p class="text-[11px] text-gray-500">Arsip lengkap seluruh rapat (admin & semua pengguna, termasuk riwayat & status permanen)</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="exportRekapPdf()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-esdmNavy hover:bg-esdmBlue text-white text-xs font-bold transition-all cursor-pointer">
                     <i class="fa-solid fa-file-pdf text-esdmYellow"></i>
                     <span>Download PDF</span>
                 </button>
-                <button type="button" onclick="exportRekapCsv()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer">
-                    <i class="fa-solid fa-file-csv"></i>
-                    <span>Export CSV</span>
+                <button type="button" onclick="exportRekapCsvExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Export CSV / Excel</span>
                 </button>
                 <span id="liveClockBadge" class="hidden sm:inline-block px-3 py-1.5 rounded-xl bg-slate-100 text-esdmNavy text-xs font-bold">
                     --:-- WIB
@@ -278,9 +296,9 @@
                 </div>
             </div>
 
-            <!-- FILTER PENCARIAN (TERMASUK FILTER LANTAI & SEMUA STATUS) -->
+            <!-- FILTER PENCARIAN -->
             <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-                <input type="text" id="filterSearch" oninput="applyRekapFilters()" placeholder="Cari agenda, nama pemohon, ruang, atau keterangan..." class="lg:col-span-2 bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5">
+                <input type="text" id="filterSearch" oninput="applyRekapFilters()" placeholder="Cari ID booking, pemohon, role, agenda, ruang, atau keterangan..." class="lg:col-span-2 bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5">
                 <select id="filterFloor" onchange="applyRekapFilters()" class="bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5">
                     <option value="">Semua Lantai</option>
                     <option value="Lantai 4">Lantai 4</option>
@@ -294,21 +312,22 @@
                     <option value="Terlewat">Terlewat</option>
                     <option value="Dibatalkan">Dibatalkan</option>
                     <option value="Dihapus">Dihapus</option>
+                    <option value="Log">Log</option>
                 </select>
                 <input type="date" id="filterDate" onchange="applyRekapFilters()" class="bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5">
             </div>
 
-            <!-- TABEL REKAPITULASI -->
+            <!-- TABEL REKAPITULASI LENGKAP (READ-ONLY / TANPA KOLOM AKSI) -->
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-50 text-gray-500 uppercase text-[10px]">
                             <tr>
-                                <th class="py-3.5 px-4">Tanggal & Jam</th>
+                                <th class="py-3.5 px-4">ID Booking & Waktu</th>
                                 <th class="py-3.5 px-4">Ruangan & Lantai</th>
-                                <th class="py-3.5 px-4">Nama Pemohon, Agenda & Keterangan</th>
+                                <th class="py-3.5 px-4">Pemohon, Role & Agenda</th>
+                                <th class="py-3.5 px-4">Keterangan & Jejak</th>
                                 <th class="py-3.5 px-4">Status</th>
-                                <th class="py-3.5 px-4 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="rekapTableBody" class="divide-y divide-gray-100">
@@ -326,36 +345,13 @@
         </footer>
     </div>
 
-    <!-- POP-UP MODAL DETAIL RESERVASI (TENGAH LAYAR) -->
-    <div id="detailModalBackdrop" onclick="handleBackdropClick(event, 'detailModalBackdrop', closeDetailModal)" class="popup-overlay">
-        <div class="popup-dialog bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 overflow-hidden text-xs">
-            <div class="px-5 py-3.5 bg-esdmNavy text-white flex items-center justify-between shrink-0">
-                <h3 class="text-sm font-extrabold">Detail & Keterangan Reservasi</h3>
-                <button type="button" onclick="closeDetailModal()" aria-label="Tutup Detail" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div id="detailModalContent" class="p-5 space-y-2.5 overflow-y-auto text-gray-700"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-gray-100 flex justify-end shrink-0">
-                <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-esdmNavy text-white font-bold cursor-pointer">
-                    Tutup
-                </button>
-            </div>
-        </div>
-    </div>
-
     <script>
         const SIDEBAR_COLLAPSED_KEY = 'sidebarDesktopCollapsed';
-        let allReservations = [];
+        let allRekapRows = [];
         let allRooms = [];
-        let filteredReservations = [];
-
-        function ensureModalAtBodyRoot() {
-            const modal = document.getElementById('detailModalBackdrop');
-            if (modal && modal.parentElement !== document.body) {
-                document.body.appendChild(modal);
-            }
-        }
+        let usersById = {};
+        let usersByEmail = {};
+        let filteredRekapRows = [];
 
         function applySavedSidebarState(instant = false) {
             const sidebar = document.getElementById('leftSidebar');
@@ -377,35 +373,6 @@
 
             if (instant) {
                 requestAnimationFrame(() => sidebar.classList.remove('no-transition'));
-            }
-        }
-
-        function broadcastRealtimeUpdate(entity, payload = {}) {
-            const eventData = { entity, payload, updatedAt: new Date().toISOString() };
-            localStorage.setItem('smartMeetingRealtimeSync', JSON.stringify(eventData));
-            window.dispatchEvent(new CustomEvent('smart-meeting-sync', { detail: eventData }));
-        }
-
-        function lockBackgroundScroll(modalElement) {
-            ensureModalAtBodyRoot();
-            document.documentElement.classList.add('modal-locked');
-            document.body.classList.add('modal-open');
-            if (modalElement) {
-                const innerScroll = modalElement.querySelector('.overflow-y-auto');
-                if (innerScroll) innerScroll.scrollTop = 0;
-            }
-        }
-
-        function unlockBackgroundScroll() {
-            const modal = document.getElementById('detailModalBackdrop');
-            if (modal && modal.classList.contains('active')) return;
-            document.documentElement.classList.remove('modal-locked');
-            document.body.classList.remove('modal-open');
-        }
-
-        function handleBackdropClick(event, backdropId, closeFn) {
-            if (event.target === document.getElementById(backdropId)) {
-                closeFn();
             }
         }
 
@@ -472,6 +439,14 @@
             text.textContent = msg;
         }
 
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function normalizeFloorLabel(rawFloor) {
             const clean = String(rawFloor || '').trim();
             if (!clean) return '';
@@ -482,67 +457,107 @@
 
         function getRoomFloorLabel(item) {
             if (item.lantai) return normalizeFloorLabel(item.lantai);
-            const matchedRoom = allRooms.find(rm => String(rm.id_ruang) === String(item.id_ruang));
+            const matchedRoom = allRooms.find(rm => String(rm.id_ruang ?? rm.id ?? '') === String(item.id_ruang ?? item.ruang_id ?? ''));
             if (matchedRoom && matchedRoom.lantai) return normalizeFloorLabel(matchedRoom.lantai);
 
-            const idStr = String(item.id_ruang || '').trim();
-            const prefixMatch = idStr.match(/^(\d+)\./);
+            const roomText = String(item.ruangan || item.nama_ruangan || item.id_ruang || '').trim();
+            const lantaiMatch = roomText.match(/lantai\s*(\d+)/i);
+            if (lantaiMatch) return `Lantai ${lantaiMatch[1]}`;
+            const prefixMatch = roomText.match(/^(\d+)\./);
             if (prefixMatch) return `Lantai ${prefixMatch[1]}`;
             return 'Lantai 4';
         }
 
         function getRoomDisplayName(item) {
-            const matchedRoom = allRooms.find(rm => String(rm.id_ruang) === String(item.id_ruang));
-            if (matchedRoom && matchedRoom.nama_ruang) return matchedRoom.nama_ruang;
+            if (item.nama_ruangan) return String(item.nama_ruangan).trim();
+            if (item.ruangan) return String(item.ruangan).trim();
+            const matchedRoom = allRooms.find(rm => String(rm.id_ruang ?? rm.id ?? '') === String(item.id_ruang ?? item.ruang_id ?? ''));
+            if (matchedRoom && matchedRoom.nama_ruang) return String(matchedRoom.nama_ruang).trim();
             return item.id_ruang ? `Ruang ${item.id_ruang}` : 'Ruang Rapat';
         }
 
-        function getPemohonNama(item) {
-            const nama = (item.nama_pemohon || item.nama_lengkap || item.nama || '').trim();
-            if (nama) return nama;
-            const email = (item.email_pemohon || '').trim();
-            if (email && email.includes('@')) {
-                return email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-            }
-            return 'Pemohon Terdaftar';
+        function isGenericName(val) {
+            const low = String(val || '').trim().toLowerCase();
+            return !low || low === 'pemohon terdaftar' || low === 'pemohon' || low === 'pengguna' || low === 'user';
         }
 
-        function populateFloorFilter() {
-            const select = document.getElementById('filterFloor');
-            const currentVal = select.value;
-            const customFloors = JSON.parse(localStorage.getItem('smartMeetingCustomFloors') || '[]').map(normalizeFloorLabel);
-            const roomFloors = allRooms.map(r => normalizeFloorLabel(r.lantai));
-            const resvFloors = allReservations.map(r => getRoomFloorLabel(r));
+        function findMatchedUser(item) {
+            const uid = String(item.id_pengguna || item.user_id || '').trim();
+            const email = String(item.email_pemohon || item.email || item.user_email || '').trim().toLowerCase();
+            return (uid && usersById[uid]) || (email && usersByEmail[email]) || null;
+        }
 
-            const uniqueFloors = Array.from(new Set(['Lantai 4', 'Lantai 5', ...customFloors, ...roomFloors, ...resvFloors]))
-                .filter(Boolean)
-                .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+        function getPemohonNama(item) {
+            const matched = findMatchedUser(item);
+            const candidates = [
+                item.nama_pemohon,
+                item.pemohon_nama,
+                item.nama_lengkap,
+                item.nama,
+                matched?.nama_lengkap,
+                matched?.nama
+            ];
 
-            select.innerHTML = `<option value="">Semua Lantai</option>`
-                + uniqueFloors.map(fl => `<option value="${fl}">${fl}</option>`).join('');
+            for (const c of candidates) {
+                const trimmed = String(c || '').trim();
+                if (trimmed && !isGenericName(trimmed)) return trimmed;
+            }
 
-            if (uniqueFloors.includes(currentVal)) select.value = currentVal;
+            const email = String(item.email_pemohon || item.email || matched?.email || '').trim();
+            if (email && email.includes('@')) {
+                return email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+            }
+            return localStorage.getItem('profileName') || 'Pengguna Terdaftar';
+        }
+
+        function getPemohonRoleLabel(item) {
+            const matched = findMatchedUser(item);
+            const rawRole = String(item.role_pemohon || item.role || matched?.role || 'internal').trim().toLowerCase();
+            if (rawRole.includes('admin')) return 'Administrator';
+            if (rawRole.includes('eksternal')) return 'Eksternal ESDM';
+            return 'Internal DEN';
+        }
+
+        function getBookingId(item, idx = 0) {
+            const rawId = item.id_booking || item.kode_booking || item.id_reservasi || item.id_riwayat || item.id;
+            if (rawId !== undefined && rawId !== null && String(rawId).trim() !== '') {
+                return String(rawId).trim();
+            }
+            return `RSV-${String(idx + 1).padStart(3, '0')}`;
+        }
+
+        function getDateValue(item) {
+            const raw = item.tanggal_rapat || item.tanggal || item.tanggal_reservasi || item.created_at || '';
+            return String(raw).slice(0, 10);
+        }
+
+        function getTimeValue(item) {
+            const start = String(item.jam_mulai || item.waktu_mulai || '').slice(0, 5);
+            const end = String(item.jam_selesai || item.waktu_selesai || '').slice(0, 5);
+            if (start && end) return `${start} - ${end}`;
+            return start || end || '-';
         }
 
         function isReservationPassed(item) {
-            const st = (item.status || '').toLowerCase();
+            const st = String(item.status || '').toLowerCase();
             if (st.includes('terlewat') || st.includes('kedaluwarsa') || st.includes('kadaluwarsa') || st.includes('expired')) return true;
-            if (['selesai', 'dibatalkan', 'dihapus'].some(k => st.includes(k))) return false;
-            if (!item.tanggal_rapat) return false;
-            const endTime = item.jam_selesai || '23:59';
-            const dt = new Date(`${item.tanggal_rapat}T${endTime.length === 5 ? endTime : '17:00'}:00`);
+            if (['selesai', 'dibatalkan', 'dihapus', 'log'].some(k => st.includes(k))) return false;
+            const dateStr = getDateValue(item);
+            if (!dateStr) return false;
+            const endTime = String(item.jam_selesai || '23:59').slice(0, 5);
+            const dt = new Date(`${dateStr}T${endTime.length === 5 ? endTime : '17:00'}:00`);
             return !isNaN(dt.getTime()) && dt.getTime() < Date.now();
         }
 
-        // Disamakan dengan status di Panel Administrator
         function getEffectiveStatus(item) {
-            const raw = (item.status || '').trim();
+            const raw = String(item.status || item.status_rekap || item.tipe_log || '').trim();
             const low = raw.toLowerCase();
+            if (low.includes('log')) return 'Log';
             if (low.includes('dihapus') || item.deleted_at) return 'Dihapus';
             if (low.includes('batal') || low.includes('tolak')) return 'Dibatalkan';
             if (low.includes('selesai')) return 'Selesai';
-            if (low.includes('setuju') || low === 'aktif') return 'Disetujui';
-            if (low.includes('menunggu') || low === 'lock') {
+            if (low.includes('setuju') || low === 'aktif' || low === 'approved') return 'Disetujui';
+            if (low.includes('menunggu') || low === 'lock' || low === 'pending') {
                 return isReservationPassed(item) ? 'Terlewat' : 'Menunggu ACC';
             }
             if (isReservationPassed(item)) return 'Terlewat';
@@ -550,20 +565,27 @@
         }
 
         function getKeterangan(item, effStatus) {
-            if (item.keterangan) return item.keterangan;
-            if (item.catatan_admin) return item.catatan_admin;
-            if (item.alasan_batal) return item.alasan_batal;
-            if (effStatus === 'Menunggu ACC') return 'Menunggu ACC administrator (termasuk pengajuan/pembatalan/lock).';
+            const parts = [
+                item.keterangan,
+                item.catatan_admin,
+                item.alasan_batal,
+                item.catatan,
+                item.log_aktivitas
+            ].map(v => String(v || '').trim()).filter(Boolean);
+
+            if (parts.length) return Array.from(new Set(parts)).join(' • ');
+            if (effStatus === 'Menunggu ACC') return 'Menunggu ACC administrator.';
             if (effStatus === 'Disetujui') return 'Disetujui administrator & aktif pada jadwal.';
             if (effStatus === 'Selesai') return 'Jadwal rapat telah selesai dilaksanakan.';
             if (effStatus === 'Terlewat') return 'Jadwal telah terlewat tanpa penyelesaian/ACC.';
-            if (effStatus === 'Dibatalkan') return 'Dibatalkan atau ditolak oleh administrator.';
-            if (effStatus === 'Dihapus') return 'Dihapus/diarsipkan dari daftar aktif (jejak tetap tercatat).';
-            return '-';
+            if (effStatus === 'Dibatalkan') return 'Dibatalkan atau ditolak.';
+            if (effStatus === 'Dihapus') return 'Tercatat sebagai arsip/dihapus dari daftar aktif.';
+            if (effStatus === 'Log') return 'Tercatat pada log aktivitas reservasi.';
+            return 'Tercatat dalam sistem reservasi.';
         }
 
         function getStatusBadge(effStatus) {
-            const st = (effStatus || '').toLowerCase();
+            const st = String(effStatus || '').toLowerCase();
             if (st.includes('setuju')) {
                 return '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">Disetujui</span>';
             }
@@ -574,9 +596,85 @@
                 return '<span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold text-[10px]">Terlewat</span>';
             }
             if (st.includes('batal') || st.includes('dihapus')) {
-                return `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">${effStatus}</span>`;
+                return `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10px]">${escapeHtml(effStatus)}</span>`;
             }
-            return `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">${effStatus || 'Selesai'}</span>`;
+            if (st === 'log') {
+                return '<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">Log</span>';
+            }
+            return `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">${escapeHtml(effStatus || 'Selesai')}</span>`;
+        }
+
+        function collectLocalStorageReservations() {
+            const keys = [
+                'smartMeetingReservations',
+                'smart_meeting_reservations',
+                'reservations',
+                'reservasiList',
+                'riwayatReservasi',
+                'rekapReservasi',
+                'logReservasi'
+            ];
+            const collected = [];
+            keys.forEach(k => {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+                    if (Array.isArray(parsed)) collected.push(...parsed);
+                } catch (_) {}
+            });
+            return collected;
+        }
+
+        async function safeSelectTable(tableName) {
+            try {
+                if (typeof db === 'undefined' || !db) return [];
+                const { data, error } = await db.from(tableName).select('*');
+                if (error) return [];
+                return Array.isArray(data) ? data : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function mergeAndDeduplicateRows(rawLists) {
+            const map = new Map();
+            rawLists.flat().forEach((item, index) => {
+                if (!item || typeof item !== 'object') return;
+                const bookingId = String(item.id_booking || item.kode_booking || item.id_reservasi || item.id_riwayat || item.id || '').trim();
+                const dateVal = getDateValue(item);
+                const timeVal = getTimeValue(item);
+                const roomVal = String(item.id_ruang || item.ruangan || item.nama_ruangan || '').trim().toLowerCase();
+                const agendaVal = String(item.agenda_rapat || item.agenda || item.keperluan || '').trim().toLowerCase();
+                const emailVal = String(item.email_pemohon || item.email || item.nama_pemohon || '').trim().toLowerCase();
+                const statusVal = String(item.status || '').trim().toLowerCase();
+
+                const key = bookingId
+                    ? `id:${bookingId}`
+                    : `slot:${dateVal}|${timeVal}|${roomVal}|${agendaVal}|${emailVal}|${statusVal}|${index}`;
+
+                if (!map.has(key)) {
+                    map.set(key, item);
+                } else {
+                    map.set(key, { ...map.get(key), ...item });
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function populateFloorFilter() {
+            const select = document.getElementById('filterFloor');
+            const currentVal = select.value;
+            const customFloors = JSON.parse(localStorage.getItem('smartMeetingCustomFloors') || '[]').map(normalizeFloorLabel);
+            const roomFloors = allRooms.map(r => normalizeFloorLabel(r.lantai));
+            const rowFloors = allRekapRows.map(r => r._floor);
+
+            const uniqueFloors = Array.from(new Set(['Lantai 4', 'Lantai 5', ...customFloors, ...roomFloors, ...rowFloors]))
+                .filter(Boolean)
+                .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+
+            select.innerHTML = `<option value="">Semua Lantai</option>`
+                + uniqueFloors.map(fl => `<option value="${escapeHtml(fl)}">${escapeHtml(fl)}</option>`).join('');
+
+            if (uniqueFloors.includes(currentVal)) select.value = currentVal;
         }
 
         async function loadRekapData() {
@@ -587,17 +685,57 @@
                 ? savedAvatar
                 : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(savedName) + '&background=FEDD00&color=1A365D';
 
-            try {
-                const [resvRes, roomsRes] = await Promise.all([
-                    db.from('reservasi').select('*').order('tanggal_rapat', { ascending: false }),
-                    db.from('ruang').select('id_ruang, nama_ruang, lantai')
-                ]);
-                if (resvRes.error) throw resvRes.error;
-                allReservations = resvRes.data || [];
-                allRooms = roomsRes.data || [];
-            } catch (err) {
-                console.error('Gagal memuat rekapitulasi:', err);
-            }
+            usersById = {};
+            usersByEmail = {};
+
+            const usersData = await safeSelectTable('pengguna');
+            usersData.forEach(u => {
+                const uid = String(u.id_pengguna ?? u.id ?? '').trim();
+                const mail = String(u.email || '').trim().toLowerCase();
+                if (uid) usersById[uid] = u;
+                if (mail) usersByEmail[mail] = u;
+            });
+
+            allRooms = await safeSelectTable('ruang');
+
+            const [resvDb, rekapDb, riwayatDb, logDb] = await Promise.all([
+                safeSelectTable('reservasi'),
+                safeSelectTable('rekap_reservasi'),
+                safeSelectTable('riwayat_reservasi'),
+                safeSelectTable('log_reservasi')
+            ]);
+
+            const localRows = collectLocalStorageReservations();
+            const merged = mergeAndDeduplicateRows([resvDb, rekapDb, riwayatDb, logDb, localRows]);
+
+            allRekapRows = merged
+                .map((item, idx) => {
+                    const effStatus = getEffectiveStatus(item);
+                    const roomName = getRoomDisplayName(item);
+                    const floorLabel = getRoomFloorLabel(item);
+                    const pemohonNama = getPemohonNama(item);
+                    const roleLabel = getPemohonRoleLabel(item);
+                    const agenda = item.agenda_rapat || item.agenda || item.keperluan || item.judul_rapat || 'Agenda Rapat';
+                    const ket = getKeterangan(item, effStatus);
+                    const bookingId = getBookingId(item, idx);
+                    const dateVal = getDateValue(item);
+                    const timeVal = getTimeValue(item);
+
+                    return {
+                        ...item,
+                        _bookingId: bookingId,
+                        _date: dateVal,
+                        _time: timeVal,
+                        _roomName: roomName,
+                        _floor: floorLabel,
+                        _pemohonNama: pemohonNama,
+                        _roleLabel: roleLabel,
+                        _agenda: agenda,
+                        _ket: ket,
+                        _effStatus: effStatus
+                    };
+                })
+                .sort((a, b) => String(b._date || '').localeCompare(String(a._date || '')));
 
             populateFloorFilter();
             updateSummaryCounts();
@@ -609,14 +747,14 @@
             let pending = 0;
             let closed = 0;
 
-            allReservations.forEach(r => {
-                const st = getEffectiveStatus(r).toLowerCase();
+            allRekapRows.forEach(r => {
+                const st = r._effStatus.toLowerCase();
                 if (st.includes('setuju')) approved++;
                 else if (st.includes('menunggu')) pending++;
                 else closed++;
             });
 
-            document.getElementById('sumTotal').innerText = allReservations.length;
+            document.getElementById('sumTotal').innerText = allRekapRows.length;
             document.getElementById('sumApproved').innerText = approved;
             document.getElementById('sumPending').innerText = pending;
             document.getElementById('sumClosed').innerText = closed;
@@ -625,27 +763,23 @@
         function applyRekapFilters() {
             const q = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
             const floorFilter = (document.getElementById('filterFloor').value || '').trim().toLowerCase();
-            const stFilter = (document.getElementById('filterStatus').value || '').toLowerCase();
+            const stFilter = (document.getElementById('filterStatus').value || '').trim().toLowerCase();
             const dtFilter = document.getElementById('filterDate').value || '';
 
-            filteredReservations = allReservations.filter(r => {
-                const effSt = getEffectiveStatus(r).toLowerCase();
-                const ket = getKeterangan(r, getEffectiveStatus(r)).toLowerCase();
-                const floorLbl = getRoomFloorLabel(r).toLowerCase();
-                const roomName = getRoomDisplayName(r).toLowerCase();
-                const pemohonNama = getPemohonNama(r).toLowerCase();
-
+            filteredRekapRows = allRekapRows.filter(r => {
+                const effStLow = r._effStatus.toLowerCase();
                 const matchText = !q
-                    || String(r.id_ruang || '').toLowerCase().includes(q)
-                    || roomName.includes(q)
-                    || floorLbl.includes(q)
-                    || String(r.agenda_rapat || '').toLowerCase().includes(q)
-                    || pemohonNama.includes(q)
-                    || ket.includes(q);
+                    || r._bookingId.toLowerCase().includes(q)
+                    || r._roomName.toLowerCase().includes(q)
+                    || r._floor.toLowerCase().includes(q)
+                    || r._pemohonNama.toLowerCase().includes(q)
+                    || r._roleLabel.toLowerCase().includes(q)
+                    || r._agenda.toLowerCase().includes(q)
+                    || r._ket.toLowerCase().includes(q);
 
-                const matchFloor = !floorFilter || floorLbl === floorFilter;
-                const matchStatus = !stFilter || effSt === stFilter || effSt.includes(stFilter);
-                const matchDate = !dtFilter || r.tanggal_rapat === dtFilter;
+                const matchFloor = !floorFilter || r._floor.toLowerCase() === floorFilter;
+                const matchStatus = !stFilter || effStLow === stFilter || effStLow.includes(stFilter);
+                const matchDate = !dtFilter || r._date === dtFilter;
                 return matchText && matchFloor && matchStatus && matchDate;
             });
 
@@ -654,434 +788,177 @@
 
         function renderRekapTable() {
             const tbody = document.getElementById('rekapTableBody');
-            if (!filteredReservations.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">Tidak ada data reservasi yang cocok dengan filter.</td></tr>';
+            if (!filteredRekapRows.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">Belum ada data rekapitulasi yang cocok dengan filter.</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = filteredReservations.map((r, idx) => {
-                const id = r.id_reservasi || r.id || '';
-                const effStatus = getEffectiveStatus(r);
-                const ket = getKeterangan(r, effStatus);
-                const floorLabel = getRoomFloorLabel(r);
-                const roomName = getRoomDisplayName(r);
-                const pemohonNama = getPemohonNama(r);
-                const isPending = effStatus === 'Menunggu ACC';
-
-                return `
-                    <tr class="hover:bg-slate-50/70">
-                        <td class="py-3.5 px-4 whitespace-nowrap">
-                            <p class="font-bold text-esdmNavy">${r.tanggal_rapat || '-'}</p>
-                            <p class="text-[11px] text-gray-500">${r.jam_mulai || '-'} - ${r.jam_selesai || '-'}</p>
-                        </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">
-                            <p class="font-bold text-esdmNavy">${roomName}</p>
-                            <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-blue-50 text-esdmBlue text-[10px] font-bold">${floorLabel}</span>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            <p class="font-bold text-esdmNavy">${pemohonNama}</p>
-                            <p class="font-semibold text-esdmDark mt-0.5">${r.agenda_rapat || 'Agenda Rapat'}</p>
-                            <p class="text-[10px] text-esdmBlue mt-0.5"><i class="fa-regular fa-note-sticky mr-1"></i>${ket}</p>
-                        </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap">${getStatusBadge(effStatus)}</td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button type="button" onclick="openDetailModal(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-esdmNavy font-semibold cursor-pointer">
-                                    Detail
-                                </button>
-                                ${isPending ? `
-                                    <button type="button" onclick="changeStatus('${id}', 'Disetujui', 'Disetujui oleh administrator.')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
-                                        ACC
-                                    </button>
-                                    <button type="button" onclick="changeStatus('${id}', 'Dibatalkan', 'Dibatalkan/ditolak oleh administrator.')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold cursor-pointer">
-                                        Tolak
-                                    </button>
-                                ` : `
-                                    <button type="button" onclick="changeStatus('${id}', 'Selesai', 'Ditandai selesai oleh administrator.')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-esdmNavy text-esdmNavy hover:text-white font-semibold cursor-pointer">
-                                        Selesai
-                                    </button>
-                                `}
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            tbody.innerHTML = filteredRekapRows.map(r => `
+                <tr class="hover:bg-slate-50/70 align-top">
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-esdmNavy font-extrabold text-[10px] mb-1">${escapeHtml(r._bookingId)}</span>
+                        <p class="font-bold text-esdmNavy">${escapeHtml(r._date || '-')}</p>
+                        <p class="text-[11px] text-gray-500">${escapeHtml(r._time)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <p class="font-bold text-esdmNavy">${escapeHtml(r._roomName)}</p>
+                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-blue-50 text-esdmBlue text-[10px] font-bold">${escapeHtml(r._floor)}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <p class="font-bold text-esdmNavy">${escapeHtml(r._pemohonNama)}</p>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-gray-600 text-[10px] font-semibold">${escapeHtml(r._roleLabel)}</span>
+                        </div>
+                        <p class="font-semibold text-esdmDark mt-0.5">${escapeHtml(r._agenda)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 text-gray-600 max-w-sm">
+                        <p class="leading-relaxed"><i class="fa-regular fa-note-sticky text-esdmBlue mr-1"></i>${escapeHtml(r._ket)}</p>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        ${getStatusBadge(r._effStatus)}
+                    </td>
+                </tr>
+            `).join('');
         }
 
-        async function changeStatus(id, newStatus, keteranganNote) {
-            if (!id) return;
-            try {
-                const { error } = await db.from('reservasi').update({
-                    status: newStatus,
-                    keterangan: keteranganNote
-                }).eq('id_reservasi', id);
-                if (error) throw error;
-                broadcastRealtimeUpdate('reservasi', { id, status: newStatus, keterangan: keteranganNote });
-                showRekapAlert(`Status reservasi diperbarui menjadi "${newStatus}".`);
-                await loadRekapData();
-            } catch (err) {
-                showRekapAlert('Gagal memperbarui status: ' + err.message, 'error');
-            }
-        }
+        function exportRekapCsvExcel() {
+            const headers = [
+                'ID Booking',
+                'Tanggal',
+                'Waktu',
+                'Ruangan',
+                'Lantai',
+                'Nama Pemohon',
+                'Role Pemohon',
+                'Agenda Rapat',
+                'Keterangan & Jejak',
+                'Status'
+            ];
 
-        function openDetailModal(index) {
-            const item = filteredReservations[index];
-            if (!item) return;
-
-            const effStatus = getEffectiveStatus(item);
-            const ket = getKeterangan(item, effStatus);
-            const floorLabel = getRoomFloorLabel(item);
-            const roomName = getRoomDisplayName(item);
-            const pemohonNama = getPemohonNama(item);
-
-            const container = document.getElementById('detailModalContent');
-            container.innerHTML = `
-                <div class="flex justify-between gap-2 py-1 border-b border-gray-100"><span class="text-gray-400">Ruangan</span><span class="font-bold text-esdmNavy">${roomName} (${floorLabel})</span></div>
-                <div class="flex justify-between gap-2 py-1 border-b border-gray-100"><span class="text-gray-400">Tanggal</span><span class="font-semibold">${item.tanggal_rapat || '-'}</span></div>
-                <div class="flex justify-between gap-2 py-1 border-b border-gray-100"><span class="text-gray-400">Waktu</span><span class="font-semibold">${item.jam_mulai || '-'} - ${item.jam_selesai || '-'}</span></div>
-                <div class="flex justify-between gap-2 py-1 border-b border-gray-100"><span class="text-gray-400">Nama Pemohon</span><span class="font-semibold">${pemohonNama}</span></div>
-                <div class="flex justify-between gap-2 py-1 border-b border-gray-100"><span class="text-gray-400">Status</span><span>${getStatusBadge(effStatus)}</span></div>
-                <div class="pt-1"><span class="text-gray-400 block mb-1">Agenda Rapat</span><p class="p-2.5 rounded-xl bg-slate-50 font-medium">${item.agenda_rapat || '-'}</p></div>
-                <div class="pt-1"><span class="text-gray-400 block mb-1">Keterangan / Catatan</span><p class="p-2.5 rounded-xl bg-blue-50/70 text-esdmNavy font-medium">${ket}</p></div>
-            `;
-
-            const modal = document.getElementById('detailModalBackdrop');
-            lockBackgroundScroll(modal);
-            modal.classList.add('active');
-        }
-
-        function closeDetailModal() {
-            document.getElementById('detailModalBackdrop').classList.remove('active');
-            unlockBackgroundScroll();
-        }
-
-        function sanitizePdfText(str, maxLen = 48) {
-            return String(str || '-')
-                .replace(/[^\x20-\x7E]/g, ' ')
-                .replace(/\\/g, '\\\\')
-                .replace(/\(/g, '\\(')
-                .replace(/\)/g, '\\)')
-                .slice(0, maxLen);
-        }
-
-        function drawEmblemFallbackOnCanvas(ctx, size) {
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, size, size);
-
-            ctx.fillStyle = '#1A365D';
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, size * 0.44, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = '#FEDD00';
-            ctx.lineWidth = size * 0.05;
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.fillStyle = '#FEDD00';
-            ctx.font = `bold ${Math.round(size * 0.22)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('ESDM', size / 2, size * 0.52);
-        }
-
-        async function loadLogoJpegBase64() {
-            const size = 180;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            drawEmblemFallbackOnCanvas(ctx, size);
-
-            const imgEl = document.getElementById('bpsdmLogoImg');
-            const candidateSrc = (imgEl && imgEl.getAttribute('src')) || 'img/logo-esdm.png';
-
-            await new Promise((resolve) => {
-                const probe = new Image();
-                probe.onload = function() {
-                    try {
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.fillRect(0, 0, size, size);
-                        const ratio = Math.min((size * 0.86) / (probe.naturalWidth || size), (size * 0.86) / (probe.naturalHeight || size));
-                        const w = (probe.naturalWidth || size) * ratio;
-                        const h = (probe.naturalHeight || size) * ratio;
-                        ctx.drawImage(probe, (size - w) / 2, (size - h) / 2, w, h);
-                    } catch (_) {
-                        drawEmblemFallbackOnCanvas(ctx, size);
-                    }
-                    resolve();
-                };
-                probe.onerror = () => resolve();
-                probe.src = candidateSrc;
+            const lines = [headers.join(';')];
+            filteredRekapRows.forEach(r => {
+                const row = [
+                    r._bookingId,
+                    r._date || '-',
+                    r._time || '-',
+                    r._roomName,
+                    r._floor,
+                    r._pemohonNama,
+                    r._roleLabel,
+                    r._agenda,
+                    r._ket,
+                    r._effStatus
+                ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+                lines.push(row.join(';'));
             });
 
-            try {
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-                const base64 = dataUrl.split(',')[1];
-                const binary = atob(base64);
-                const bytes = new Uint8Array(binary.length);
-                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-                return { bytes, width: size, height: size };
-            } catch (_) {
-                return null;
-            }
-        }
-
-        function getStatusRecapCounts(rows) {
-            const counts = {
-                'Menunggu ACC': 0,
-                'Disetujui': 0,
-                'Selesai': 0,
-                'Terlewat': 0,
-                'Dibatalkan': 0,
-                'Dihapus': 0
-            };
-            rows.forEach(r => {
-                const st = getEffectiveStatus(r);
-                if (Object.prototype.hasOwnProperty.call(counts, st)) counts[st]++;
-                else counts['Selesai']++;
-            });
-            return counts;
-        }
-
-        function buildPdfBlob(rowsData, logoObj) {
-            const encoder = new TextEncoder();
-            const chunks = [];
-            const offsets = [0];
-            let byteLength = 0;
-
-            function appendString(s) {
-                const b = encoder.encode(s);
-                chunks.push(b);
-                byteLength += b.length;
-            }
-
-            function appendBytes(b) {
-                chunks.push(b);
-                byteLength += b.length;
-            }
-
-            appendString('%PDF-1.4\n');
-
-            const hasLogo = Boolean(logoObj && logoObj.bytes && logoObj.bytes.length > 0);
-            const catalogId = 1;
-            const pagesId = 2;
-            const pageId = 3;
-            const fontRegId = 4;
-            const fontBoldId = 5;
-            const contentId = 6;
-            const logoId = hasLogo ? 7 : null;
-
-            const activeFloor = document.getElementById('filterFloor').value || 'Semua Lantai';
-            const activeStatus = document.getElementById('filterStatus').value || 'Semua Status';
-            const counts = getStatusRecapCounts(rowsData);
-
-            const streamLines = [];
-
-            // Header Banner ESDM / BPSDM
-            streamLines.push('0.102 0.212 0.365 rg');
-            streamLines.push('0 762 595 80 re f');
-            streamLines.push('1 0.867 0 rg');
-            streamLines.push('0 759 595 3 re f');
-
-            if (hasLogo) {
-                streamLines.push('1 1 1 rg');
-                streamLines.push('32 770 62 62 re f');
-                streamLines.push('q 54 54 0 0 36 774 cm /ImLogo Do Q');
-            }
-
-            const textStartX = hasLogo ? 104 : 36;
-            streamLines.push('BT');
-            streamLines.push('/F2 12 Tf');
-            streamLines.push('1 0.867 0 rg');
-            streamLines.push(`${textStartX} 816 Td (BADAN PENGEMBANGAN SUMBER DAYA MANUSIA ESDM) Tj`);
-            streamLines.push('/F2 10.5 Tf');
-            streamLines.push('1 1 1 rg');
-            streamLines.push('0 -15 Td (REKAPITULASI LENGKAP RESERVASI RUANG RAPAT - SMART MEETING) Tj');
-            streamLines.push('/F1 8 Tf');
-            streamLines.push('0 -14 Td (' + sanitizePdfText(`Filter: ${activeFloor} | Status: ${activeStatus} | Total: ${rowsData.length} data | Dicetak: ` + new Date().toLocaleString('id-ID'), 95) + ') Tj');
-            streamLines.push('ET');
-
-            // Ringkasan semua status (ada bekas / rekap semua status)
-            const summaryStr = sanitizePdfText(
-                `Rekap Status -> Menunggu ACC: ${counts['Menunggu ACC']} | Disetujui: ${counts['Disetujui']} | Selesai: ${counts['Selesai']} | Terlewat: ${counts['Terlewat']} | Dibatalkan: ${counts['Dibatalkan']} | Dihapus: ${counts['Dihapus']}`,
-                115
-            );
-            streamLines.push('0.945 0.961 0.976 rg');
-            streamLines.push('32 730 531 20 re f');
-            streamLines.push('0.102 0.212 0.365 rg');
-            streamLines.push(`BT /F2 7.5 Tf 38 737 Td (${summaryStr}) Tj ET`);
-
-            // Header Tabel
-            let y = 712;
-            streamLines.push('0.102 0.212 0.365 rg');
-            streamLines.push('32 ' + (y - 4) + ' 531 18 re f');
-            streamLines.push('1 1 1 rg');
-            streamLines.push('BT /F2 8 Tf');
-            streamLines.push(`36 ${y} Td (No) Tj`);
-            streamLines.push(`24 0 Td (Tanggal & Jam) Tj`);
-            streamLines.push(`92 0 Td (Ruang & Lantai) Tj`);
-            streamLines.push(`98 0 Td (Nama Pemohon, Agenda & Ket.) Tj`);
-            streamLines.push(`212 0 Td (Status) Tj`);
-            streamLines.push('ET');
-            y -= 20;
-
-            const rowHeight = 26;
-            const maxRows = Math.min(rowsData.length, 24);
-
-            for (let i = 0; i < maxRows; i++) {
-                if (y < 48) break;
-                const r = rowsData[i];
-                const effSt = getEffectiveStatus(r);
-                const ket = getKeterangan(r, effSt);
-                const namaPemohon = getPemohonNama(r);
-                const ruangNama = getRoomDisplayName(r);
-                const lantaiLbl = getRoomFloorLabel(r);
-
-                if (i % 2 === 1) {
-                    streamLines.push('0.973 0.980 0.988 rg');
-                    streamLines.push(`32 ${y - 6} 531 ${rowHeight} re f`);
-                }
-
-                streamLines.push('0.85 0.88 0.92 RG 0.5 w');
-                streamLines.push(`32 ${y - 6} m 563 ${y - 6} l S`);
-
-                const line1 = sanitizePdfText(`${namaPemohon} - ${r.agenda_rapat || 'Agenda Rapat'}`, 52);
-                const line2 = sanitizePdfText(`Ket: ${ket}`, 56);
-                const tglStr = sanitizePdfText(r.tanggal_rapat || '-', 16);
-                const jamStr = sanitizePdfText(`${r.jam_mulai || '-'} - ${r.jam_selesai || '-'}`, 16);
-                const ruangStr = sanitizePdfText(ruangNama, 18);
-                const lantaiStr = sanitizePdfText(lantaiLbl, 16);
-                const statusStr = sanitizePdfText(effSt, 16);
-
-                streamLines.push('0.118 0.161 0.231 rg');
-                streamLines.push('BT /F1 7.5 Tf');
-                streamLines.push(`36 ${y + 6} Td (${i + 1}) Tj`);
-                streamLines.push(`24 0 Td (${tglStr}) Tj`);
-                streamLines.push(`92 0 Td (${ruangStr}) Tj`);
-                streamLines.push(`98 0 Td (${line1}) Tj`);
-                streamLines.push(`212 0 Td (${statusStr}) Tj`);
-                streamLines.push('ET');
-
-                streamLines.push('0.35 0.40 0.48 rg');
-                streamLines.push('BT /F1 6.8 Tf');
-                streamLines.push(`60 ${y - 3} Td (${jamStr}) Tj`);
-                streamLines.push(`92 0 Td (${lantaiStr}) Tj`);
-                streamLines.push(`98 0 Td (${line2}) Tj`);
-                streamLines.push('ET');
-
-                y -= rowHeight;
-            }
-
-            if (rowsData.length === 0) {
-                streamLines.push('0.45 0.48 0.52 rg');
-                streamLines.push('BT /F1 8.5 Tf 180 675 Td (Belum ada data reservasi pada filter terpilih.) Tj ET');
-            } else if (rowsData.length > maxRows) {
-                streamLines.push('0.35 0.40 0.48 rg');
-                streamLines.push(`BT /F1 7.5 Tf 36 ${Math.max(30, y)} Td (Menampilkan ${maxRows} dari ${rowsData.length} baris rekapitulasi terfilter.) Tj ET`);
-            }
-
-            const streamBody = streamLines.join('\n') + '\n';
-            const streamBytes = encoder.encode(streamBody);
-
-            function startObj(id) {
-                offsets[id] = byteLength;
-                appendString(`${id} 0 obj\n`);
-            }
-
-            function endObj() {
-                appendString('endobj\n');
-            }
-
-            startObj(catalogId);
-            appendString(`<< /Type /Catalog /Pages ${pagesId} 0 R >>\n`);
-            endObj();
-
-            startObj(pagesId);
-            appendString(`<< /Type /Pages /Kids [${pageId} 0 R] /Count 1 >>\n`);
-            endObj();
-
-            startObj(pageId);
-            const xobjPart = hasLogo ? `/XObject << /ImLogo ${logoId} 0 R >>` : '';
-            appendString(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R >> ${xobjPart} >> /Contents ${contentId} 0 R >>\n`);
-            endObj();
-
-            startObj(fontRegId);
-            appendString('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\n');
-            endObj();
-
-            startObj(fontBoldId);
-            appendString('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\n');
-            endObj();
-
-            startObj(contentId);
-            appendString(`<< /Length ${streamBytes.length} >>\nstream\n`);
-            appendBytes(streamBytes);
-            appendString('endstream\n');
-            endObj();
-
-            if (hasLogo) {
-                startObj(logoId);
-                appendString(`<< /Type /XObject /Subtype /Image /Width ${logoObj.width} /Height ${logoObj.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoObj.bytes.length} >>\nstream\n`);
-                appendBytes(logoObj.bytes);
-                appendString('\nendstream\n');
-                endObj();
-            }
-
-            const xrefPos = byteLength;
-            const objCount = hasLogo ? 7 : 6;
-            appendString(`xref\n0 ${objCount + 1}\n`);
-            appendString('0000000000 65535 f \n');
-            for (let i = 1; i <= objCount; i++) {
-                appendString(`${String(offsets[i] || 0).padStart(10, '0')} 00000 n \n`);
-            }
-
-            appendString(`trailer\n<< /Size ${objCount + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-
-            return new Blob(chunks, { type: 'application/pdf' });
-        }
-
-        async function exportRekapPdf() {
-            const logoObj = await loadLogoJpegBase64();
-            const pdfBlob = buildPdfBlob(filteredReservations, logoObj);
-            const url = URL.createObjectURL(pdfBlob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `rekapitulasi-bpsdm-esdm-${new Date().toISOString().slice(0, 10)}.pdf`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showRekapAlert('File PDF rekapitulasi BPSDM ESDM berhasil diunduh.');
-        }
-
-        function exportRekapCsv() {
-            const headers = ['Tanggal', 'Jam Mulai', 'Jam Selesai', 'Ruang', 'Lantai', 'Nama Pemohon', 'Agenda', 'Status', 'Keterangan'];
-            const rows = filteredReservations.map(r => {
-                const effSt = getEffectiveStatus(r);
-                const ket = getKeterangan(r, effSt);
-                const floorLbl = getRoomFloorLabel(r);
-                const pemohonNama = getPemohonNama(r);
-                return [
-                    r.tanggal_rapat || '',
-                    r.jam_mulai || '',
-                    r.jam_selesai || '',
-                    `"${getRoomDisplayName(r).replace(/"/g, '""')}"`,
-                    `"${floorLbl.replace(/"/g, '""')}"`,
-                    `"${pemohonNama.replace(/"/g, '""')}"`,
-                    `"${String(r.agenda_rapat || '').replace(/"/g, '""')}"`,
-                    `"${effSt.replace(/"/g, '""')}"`,
-                    `"${String(ket).replace(/"/g, '""')}"`
-                ].join(',');
-            });
-
-            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const csvExcelContent = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csvExcelContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = `rekapitulasi-smart-meeting-${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
+            showRekapAlert('File CSV / Excel rekapitulasi berhasil diunduh.');
+        }
+
+        function exportRekapPdf() {
+            const logoSrc = new URL(document.getElementById('bpsdmLogoImg')?.getAttribute('src') || 'img/logo-esdm.png', window.location.href).href;
+            const printedAt = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+            const activeFloor = document.getElementById('filterFloor').value || 'Semua Lantai';
+            const activeStatus = document.getElementById('filterStatus').value || 'Semua Status';
+
+            const rowsHtml = filteredRekapRows.map((r, idx) => `
+                <tr>
+                    <td style="text-align:center;">${idx + 1}</td>
+                    <td><strong>${escapeHtml(r._bookingId)}</strong><br><span style="color:#475569;font-size:10px;">${escapeHtml(r._date || '-')} • ${escapeHtml(r._time)}</span></td>
+                    <td><strong>${escapeHtml(r._roomName)}</strong><br><span style="color:#1e3a8a;font-size:10px;">${escapeHtml(r._floor)}</span></td>
+                    <td><strong>${escapeHtml(r._pemohonNama)}</strong> <span style="color:#64748b;font-size:10px;">(${escapeHtml(r._roleLabel)})</span><br><span>${escapeHtml(r._agenda)}</span></td>
+                    <td>${escapeHtml(r._ket)}</td>
+                    <td><strong>${escapeHtml(r._effStatus)}</strong></td>
+                </tr>
+            `).join('');
+
+            const win = window.open('', '_blank', 'width=1080,height=740');
+            if (!win) {
+                window.print();
+                return;
+            }
+
+            win.document.write(`
+                <!DOCTYPE html>
+                <html lang="id">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Rekapitulasi Reservasi - BPSDM ESDM</title>
+                    <style>
+                        @page { size: A4 landscape; margin: 12mm; }
+                        body { font-family: 'Inter', Arial, sans-serif; color: #1e293b; margin: 0; font-size: 11px; }
+                        .kop { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #1a365d; padding-bottom: 10px; margin-bottom: 12px; }
+                        .kop-left { display: flex; align-items: center; gap: 12px; }
+                        .kop-left img { width: 52px; height: 52px; object-fit: contain; }
+                        .kop-title { font-size: 14px; font-weight: 800; color: #1a365d; margin: 0; text-transform: uppercase; }
+                        .kop-sub { font-size: 11px; color: #475569; margin: 2px 0 0; }
+                        .kop-right { text-align: right; font-size: 10px; color: #475569; }
+                        .info-bar { display: flex; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 12px; margin-bottom: 12px; font-size: 10px; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th { background: #1a365d; color: #ffffff; text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; border: 1px solid #1a365d; }
+                        td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+                        tr:nth-child(even) td { background: #f8fafc; }
+                        .footer { margin-top: 10px; font-size: 10px; color: #64748b; display: flex; justify-content: space-between; }
+                    </style>
+                </head>
+                <body>
+                    <div class="kop">
+                        <div class="kop-left">
+                            <img src="${escapeHtml(logoSrc)}" alt="Logo BPSDM ESDM">
+                            <div>
+                                <p class="kop-title">Badan Pengembangan Sumber Daya Manusia ESDM</p>
+                                <p class="kop-sub">Smart Meeting — Rekapitulasi Lengkap Reservasi & Riwayat Rapat</p>
+                            </div>
+                        </div>
+                        <div class="kop-right">
+                            <div><strong>Arsip Rekapitulasi (Read-Only)</strong></div>
+                            <div>Dicetak: ${escapeHtml(printedAt)}</div>
+                        </div>
+                    </div>
+
+                    <div class="info-bar">
+                        <span><strong>Total Baris:</strong> ${filteredRekapRows.length} data</span>
+                        <span><strong>Lantai:</strong> ${escapeHtml(activeFloor)} • <strong>Status:</strong> ${escapeHtml(activeStatus)}</span>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:32px;text-align:center;">No</th>
+                                <th style="width:125px;">ID Booking & Waktu</th>
+                                <th style="width:125px;">Ruangan & Lantai</th>
+                                <th>Pemohon, Role & Agenda</th>
+                                <th>Keterangan & Jejak</th>
+                                <th style="width:95px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml || '<tr><td colspan="6" style="text-align:center;padding:16px;">Tidak ada data rekapitulasi.</td></tr>'}
+                        </tbody>
+                    </table>
+
+                    <div class="footer">
+                        <span>Smart Meeting BPSDM ESDM</span>
+                        <span>© 2026 Badan Pengembangan Sumber Daya Manusia ESDM</span>
+                    </div>
+
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() { window.print(); }, 250);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
         }
 
         function handleLogout() {
@@ -1092,18 +969,10 @@
             setTimeout(() => { window.location.href = 'index.html'; }, 180);
         }
 
-        ensureModalAtBodyRoot();
         applySavedSidebarState(true);
-
         window.addEventListener('resize', () => applySavedSidebarState(true));
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.getElementById('detailModalBackdrop').classList.contains('active')) {
-                closeDetailModal();
-            }
-        });
 
         document.addEventListener('DOMContentLoaded', async () => {
-            ensureModalAtBodyRoot();
             applySavedSidebarState(true);
             setupSmoothNavigation();
             updateLiveClock();
@@ -1111,7 +980,9 @@
             await loadRekapData();
 
             window.addEventListener('storage', (e) => {
-                if (e.key === 'smartMeetingRealtimeSync') loadRekapData();
+                if (e.key === 'smartMeetingRealtimeSync' || e.key === 'smartMeetingReservations' || e.key === 'reservations') {
+                    loadRekapData();
+                }
             });
         });
     </script>

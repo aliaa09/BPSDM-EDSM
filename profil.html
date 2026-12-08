@@ -258,11 +258,18 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor WhatsApp / Telepon <span class="text-red-500">*</span></label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-emerald-600 text-xs">
-                                    <i class="fa-brands fa-whatsapp text-sm"></i>
-                                </span>
-                                <input type="tel" id="inputProfilePhone" required placeholder="0812xxxxxxxx" class="w-full bg-slate-50 border border-gray-200 rounded-xl pl-9 pr-3.5 py-2.5 text-xs focus:outline-none focus:border-esdmNavy focus:bg-white transition-colors">
+                            <div class="flex items-stretch rounded-xl border border-gray-200 bg-slate-50 focus-within:border-esdmNavy focus-within:bg-white overflow-hidden transition-colors">
+                                <select id="inputProfileDialCode" aria-label="Kode Negara" class="bg-slate-100/90 text-esdmNavy font-bold text-xs px-2.5 py-2.5 border-r border-gray-200 focus:outline-none cursor-pointer shrink-0">
+                                    <option value="+62">ID +62</option>
+                                    <option value="+65">SG +65</option>
+                                    <option value="+60">MY +60</option>
+                                    <option value="+81">JP +81</option>
+                                    <option value="+82">KR +82</option>
+                                    <option value="+61">AU +61</option>
+                                    <option value="+1">US +1</option>
+                                    <option value="+44">GB +44</option>
+                                </select>
+                                <input type="tel" id="inputProfilePhone" required placeholder="812xxxxxxxxxx" oninput="this.value = this.value.replace(/\D+/g, '')" class="w-full bg-transparent px-3.5 py-2.5 text-xs focus:outline-none">
                             </div>
                         </div>
 
@@ -348,9 +355,41 @@
 
     <script>
         const SIDEBAR_COLLAPSED_KEY = 'sidebarDesktopCollapsed';
+        const DIAL_CODES = ['+62', '+65', '+60', '+81', '+82', '+61', '+1', '+44'];
 
         let tempAvatarData = null;
         let isRefreshingFromBack = false;
+
+        function parsePhoneParts(rawPhone) {
+            const trimmed = String(rawPhone || '').trim();
+            if (!trimmed) return { dialCode: '+62', localNumber: '' };
+
+            const digits = trimmed.replace(/\D+/g, '');
+            if (!digits) return { dialCode: '+62', localNumber: '' };
+
+            if (trimmed.startsWith('+')) {
+                for (const code of DIAL_CODES) {
+                    const codeDigits = code.slice(1);
+                    if (digits.startsWith(codeDigits)) {
+                        return { dialCode: code, localNumber: digits.slice(codeDigits.length) };
+                    }
+                }
+            }
+
+            if (digits.startsWith('62') && digits.length > 5) {
+                return { dialCode: '+62', localNumber: digits.slice(2) };
+            }
+            if (digits.startsWith('0')) {
+                return { dialCode: '+62', localNumber: digits.slice(1) };
+            }
+            return { dialCode: '+62', localNumber: digits };
+        }
+
+        function composePhoneNumber(dialCode, localNumber) {
+            const cleanCode = DIAL_CODES.includes(dialCode) ? dialCode : '+62';
+            const cleanLocal = String(localNumber || '').replace(/\D+/g, '').replace(/^0+/, '');
+            return cleanLocal ? `${cleanCode}${cleanLocal}` : '';
+        }
 
         function applySavedSidebarState(instant = false) {
             const sidebar = document.getElementById('leftSidebar');
@@ -477,7 +516,6 @@
             }
         });
 
-        // Memulihkan tampilan dan memuat ulang data saat halaman ditampilkan kembali
         async function refreshActivePageView() {
             document.body.classList.remove('page-leaving');
             document.body.classList.add('page-ready');
@@ -511,7 +549,6 @@
             applySavedSidebarState(true);
         });
 
-        // Memastikan halaman dari BFCache dimuat ulang dengan kondisi terbaru
         window.addEventListener('pageshow', async (event) => {
             if (event.persisted && !isRefreshingFromBack) {
                 isRefreshingFromBack = true;
@@ -541,18 +578,21 @@
                 return;
             }
 
+            const emailKey = savedEmail.toLowerCase();
+            const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
+
             let rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
             let role = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator') ? 'administrator' : rawRole;
             let savedName = localStorage.getItem('profileName') || 'Pengguna';
             let savedUnit = localStorage.getItem('profileUnit') || (role === 'eksternal' ? 'Instansi Eksternal ESDM' : 'Sekretariat DEN');
-            let savedPhone = localStorage.getItem('profilePhone') || '';
+            let rawPhone = localPhones[emailKey] || localStorage.getItem('profilePhone') || '';
             let savedAvatar = localStorage.getItem('customAvatar') || localStorage.getItem('profilePicture');
 
             try {
                 if (typeof db !== 'undefined' && db) {
                     const { data: userRecord, error } = await db
                         .from('pengguna')
-                        .select('id_pengguna, nama_lengkap, nama, email, role, unit_kerja, foto_profil, avatar')
+                        .select('*')
                         .ilike('email', savedEmail)
                         .maybeSingle();
 
@@ -561,12 +601,21 @@
                         const dbRole = (userRecord.role || role).toLowerCase();
                         role = (dbRole === 'admin' || dbRole === 'admin_rt' || dbRole === 'administrator') ? 'administrator' : dbRole;
                         savedUnit = role === 'administrator' ? '' : (userRecord.unit_kerja || savedUnit);
+                        const dbPhone = userRecord.no_wa || userRecord.no_telepon || userRecord.no_telp || userRecord.whatsapp || userRecord.phone || '';
+                        if (dbPhone) rawPhone = dbPhone;
                         savedAvatar = userRecord.foto_profil || userRecord.avatar || savedAvatar;
 
                         localStorage.setItem('userId', userRecord.id_pengguna || '');
                         localStorage.setItem('profileName', savedName);
                         localStorage.setItem('userRole', role);
                         localStorage.setItem('profileUnit', savedUnit);
+                        if (rawPhone) {
+                            const parts = parsePhoneParts(rawPhone);
+                            const fullPhone = composePhoneNumber(parts.dialCode, parts.localNumber);
+                            localStorage.setItem('profilePhone', fullPhone);
+                            localPhones[emailKey] = fullPhone;
+                            localStorage.setItem('smartMeetingUserPhones', JSON.stringify(localPhones));
+                        }
                         if (savedAvatar) localStorage.setItem('customAvatar', savedAvatar);
                     }
                 }
@@ -574,6 +623,7 @@
                 console.warn('Memuat data profil dari cache lokal:', err);
             }
 
+            const phoneParts = parsePhoneParts(rawPhone);
             const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=FEDD00&color=1A365D";
             const avatarSrc = (savedAvatar && savedAvatar !== 'none') ? savedAvatar : defaultAvatarUrl;
 
@@ -585,7 +635,8 @@
 
             document.getElementById('inputProfileName').value = savedName;
             document.getElementById('inputProfileEmail').value = savedEmail;
-            document.getElementById('inputProfilePhone').value = savedPhone;
+            document.getElementById('inputProfileDialCode').value = phoneParts.dialCode;
+            document.getElementById('inputProfilePhone').value = phoneParts.localNumber;
             document.getElementById('inputProfileUnit').value = savedUnit;
 
             const portalBadge = document.getElementById('portalBadge');
@@ -655,7 +706,9 @@
 
             const name = document.getElementById('inputProfileName').value.trim();
             const email = document.getElementById('inputProfileEmail').value.trim();
-            const phone = document.getElementById('inputProfilePhone').value.trim();
+            const dialCode = document.getElementById('inputProfileDialCode').value;
+            const localPhone = document.getElementById('inputProfilePhone').value.trim();
+            const phone = composePhoneNumber(dialCode, localPhone);
             const unit = isAdmin ? '' : document.getElementById('inputProfileUnit').value.trim();
 
             if (!name || !email || !phone || (!isAdmin && !unit)) {
@@ -670,6 +723,7 @@
                 const updateFields = {
                     nama_lengkap: name,
                     nama: name,
+                    no_wa: phone,
                     no_telepon: phone,
                     unit_kerja: isAdmin ? null : unit
                 };
@@ -684,10 +738,10 @@
                     .update(updateFields)
                     .ilike('email', email);
 
-                // Fallback jika kolom no_telepon belum ada di tabel pengguna
-                if (error && /no_telepon/i.test(error.message || '')) {
+                if (error && /(no_wa|no_telepon)/i.test(error.message || '')) {
                     const fallbackFields = { ...updateFields };
-                    delete fallbackFields.no_telepon;
+                    if (/no_wa/i.test(error.message || '')) delete fallbackFields.no_wa;
+                    if (/no_telepon/i.test(error.message || '')) delete fallbackFields.no_telepon;
                     const retry = await db
                         .from('pengguna')
                         .update(fallbackFields)
@@ -697,12 +751,25 @@
 
                 if (error) throw error;
 
+                const emailKey = email.toLowerCase();
+                const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
+                localPhones[emailKey] = phone;
+                localStorage.setItem('smartMeetingUserPhones', JSON.stringify(localPhones));
+
                 localStorage.setItem('profileName', name);
                 localStorage.setItem('profilePhone', phone);
                 localStorage.setItem('profileUnit', unit);
                 if (tempAvatarData) {
                     localStorage.setItem('customAvatar', tempAvatarData);
                 }
+
+                const syncPayload = {
+                    entity: 'pengguna',
+                    payload: { email: emailKey, nama_lengkap: name, no_wa: phone },
+                    updatedAt: new Date().toISOString()
+                };
+                localStorage.setItem('smartMeetingRealtimeSync', JSON.stringify(syncPayload));
+                window.dispatchEvent(new CustomEvent('smart-meeting-sync', { detail: syncPayload }));
 
                 document.getElementById('userNameSidebar').innerText = name;
                 document.getElementById('profileNameBig').innerText = name;

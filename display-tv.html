@@ -109,7 +109,7 @@
                 </div>
             </div>
             <div class="text-right">
-                <p id="tvClockDate" class="text-[11px] font-bold text-white leading-none">Selasa, 08/12/2026</p>
+                <p id="tvClockDate" class="text-[11px] font-bold text-white leading-none">Rabu, 09/12/2026</p>
                 <p id="activeViewPill" class="text-[9px] text-esdmYellow/90 font-semibold mt-0.5 truncate max-w-[130px]">Lantai 4 &amp; 5</p>
             </div>
         </div>
@@ -209,6 +209,18 @@
             return String(timeVal || '').slice(0, 5).replace(':', '.');
         }
 
+        function getAgendaText(resv) {
+            const val = resv.agenda_rapat || resv.agenda || resv.keperluan || resv.deskripsi_agenda || resv.deskripsi || '';
+            const trimmed = String(val || '').trim();
+            return trimmed || 'Agenda Rapat';
+        }
+
+        function getRequesterText(resv) {
+            const nama = resv.nama_pemohon || resv.nama_lengkap || resv.nama || resv.email_pemohon || '-';
+            const unit = resv.unit_kerja || resv.instansi || '';
+            return unit ? `${nama} • ${unit}` : String(nama);
+        }
+
         function getTodayStr() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -293,10 +305,10 @@
             if (rawStatus === 'lock' || rawStatus.includes('lock')) {
                 return {
                     label: 'Lock',
-                    badgeClass: 'bg-white/85 text-amber-800 border border-amber-200',
+                    badgeClass: 'bg-white/90 text-amber-800 border border-amber-200',
                     cardClass: 'bg-[#FEF6DF] border-[#F4DDA0] text-esdmDark',
-                    iconHtml: '<span class="w-4 h-4 rounded-full bg-amber-400/25 text-amber-700 inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-lock text-[8px]"></i></span>',
-                    subIconHtml: '<i class="fa-solid fa-lock text-amber-600/80 text-[8px]"></i>'
+                    iconHtml: '<span class="w-5 h-5 rounded-full bg-amber-400/25 text-amber-700 inline-flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-lock text-[10px]"></i></span>',
+                    subIconHtml: '<i class="fa-solid fa-lock text-amber-600/80 text-[10px]"></i>'
                 };
             }
             if (rawStatus.includes('selesai') || nowMin > endMin) {
@@ -304,8 +316,8 @@
                     label: 'Selesai',
                     badgeClass: 'bg-white/90 text-slate-700 border border-slate-200',
                     cardClass: 'bg-[#EEF1F5] border-[#D8DFE8] text-slate-700',
-                    iconHtml: '<span class="w-4 h-4 rounded-full bg-slate-500 text-white inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[8px]"></i></span>',
-                    subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[8px]"></i>'
+                    iconHtml: '<span class="w-5 h-5 rounded-full bg-slate-500 text-white inline-flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-check text-[10px]"></i></span>',
+                    subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[10px]"></i>'
                 };
             }
             if (rawStatus.includes('berlangsung') || (nowMin >= startMin && nowMin <= endMin && (rawStatus.includes('setuju') || rawStatus === 'aktif'))) {
@@ -313,16 +325,16 @@
                     label: 'Berlangsung',
                     badgeClass: 'bg-[#DCEAFE] text-[#1D4ED8] border border-[#BFDBFE]',
                     cardClass: 'bg-[#EBF3FF] border-[#C8DDFD] text-esdmDark',
-                    iconHtml: '<span class="w-3.5 h-3.5 rounded-full bg-[#2563EB] inline-block shrink-0 mt-0.5"></span>',
-                    subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[8px]"></i>'
+                    iconHtml: '<span class="w-4 h-4 rounded-full bg-[#2563EB] inline-block shrink-0 mt-0.5"></span>',
+                    subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[10px]"></i>'
                 };
             }
             return {
                 label: 'Terkonfirmasi',
                 badgeClass: 'bg-white/90 text-emerald-800 border border-emerald-200',
                 cardClass: 'bg-[#E9F8EE] border-[#C2EBD0] text-esdmDark',
-                iconHtml: '<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white inline-flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[8px]"></i></span>',
-                subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[8px]"></i>'
+                iconHtml: '<span class="w-5 h-5 rounded-full bg-[#16A34A] text-white inline-flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-check text-[10px]"></i></span>',
+                subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[10px]"></i>'
             };
         }
 
@@ -333,7 +345,7 @@
             if (!mainEl || !theadEl || !rows.length) return;
 
             const availableBodyHeight = Math.max(250, mainEl.clientHeight - 6 - theadEl.clientHeight);
-            const perRowPx = Math.max(20, Math.floor(availableBodyHeight / rows.length));
+            const perRowPx = Math.max(22, Math.floor(availableBodyHeight / rows.length));
 
             rows.forEach(tr => {
                 tr.style.height = `${perRowPx}px`;
@@ -380,7 +392,6 @@
                     r.tanggal_rapat === todayStr && !isCancelledStatus(r.status)
                 );
 
-                // Petakan tiap reservasi ke slot mulai & hitung rowspan (kelipatan 30 menit)
                 const slotCount = TIME_SLOTS.length;
                 const cellPlan = Array.from({ length: slotCount }, () =>
                     rooms.map(() => ({ skip: false, rowspan: 1, resv: null }))
@@ -440,23 +451,25 @@
                         const meta = resolveStatusMeta(plan.resv);
                         const startFmt = formatDotTime(plan.resv.jam_mulai);
                         const endFmt = formatDotTime(plan.resv.jam_selesai);
+                        const agendaText = getAgendaText(plan.resv);
+                        const requesterText = getRequesterText(plan.resv);
 
                         return `
                             <td ${rowSpanAttr} class="px-2 py-0.5 border-r border-slate-200/75 last:border-r-0 align-middle bg-white">
-                                <div class="w-full h-full px-3 py-1.5 rounded-xl border ${meta.cardClass} flex items-center justify-between gap-2 min-w-0">
-                                    <div class="flex items-start gap-2 min-w-0 flex-1">
+                                <div class="w-full h-full px-3.5 py-2 rounded-xl border ${meta.cardClass} flex items-start justify-between gap-3 min-w-0">
+                                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
                                         ${meta.iconHtml}
                                         <div class="min-w-0">
-                                            <p class="font-bold text-[11px] leading-snug line-clamp-2">${plan.resv.agenda_rapat || 'Agenda Rapat'}</p>
-                                            <p class="text-[10px] text-slate-600 leading-tight mt-0.5 flex items-center gap-1 truncate">
+                                            <p class="font-extrabold text-xs sm:text-sm leading-snug line-clamp-2">${agendaText}</p>
+                                            <p class="text-[11px] font-medium text-slate-600 leading-tight mt-1 flex items-center gap-1.5 truncate">
                                                 ${meta.subIconHtml}
-                                                <span class="truncate">${plan.resv.nama_pemohon || plan.resv.email_pemohon || '-'}</span>
+                                                <span class="truncate">${requesterText}</span>
                                             </p>
                                         </div>
                                     </div>
-                                    <div class="text-right shrink-0 self-start">
-                                        <span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold leading-tight ${meta.badgeClass}">${meta.label}</span>
-                                        <p class="text-[9px] font-semibold text-slate-600 leading-tight mt-1 tabular-clock">${startFmt} - ${endFmt}</p>
+                                    <div class="text-right shrink-0 flex flex-col items-end justify-between gap-1.5">
+                                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold leading-tight ${meta.badgeClass}">${meta.label}</span>
+                                        <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-tight tabular-clock whitespace-nowrap">${startFmt} - ${endFmt}</p>
                                     </div>
                                 </div>
                             </td>
@@ -465,7 +478,7 @@
 
                     return `
                         <tr class="${isCurrentHalfHour ? 'bg-esdmYellow/10' : ''}">
-                            <td class="${isCurrentHalfHour ? 'bg-amber-50' : 'bg-[#F8FAFC]'} px-3 py-0.5 border-r border-slate-200/80 font-semibold text-[10px] text-slate-700 tabular-clock whitespace-nowrap text-center align-middle">
+                            <td class="${isCurrentHalfHour ? 'bg-amber-50' : 'bg-[#F8FAFC]'} px-3 py-0.5 border-r border-slate-200/80 font-semibold text-[11px] text-slate-700 tabular-clock whitespace-nowrap text-center align-middle">
                                 ${startStr} - ${endStr}
                             </td>
                             ${cellsHtml}
@@ -544,11 +557,14 @@
             });
 
             window.addEventListener('smart-meeting-sync', () => loadTvData(true));
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) loadTvData(true);
+            });
             window.addEventListener('resize', () => fitTableToScreenHeight());
 
             setInterval(() => {
                 loadTvData(true);
-            }, 15000);
+            }, 10000);
         }
 
         document.addEventListener('DOMContentLoaded', async () => {

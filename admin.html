@@ -100,7 +100,6 @@
             pointer-events: auto;
         }
 
-        /* Pop-up selalu di tengah layar dengan overlay penuh dan scroll internal rapi */
         .popup-overlay {
             position: fixed !important;
             inset: 0 !important;
@@ -311,6 +310,57 @@
 
             <!-- TAB 1: MENUNGGU ACC -->
             <section id="panel-acc" class="space-y-6">
+                <!-- PENGATURAN PIC / ADMIN YANG MENG-ACC (UNTUK KONTAK PEMOHON DI TIKET) -->
+                <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-esdmNavy">
+                                <i class="fa-solid fa-user-shield text-esdmYellow mr-1.5"></i> PIC / Admin ACC (Nomor WA yang Dihubungi Pemohon)
+                            </h3>
+                            <p class="text-[11px] text-gray-500">
+                                Pilih akun admin dari daftar (otomatis mengisi nama & nomor WA jika tersedia) atau isi manual dengan nama PIC/Admin. Nomor ini dipakai untuk tombol WA di tiket pemohon.
+                            </p>
+                        </div>
+                        <span id="activePicSummary" class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold shrink-0">
+                            Aktif: --
+                        </span>
+                    </div>
+
+                    <div id="picNoWaNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0"></i>
+                        <span id="picNoWaNoticeText">Akun admin ini belum memiliki nomor WhatsApp. Silakan isi nomor WA di kolom sebelah atau lengkapi di menu Manajemen Pengguna.</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1 items-end">
+                        <div class="md:col-span-4">
+                            <label class="block font-semibold text-gray-700 mb-1">Pilih dari Akun Admin</label>
+                            <select id="picPresetSelect" onchange="applyPicPresetFromSelect()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs">
+                                <option value="">-- Pilih akun admin atau isi manual --</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label class="block font-semibold text-gray-700 mb-1">Nama PIC / Admin ACC</label>
+                            <input type="text" id="picApproverNameInput" oninput="clearPicNoWaNotice()" placeholder="Masukkan nama PIC / Admin" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label class="block font-semibold text-gray-700 mb-1">Nomor WA PIC / Admin</label>
+                            <div class="flex items-center bg-slate-50 border border-gray-200 rounded-xl overflow-hidden focus-within:border-esdmNavy">
+                                <select id="picApproverCountry" aria-label="Kode Negara PIC ACC" class="bg-slate-100 text-esdmNavy font-bold text-xs px-2 py-2 border-r border-gray-200 focus:outline-none cursor-pointer shrink-0"></select>
+                                <input type="tel" id="picApproverLocal" oninput="clearPicNoWaNotice()" placeholder="812xxxxxxxx" class="w-full bg-transparent px-3 py-2 text-xs focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <button type="button" onclick="saveApproverPicConfig()" class="w-full py-2 px-3.5 rounded-xl bg-esdmNavy hover:bg-esdmBlue text-white font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk text-esdmYellow"></i>
+                                <span>Simpan PIC</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                     <h3 class="text-sm font-extrabold text-esdmNavy mb-4">Antrean Persetujuan Reservasi & Pembatalan</h3>
                     <div id="pendingReservationsList" class="space-y-3 text-xs">
@@ -526,6 +576,14 @@
                         </div>
                     </div>
 
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Nomor Telepon / WhatsApp (+62)</label>
+                        <div class="flex items-center bg-slate-50 border border-gray-200 rounded-xl overflow-hidden focus-within:border-esdmNavy">
+                            <select id="newAccPhoneCountry" aria-label="Kode Negara" class="bg-slate-100 text-esdmNavy font-bold text-xs px-2.5 py-2 border-r border-gray-200 focus:outline-none cursor-pointer shrink-0"></select>
+                            <input type="tel" id="newAccPhoneLocal" placeholder="812xxxxxxxx" class="w-full bg-transparent px-3 py-2 text-xs focus:outline-none">
+                        </div>
+                    </div>
+
                     <div id="newAccUnitWrapper" class="hidden">
                         <label class="block font-semibold text-gray-700 mb-1">Unit Kerja / Instansi</label>
                         <input type="text" id="newAccUnit" placeholder="Sekretariat DEN / BPSDM" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2">
@@ -577,11 +635,25 @@
 
     <script>
         const DEFAULT_UNIFORM_PASSWORD = 'sekjenDEN';
+        const DEFAULT_PRIMARY_WA = '6281211119706';
+        const DEFAULT_APPROVER_NAME = '';
         const SIDEBAR_COLLAPSED_KEY = 'sidebarDesktopCollapsed';
+
+        const PHONE_COUNTRIES = [
+            { code: '62', dial: '+62', flag: '🇮🇩', name: 'Indonesia' },
+            { code: '65', dial: '+65', flag: '🇸🇬', name: 'Singapura' },
+            { code: '60', dial: '+60', flag: '🇲🇾', name: 'Malaysia' },
+            { code: '81', dial: '+81', flag: '🇯🇵', name: 'Jepang' },
+            { code: '82', dial: '+82', flag: '🇰🇷', name: 'Korea Selatan' },
+            { code: '61', dial: '+61', flag: '🇦🇺', name: 'Australia' },
+            { code: '1',  dial: '+1',  flag: '🇺🇸', name: 'Amerika Serikat' },
+            { code: '44', dial: '+44', flag: '🇬🇧', name: 'Inggris' }
+        ];
 
         let allRooms = [];
         let allReservations = [];
         let allUsers = [];
+        let adminAccountsList = [];
         let activeDisplayDesigns = ['semua-ruangan'];
         let isSavingRoom = false;
 
@@ -596,7 +668,6 @@
             'Wi-Fi'
         ];
 
-        // 3 Tampilan Utama: Semua Ruangan, Lantai 4, Lantai 5
         const DISPLAY_DESIGNS = [
             {
                 id: 'semua-ruangan',
@@ -620,6 +691,250 @@
                 filterFloor: 'Lantai 5'
             }
         ];
+
+        function isAdminRole(rawRole) {
+            const rl = String(rawRole || '').trim().toLowerCase();
+            return rl === 'administrator' || rl === 'admin' || rl === 'admin_rt';
+        }
+
+        function getUserRawPhone(userObj) {
+            if (!userObj) return '';
+            return (
+                userObj.no_wa ||
+                userObj.no_telepon ||
+                userObj.no_telp ||
+                userObj.whatsapp ||
+                userObj.phone ||
+                ''
+            );
+        }
+
+        function parseInternationalPhone(rawPhone, defaultCode = '62') {
+            const digits = String(rawPhone || '').replace(/\D+/g, '');
+            if (!digits) return { code: defaultCode, localNumber: '' };
+
+            const sorted = [...PHONE_COUNTRIES].sort((a, b) => b.code.length - a.code.length);
+            for (const c of sorted) {
+                if (digits.startsWith(c.code) && digits.length > c.code.length + 4) {
+                    return { code: c.code, localNumber: digits.slice(c.code.length).replace(/^0+/, '') };
+                }
+            }
+
+            if (digits.startsWith('0')) {
+                return { code: '62', localNumber: digits.slice(1) };
+            }
+
+            return { code: defaultCode, localNumber: digits.replace(/^0+/, '') };
+        }
+
+        function composePhoneDigits(countryCode, rawLocalNumber) {
+            const code = String(countryCode || '62').replace(/\D+/g, '') || '62';
+            let local = String(rawLocalNumber || '').replace(/\D+/g, '').replace(/^0+/, '');
+            if (local.startsWith(code) && local.length > code.length + 5) {
+                local = local.slice(code.length);
+            }
+            return local ? `${code}${local}` : '';
+        }
+
+        function formatDisplayPhone(rawPhone, defaultCode = '62') {
+            const { code, localNumber } = parseInternationalPhone(rawPhone, defaultCode);
+            if (!localNumber) return '-';
+            const grouped = localNumber.replace(/(\d{3,4})(?=\d)/g, '$1-');
+            return `+${code} ${grouped}`;
+        }
+
+        function getAgendaText(item) {
+            const val = item.agenda_rapat || item.agenda || item.keperluan || item.deskripsi_agenda || item.deskripsi || '';
+            const trimmed = String(val || '').trim();
+            return trimmed || 'Rapat (detail belum diisi)';
+        }
+
+        function getRequesterName(item) {
+            return String(
+                item.nama_pemohon ||
+                item.nama_pengguna ||
+                item.nama_lengkap ||
+                item.email_pemohon ||
+                item.email_pengguna ||
+                'Pemohon'
+            ).trim();
+        }
+
+        function getRequesterText(item) {
+            const nama = getRequesterName(item);
+            const unit = item.unit_kerja || item.instansi || '';
+            return unit ? `${nama} (${unit})` : nama;
+        }
+
+        function getApproverPicInfo() {
+            const storedWa = localStorage.getItem('primaryPicWa') || DEFAULT_PRIMARY_WA;
+            const wa = composePhoneDigits('62', storedWa) || DEFAULT_PRIMARY_WA;
+            const name = String(localStorage.getItem('primaryPicName') || DEFAULT_APPROVER_NAME).trim();
+            return { name, wa };
+        }
+
+        function getRequesterWaDigits(item) {
+            const directPhone = item.no_wa_pemohon || item.no_wa || item.no_telepon_pemohon || item.no_telepon || item.whatsapp || item.phone || '';
+            const directDigits = composePhoneDigits('62', directPhone);
+            if (directDigits) return directDigits;
+
+            const targetEmail = String(item.email_pemohon || item.email_pengguna || item.email || '').trim().toLowerCase();
+            const targetName = getRequesterName(item).toLowerCase();
+
+            const matchedUser = allUsers.find(u => {
+                const uEmail = String(u.email || '').trim().toLowerCase();
+                const uName = String(u.nama_lengkap || u.nama || '').trim().toLowerCase();
+                return (targetEmail && uEmail === targetEmail) || (targetName && uName === targetName);
+            });
+
+            if (matchedUser) {
+                const uPhone = getUserRawPhone(matchedUser);
+                const uDigits = composePhoneDigits('62', uPhone);
+                if (uDigits) return uDigits;
+            }
+
+            return '';
+        }
+
+        function buildAdminWaUrl(item) {
+            const requesterWa = getRequesterWaDigits(item);
+            const agenda = getAgendaText(item);
+            const pemohon = getRequesterText(item);
+            const idCode = item.id_reservasi || item.kode_booking || item.id || '-';
+            const text = encodeURIComponent(
+                `Halo ${pemohon},\n\n` +
+                `Informasi / konfirmasi pengajuan reservasi ruang rapat Smart Meeting ESDM:\n` +
+                `• ID Booking: ${idCode}\n` +
+                `• Ruangan: Ruang ${item.id_ruang}\n` +
+                `• Tanggal & Jam: ${item.tanggal_rapat} (${item.jam_mulai} - ${item.jam_selesai} WIB)\n` +
+                `• Agenda Rapat: ${agenda}`
+            );
+            return requesterWa
+                ? `https://wa.me/${requesterWa}?text=${text}`
+                : `https://wa.me/?text=${text}`;
+        }
+
+        function clearPicNoWaNotice() {
+            const notice = document.getElementById('picNoWaNotice');
+            if (notice) notice.classList.add('hidden');
+        }
+
+        function showPicNoWaNotice(accountLabel) {
+            const notice = document.getElementById('picNoWaNotice');
+            const noticeText = document.getElementById('picNoWaNoticeText');
+            if (!notice || !noticeText) return;
+            noticeText.innerText = `Akun admin "${accountLabel}" belum mengisi nomor WhatsApp. Nama sudah terisi otomatis; silakan masukkan nomor WA di kolom sebelah atau lengkapi di menu Manajemen Pengguna.`;
+            notice.classList.remove('hidden');
+        }
+
+        function populatePicApproverControls() {
+            const countrySel = document.getElementById('picApproverCountry');
+            const presetSel = document.getElementById('picPresetSelect');
+            const nameInp = document.getElementById('picApproverNameInput');
+            const localInp = document.getElementById('picApproverLocal');
+            const summaryEl = document.getElementById('activePicSummary');
+            if (!countrySel || !presetSel || !nameInp || !localInp) return;
+
+            const picInfo = getApproverPicInfo();
+            const parsed = parseInternationalPhone(picInfo.wa, '62');
+
+            countrySel.innerHTML = PHONE_COUNTRIES.map(c =>
+                `<option value="${c.code}" ${c.code === parsed.code ? 'selected' : ''}>${c.flag} ${c.dial}</option>`
+            ).join('');
+
+            adminAccountsList = allUsers.filter(u => isAdminRole(u.role));
+
+            const prevEmail = presetSel.value;
+            presetSel.innerHTML = `<option value="">-- Pilih akun admin atau isi manual --</option>` + adminAccountsList.map(u => {
+                const emailKey = String(u.email || '').trim().toLowerCase();
+                const displayName = String(u.nama_lengkap || u.nama || u.email || 'Admin').trim();
+                const hasWa = Boolean(composePhoneDigits('62', getUserRawPhone(u)));
+                const waTag = hasWa ? '' : ' • belum ada WA';
+                return `<option value="${emailKey}">${displayName}${waTag}</option>`;
+            }).join('');
+
+            if (prevEmail && adminAccountsList.some(u => String(u.email || '').trim().toLowerCase() === prevEmail)) {
+                presetSel.value = prevEmail;
+            } else {
+                presetSel.value = '';
+            }
+
+            if (document.activeElement !== nameInp && picInfo.name) {
+                nameInp.value = picInfo.name;
+            }
+            if (document.activeElement !== localInp && parsed.localNumber) {
+                localInp.value = parsed.localNumber;
+            }
+            if (summaryEl) {
+                const activeLabel = picInfo.name || 'PIC ACC';
+                summaryEl.innerText = `Aktif: ${activeLabel} (${formatDisplayPhone(picInfo.wa)})`;
+            }
+        }
+
+        function applyPicPresetFromSelect() {
+            const presetSel = document.getElementById('picPresetSelect');
+            const nameInp = document.getElementById('picApproverNameInput');
+            const countrySel = document.getElementById('picApproverCountry');
+            const localInp = document.getElementById('picApproverLocal');
+            const selectedKey = presetSel.value;
+
+            clearPicNoWaNotice();
+
+            if (!selectedKey) {
+                nameInp.value = '';
+                localInp.value = '';
+                nameInp.focus();
+                return;
+            }
+
+            const chosen = adminAccountsList.find(u => String(u.email || '').trim().toLowerCase() === selectedKey);
+            if (!chosen) return;
+
+            const chosenName = String(chosen.nama_lengkap || chosen.nama || chosen.email || '').trim();
+            const rawPhone = getUserRawPhone(chosen);
+            const composedDigits = composePhoneDigits('62', rawPhone);
+
+            nameInp.value = chosenName;
+
+            if (composedDigits) {
+                const parsed = parseInternationalPhone(composedDigits, '62');
+                countrySel.value = parsed.code;
+                localInp.value = parsed.localNumber;
+            } else {
+                localInp.value = '';
+                localInp.focus();
+                showPicNoWaNotice(chosenName || selectedKey);
+            }
+        }
+
+        function saveApproverPicConfig() {
+            const nameVal = (document.getElementById('picApproverNameInput')?.value || '').trim();
+            const countryCode = document.getElementById('picApproverCountry')?.value || '62';
+            const localVal = document.getElementById('picApproverLocal')?.value || '';
+            const composedWa = composePhoneDigits(countryCode, localVal);
+
+            if (!nameVal) {
+                showAdminAlert('Masukkan nama PIC / Admin ACC terlebih dahulu.', 'error');
+                return;
+            }
+
+            if (!composedWa) {
+                showAdminAlert('Masukkan nomor WhatsApp PIC / Admin ACC yang valid terlebih dahulu.', 'error');
+                return;
+            }
+
+            clearPicNoWaNotice();
+            localStorage.setItem('primaryPicName', nameVal);
+            localStorage.setItem('primaryPicWa', composedWa);
+
+            broadcastRealtimeUpdate('pic-approver', {
+                pic_name: nameVal,
+                pic_wa: composedWa
+            });
+
+            populatePicApproverControls();
+            showAdminAlert(`PIC/Admin ACC diperbarui menjadi "${nameVal}" (${formatDisplayPhone(composedWa)}). Nomor ini akan tampil di sisi pemohon.`);
+        }
 
         function ensurePopupsAtBodyRoot() {
             ['roomModalBackdrop', 'accountModalBackdrop', 'deleteRoomModalBackdrop'].forEach(id => {
@@ -964,6 +1279,25 @@
             return `img/ruang-${slug}.jpg`;
         }
 
+        function mergeLocalUserPhones(usersArr) {
+            const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
+            const currentEmail = String(localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+            const currentPhone = String(localStorage.getItem('profilePhone') || '').trim();
+
+            return (usersArr || []).map(u => {
+                const emailKey = String(u.email || '').trim().toLowerCase();
+                const mergedPhone =
+                    (emailKey && localPhones[emailKey]) ||
+                    getUserRawPhone(u) ||
+                    (emailKey && currentEmail && emailKey === currentEmail ? currentPhone : '');
+                return {
+                    ...u,
+                    no_wa: u.no_wa || mergedPhone || '',
+                    no_telepon: u.no_telepon || mergedPhone || ''
+                };
+            });
+        }
+
         async function loadAdminData() {
             const savedName = localStorage.getItem('profileName') || 'Administrator';
             const savedAvatar = localStorage.getItem('customAvatar');
@@ -990,11 +1324,24 @@
                     return { ...r, fasilitas: uniqueFacs };
                 });
                 allReservations = resvRes.data || [];
-                allUsers = usersRes.data || [];
+                allUsers = mergeLocalUserPhones(usersRes.data || []);
+
+                if (!localStorage.getItem('primaryPicWa')) {
+                    const adminWithPhone = allUsers.find(u => isAdminRole(u.role) && composePhoneDigits('62', getUserRawPhone(u)));
+                    if (adminWithPhone) {
+                        const rawAdminPh = getUserRawPhone(adminWithPhone);
+                        const normalizedAdminPh = composePhoneDigits('62', rawAdminPh);
+                        if (normalizedAdminPh) {
+                            localStorage.setItem('primaryPicWa', normalizedAdminPh);
+                            localStorage.setItem('primaryPicName', String(adminWithPhone.nama_lengkap || adminWithPhone.nama || '').trim());
+                        }
+                    }
+                }
             } catch (err) {
                 console.error('Gagal memuat data admin:', err);
             }
 
+            populatePicApproverControls();
             renderStatsAndLists();
         }
 
@@ -1010,10 +1357,22 @@
             } catch (_) {}
 
             window.addEventListener('storage', (e) => {
-                if (e.key === 'smartMeetingRealtimeSync' || e.key === 'smartMeetingTvConfig' || e.key === 'pendingPasswordRequests') {
+                if (
+                    e.key === 'smartMeetingRealtimeSync' ||
+                    e.key === 'smartMeetingTvConfig' ||
+                    e.key === 'smartMeetingUserPhones' ||
+                    e.key === 'pendingPasswordRequests' ||
+                    e.key === 'primaryPicWa' ||
+                    e.key === 'primaryPicName'
+                ) {
                     loadAdminData();
                 }
             });
+        }
+
+        function isCancelRequestStatus(statusStr) {
+            const s = String(statusStr || '').toLowerCase();
+            return s.includes('menunggu') && s.includes('batal');
         }
 
         function renderStatsAndLists() {
@@ -1021,24 +1380,24 @@
             const pwdRequests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
 
             const pendingRes = allReservations.filter(r => {
-                const st = (r.status || '').toLowerCase();
-                return st.includes('menunggu') || st.includes('batal') || st === 'lock';
+                const st = String(r.status || '').toLowerCase().trim();
+                if (st === 'dibatalkan' || st === 'ditolak' || st === 'selesai' || st === 'kedaluwarsa') {
+                    return false;
+                }
+                return st.includes('menunggu') || st === 'lock';
             });
 
             const todayRes = allReservations.filter(r => {
-                const st = (r.status || '').toLowerCase();
-                return r.tanggal_rapat === todayStr && !['dibatalkan', 'kedaluwarsa', 'selesai'].includes(st);
+                const st = String(r.status || '').toLowerCase().trim();
+                return r.tanggal_rapat === todayStr && !['dibatalkan', 'ditolak', 'kedaluwarsa', 'selesai'].includes(st);
             });
 
             const trashRes = allReservations.filter(r => {
-                const st = (r.status || '').toLowerCase();
-                return ['dibatalkan', 'kedaluwarsa', 'selesai'].includes(st);
+                const st = String(r.status || '').toLowerCase().trim();
+                return ['dibatalkan', 'ditolak', 'kedaluwarsa', 'selesai'].includes(st);
             });
 
-            const adminCount = allUsers.filter(u => {
-                const rl = (u.role || '').toLowerCase();
-                return rl === 'administrator' || rl === 'admin' || rl === 'admin_rt';
-            }).length;
+            const adminCount = allUsers.filter(u => isAdminRole(u.role)).length;
 
             document.getElementById('statPendingAcc').innerText = pendingRes.length + pwdRequests.length;
             document.getElementById('statTodayMeetings').innerText = todayRes.length;
@@ -1065,23 +1424,50 @@
                 container.innerHTML = '<p class="text-gray-400 py-4 text-center">Tidak ada reservasi atau pembatalan yang menunggu ACC.</p>';
                 return;
             }
-            container.innerHTML = list.map(item => `
-                <div class="p-4 rounded-xl border border-gray-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <p class="font-bold text-esdmNavy">Ruang ${item.id_ruang} • ${item.tanggal_rapat} (${item.jam_mulai} - ${item.jam_selesai})</p>
-                        <p class="text-gray-600 mt-0.5">${item.agenda_rapat || 'Agenda Rapat'} — <span class="font-semibold">${item.nama_pemohon || item.email_pemohon || '-'}</span></p>
-                        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${item.status || 'Menunggu ACC'}</span>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="updateReservationStatus('${item.id_reservasi || item.id}', 'Disetujui')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+            container.innerHTML = list.map(item => {
+                const idVal = item.id_reservasi || item.id;
+                const agenda = getAgendaText(item);
+                const pemohon = getRequesterText(item);
+                const requesterWa = getRequesterWaDigits(item);
+                const waLabel = requesterWa ? formatDisplayPhone(requesterWa) : 'Belum tercatat';
+                const waUrl = buildAdminWaUrl(item);
+                const isCancelReq = isCancelRequestStatus(item.status);
+
+                const actionButtons = isCancelReq
+                    ? `
+                        <button type="button" onclick="updateReservationStatus('${idVal}', 'Dibatalkan')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer">
+                            ACC Batal
+                        </button>
+                        <button type="button" onclick="updateReservationStatus('${idVal}', 'Disetujui')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-esdmDark font-bold cursor-pointer">
+                            Tolak Batal
+                        </button>
+                    `
+                    : `
+                        <button type="button" onclick="updateReservationStatus('${idVal}', 'Disetujui')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
                             ACC
                         </button>
-                        <button type="button" onclick="updateReservationStatus('${item.id_reservasi || item.id}', 'Dibatalkan')" class="px-3.5 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-bold cursor-pointer">
-                            Tolak
+                        <button type="button" onclick="updateReservationStatus('${idVal}', 'Dibatalkan')" class="px-3.5 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-bold cursor-pointer">
+                            Batalkan
                         </button>
+                    `;
+
+                return `
+                    <div class="p-4 rounded-xl border border-gray-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p class="font-bold text-esdmNavy">Ruang ${item.id_ruang} • ${item.tanggal_rapat} (${item.jam_mulai} - ${item.jam_selesai})</p>
+                            <p class="text-gray-700 font-semibold mt-0.5">${agenda}</p>
+                            <p class="text-gray-500 text-[11px] mt-0.5">Pemohon: <span class="font-semibold">${pemohon}</span> • WA Pemohon: <span class="font-semibold">${waLabel}</span></p>
+                            <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full ${isCancelReq ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'} text-[10px] font-bold">${item.status || 'Menunggu ACC'}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <a href="${waUrl}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp"></i> WA
+                            </a>
+                            ${actionButtons}
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         async function updateReservationStatus(id, newStatus) {
@@ -1153,19 +1539,23 @@
                 tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-400">Belum ada reservasi aktif hari ini.</td></tr>';
                 return;
             }
-            tbody.innerHTML = list.map(r => `
-                <tr>
-                    <td class="py-3 px-4 font-bold text-esdmNavy">Ruang ${r.id_ruang}</td>
-                    <td class="py-3 px-4">${r.agenda_rapat || '-'}<br><span class="text-[11px] text-gray-500">${r.nama_pemohon || r.email_pemohon || '-'}</span></td>
-                    <td class="py-3 px-4">${r.jam_mulai} - ${r.jam_selesai}</td>
-                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${r.status}</span></td>
-                    <td class="py-3 px-4">
-                        <button type="button" onclick="updateReservationStatus('${r.id_reservasi || r.id}', 'Selesai')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-esdmNavy hover:text-white font-semibold cursor-pointer">
-                            Tandai Selesai
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = list.map(r => {
+                const agenda = getAgendaText(r);
+                const pemohon = getRequesterText(r);
+                return `
+                    <tr>
+                        <td class="py-3 px-4 font-bold text-esdmNavy">Ruang ${r.id_ruang}</td>
+                        <td class="py-3 px-4"><span class="font-semibold text-esdmDark">${agenda}</span><br><span class="text-[11px] text-gray-500">${pemohon}</span></td>
+                        <td class="py-3 px-4">${r.jam_mulai} - ${r.jam_selesai}</td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${r.status}</span></td>
+                        <td class="py-3 px-4">
+                            <button type="button" onclick="updateReservationStatus('${r.id_reservasi || r.id}', 'Selesai')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-esdmNavy hover:text-white font-semibold cursor-pointer">
+                                Tandai Selesai
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function renderRoomsManager() {
@@ -1335,7 +1725,7 @@
                                     <div class="p-2 rounded-xl bg-white border border-gray-100 text-[10px]">
                                         <span class="font-bold text-gray-400 uppercase block mb-0.5">Agenda / Status Monitor</span>
                                         ${activeMeeting
-                                            ? `<span class="font-semibold text-esdmNavy">${activeMeeting.agenda_rapat || 'Rapat'} (${activeMeeting.jam_mulai} - ${activeMeeting.jam_selesai})</span>`
+                                            ? `<span class="font-semibold text-esdmNavy">${getAgendaText(activeMeeting)} (${activeMeeting.jam_mulai} - ${activeMeeting.jam_selesai})</span>`
                                             : '<span class="text-emerald-700 font-semibold">Ruangan siap digunakan</span>'}
                                     </div>
                                 </div>
@@ -1591,11 +1981,21 @@
             }
         }
 
+        function populateAccountCountrySelect(selectedCode = '62') {
+            const sel = document.getElementById('newAccPhoneCountry');
+            if (!sel) return;
+            sel.innerHTML = PHONE_COUNTRIES.map(c =>
+                `<option value="${c.code}" ${c.code === String(selectedCode) ? 'selected' : ''}>${c.flag} ${c.dial}</option>`
+            ).join('');
+        }
+
         function openAccountModal() {
             const modal = document.getElementById('accountModalBackdrop');
             document.getElementById('newAccName').value = '';
             document.getElementById('newAccEmail').value = '';
             document.getElementById('newAccRole').value = 'administrator';
+            populateAccountCountrySelect('62');
+            document.getElementById('newAccPhoneLocal').value = '';
             document.getElementById('newAccUnit').value = '';
             document.getElementById('newAccPassword').value = DEFAULT_UNIFORM_PASSWORD;
             toggleNewAccountUnit();
@@ -1618,6 +2018,10 @@
             const nama = document.getElementById('newAccName').value.trim();
             const email = document.getElementById('newAccEmail').value.trim().toLowerCase();
             const role = document.getElementById('newAccRole').value;
+            const countryCode = document.getElementById('newAccPhoneCountry')?.value || '62';
+            const localPhone = document.getElementById('newAccPhoneLocal')?.value || '';
+            const composedDigits = composePhoneDigits(countryCode, localPhone);
+            const formattedPhone = composedDigits ? `+${composedDigits}` : null;
             const unit = role === 'administrator' ? null : (document.getElementById('newAccUnit').value.trim() || null);
             const password = DEFAULT_UNIFORM_PASSWORD;
 
@@ -1627,15 +2031,29 @@
                     nama: nama,
                     email: email,
                     role: role,
+                    no_wa: formattedPhone,
+                    no_telepon: formattedPhone,
                     unit_kerja: unit,
                     password: password,
                     has_custom_password: false
                 }]);
 
                 if (error) throw error;
-                broadcastRealtimeUpdate('pengguna', { email, role });
+
+                if (formattedPhone) {
+                    const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
+                    localPhones[email] = formattedPhone;
+                    localStorage.setItem('smartMeetingUserPhones', JSON.stringify(localPhones));
+                }
+
+                if (composedDigits && isAdminRole(role)) {
+                    localStorage.setItem('primaryPicName', nama);
+                    localStorage.setItem('primaryPicWa', composedDigits);
+                }
+
+                broadcastRealtimeUpdate('pengguna', { email, role, no_wa: formattedPhone });
                 closeAccountModal();
-                showAdminAlert(`Akun ${role === 'administrator' ? 'Administrator' : 'Pengguna'} "${nama}" berhasil ditambahkan dengan kata sandi awal seragam.`);
+                showAdminAlert(`Akun ${isAdminRole(role) ? 'Administrator' : 'Pengguna'} "${nama}" berhasil ditambahkan${formattedPhone ? ` (${formattedPhone})` : ''}.`);
                 await loadAdminData();
             } catch (err) {
                 showAdminAlert('Gagal menambah akun: ' + err.message, 'error');
@@ -1648,19 +2066,27 @@
                 container.innerHTML = '<p class="text-gray-400 py-4 text-center">Arsip kosong.</p>';
                 return;
             }
-            container.innerHTML = list.map(r => `
-                <div class="p-3.5 rounded-xl border border-gray-100 bg-slate-50 flex items-center justify-between gap-2">
-                    <div>
-                        <span class="font-bold text-esdmNavy">Ruang ${r.id_ruang}</span> — ${r.agenda_rapat || '-'} (${r.tanggal_rapat})
+            container.innerHTML = list.map(r => {
+                const idVal = r.id_reservasi || r.id;
+                const stLower = String(r.status || '').toLowerCase();
+                const canRestore = stLower === 'dibatalkan' || stLower === 'ditolak';
+                return `
+                    <div class="p-3.5 rounded-xl border border-gray-100 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-esdmNavy">Ruang ${r.id_ruang}</span> — ${getAgendaText(r)} <span class="text-gray-500">(${getRequesterText(r)} • ${r.tanggal_rapat})</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">${r.status}</span>
+                            ${canRestore ? `<button type="button" onclick="updateReservationStatus('${idVal}', 'Menunggu ACC')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-esdmNavy text-esdmNavy hover:text-white border border-gray-200 font-semibold text-[10px] cursor-pointer">Pulihkan ke Antrean</button>` : ''}
+                        </div>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">${r.status}</span>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function handleLogout() {
             const preservedSidebar = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-            ['userId', 'profileName', 'profileEmail', 'userRole', 'profileUnit', 'profilePhone', 'profilePicture', 'customAvatar'].forEach(k => localStorage.removeItem(k));
+            ['userId', 'profileName', 'profileEmail', 'userRole', 'profileUnit', 'profilePhone', 'profilePhoneCountry', 'profilePicture', 'customAvatar'].forEach(k => localStorage.removeItem(k));
             if (preservedSidebar !== null) localStorage.setItem(SIDEBAR_COLLAPSED_KEY, preservedSidebar);
             document.body.classList.add('page-leaving');
             setTimeout(() => { window.location.href = 'index.html'; }, 180);

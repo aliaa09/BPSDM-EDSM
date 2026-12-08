@@ -307,7 +307,7 @@
                         </div>
                     </div>
 
-                    <!-- NAMA AGENDA & NOMOR WHATSAPP -->
+                    <!-- NAMA AGENDA & NOMOR WHATSAPP DENGAN DROPDOWN KODE NEGARA (+62) -->
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div class="md:col-span-7">
                             <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Agenda / Subjek Rapat <span class="text-red-500">*</span></label>
@@ -315,11 +315,14 @@
                         </div>
                         <div class="md:col-span-5">
                             <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor WhatsApp / Telepon Pemohon <span class="text-red-500">*</span></label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-emerald-600 text-xs">
-                                    <i class="fa-brands fa-whatsapp text-sm"></i>
-                                </span>
-                                <input type="tel" id="whatsappInput" required placeholder="0812xxxxxxxx" class="w-full bg-white border border-gray-300 rounded-xl pl-9 pr-4 py-2.5 text-xs focus:outline-none focus:border-esdmNavy">
+                            <div class="flex items-center bg-white border border-gray-300 rounded-xl overflow-hidden focus-within:border-esdmNavy">
+                                <select id="waCountryCode" aria-label="Kode Negara WhatsApp" onchange="handleWaCountryChange()" class="bg-slate-100 text-esdmNavy font-bold text-xs px-2.5 py-2.5 border-r border-gray-300 focus:outline-none cursor-pointer shrink-0"></select>
+                                <div class="relative flex-1 flex items-center">
+                                    <span class="pl-2.5 text-emerald-600 text-xs shrink-0">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                    </span>
+                                    <input type="tel" id="whatsappInput" required placeholder="812xxxxxxxx" class="w-full bg-transparent pl-2 pr-3 py-2.5 text-xs focus:outline-none">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -476,11 +479,12 @@
                             </p>
                         </div>
 
-                        <div class="pt-1">
+                        <div class="pt-1 flex flex-col items-center gap-1.5">
                             <a id="btnConfirmPicWa" href="#" target="_blank" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl text-xs shadow-md transition-all">
                                 <i class="fa-brands fa-whatsapp text-base"></i>
                                 <span>Konfirmasi ke PIC via WhatsApp</span>
                             </a>
+                            <p id="picWaContactHint" class="text-[11px] font-semibold text-gray-500">Kontak PIC: +62 812-0000-0000</p>
                         </div>
                     </div>
 
@@ -571,7 +575,7 @@
                                     <i class="fa-solid fa-circle-exclamation text-yellow-600"></i> Ketentuan Penggunaan & Pembatalan Ruang Rapat:
                                 </p>
                                 <ul class="list-disc list-inside space-y-1 pl-1 text-gray-700">
-                                    <li>Reservasi berstatus <strong>Lock</strong> wajib dikonfirmasi ke PIC sebelum jam mulai rapat agar tidak kedaluwarsa otomatis.</li>
+                                    <li>Reservasi berstatus <strong>Lock</strong> wajib dikonfirmasi ke PIC (<span id="ticketPicWaInline">+62 812-0000-0000</span>) sebelum jam mulai rapat agar tidak kedaluwarsa otomatis.</li>
                                     <li>Pembatalan mandiri hanya dapat dilakukan lebih dari <strong>30 menit sebelum jam mulai</strong>; di bawah 30 menit wajib melalui PIC/Administrator.</li>
                                     <li>Pastikan seluruh fasilitas ruangan (Touchscreen TV, Microphones, AC) dimatikan kembali setelah rapat selesai.</li>
                                 </ul>
@@ -614,8 +618,19 @@
     </div>
 
     <script>
-        const DEFAULT_PRIMARY_WA = '6281200000000';
+        const DEFAULT_PRIMARY_WA = '6281211119706';
         const SIDEBAR_COLLAPSED_KEY = 'sidebarDesktopCollapsed';
+
+        const PHONE_COUNTRIES = [
+            { code: '62', dial: '+62', flag: '🇮🇩', name: 'Indonesia' },
+            { code: '65', dial: '+65', flag: '🇸🇬', name: 'Singapura' },
+            { code: '60', dial: '+60', flag: '🇲🇾', name: 'Malaysia' },
+            { code: '81', dial: '+81', flag: '🇯🇵', name: 'Jepang' },
+            { code: '82', dial: '+82', flag: '🇰🇷', name: 'Korea Selatan' },
+            { code: '61', dial: '+61', flag: '🇦🇺', name: 'Australia' },
+            { code: '1',  dial: '+1',  flag: '🇺🇸', name: 'Amerika Serikat' },
+            { code: '44', dial: '+44', flag: '🇬🇧', name: 'Inggris' }
+        ];
 
         // Slot kelipatan 30 menit: 08:00 s/d 17:00
         const allSlotStarts = [
@@ -630,20 +645,99 @@
         let currentRoomObj = null;
         let uploadedPdfFile = null;
         let realtimeSubscribed = false;
+        let lastDisplayedTicketBooking = null;
 
         let selectionStartIdx = null;
         let selectionEndIdx = null;
         let waitingForSecondClick = false;
 
-        function formatWaNumber(raw) {
-            let digits = String(raw || '').replace(/\D/g, '');
-            if (!digits) return '';
-            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
-            return digits;
+        function parseInternationalPhone(rawPhone, defaultCode = '62') {
+            const digits = String(rawPhone || '').replace(/\D+/g, '');
+            if (!digits) return { code: defaultCode, localNumber: '' };
+
+            const sorted = [...PHONE_COUNTRIES].sort((a, b) => b.code.length - a.code.length);
+            for (const c of sorted) {
+                if (digits.startsWith(c.code) && digits.length > c.code.length + 4) {
+                    return { code: c.code, localNumber: digits.slice(c.code.length).replace(/^0+/, '') };
+                }
+            }
+
+            if (digits.startsWith('0')) {
+                return { code: '62', localNumber: digits.slice(1) };
+            }
+
+            return { code: defaultCode, localNumber: digits.replace(/^0+/, '') };
+        }
+
+        function composePhoneDigits(countryCode, rawLocalNumber) {
+            const code = String(countryCode || '62').replace(/\D+/g, '') || '62';
+            let local = String(rawLocalNumber || '').replace(/\D+/g, '').replace(/^0+/, '');
+            if (local.startsWith(code) && local.length > code.length + 5) {
+                local = local.slice(code.length);
+            }
+            return local ? `${code}${local}` : '';
+        }
+
+        function formatDisplayPhone(rawPhone, defaultCode = '62') {
+            const { code, localNumber } = parseInternationalPhone(rawPhone, defaultCode);
+            if (!localNumber) return '-';
+            const grouped = localNumber.replace(/(\d{3,4})(?=\d)/g, '$1-');
+            return `+${code} ${grouped}`;
+        }
+
+        function initWaCountryDropdown(initialRawPhone = '') {
+            const selectEl = document.getElementById('waCountryCode');
+            const inputEl = document.getElementById('whatsappInput');
+            if (!selectEl || !inputEl) return;
+
+            const savedCode = localStorage.getItem('profilePhoneCountry') || '62';
+            const parsed = parseInternationalPhone(initialRawPhone, savedCode);
+            const activeCode = initialRawPhone ? parsed.code : savedCode;
+
+            selectEl.innerHTML = PHONE_COUNTRIES.map(c =>
+                `<option value="${c.code}" ${c.code === activeCode ? 'selected' : ''}>${c.flag} ${c.dial}</option>`
+            ).join('');
+
+            if (initialRawPhone) {
+                inputEl.value = parsed.localNumber;
+            }
+        }
+
+        function handleWaCountryChange() {
+            const selectEl = document.getElementById('waCountryCode');
+            if (selectEl) {
+                localStorage.setItem('profilePhoneCountry', selectEl.value);
+            }
+        }
+
+        function getApplicantPhoneValue() {
+            const selectEl = document.getElementById('waCountryCode');
+            const inputEl = document.getElementById('whatsappInput');
+            const code = selectEl ? selectEl.value : (localStorage.getItem('profilePhoneCountry') || '62');
+            const localRaw = inputEl ? inputEl.value : '';
+            const composed = composePhoneDigits(code, localRaw);
+            return composed ? `+${composed}` : '';
         }
 
         function getActivePicWa() {
-            return formatWaNumber(localStorage.getItem('primaryPicWa')) || DEFAULT_PRIMARY_WA;
+            const raw = localStorage.getItem('primaryPicWa') || DEFAULT_PRIMARY_WA;
+            const composed = composePhoneDigits('62', raw);
+            return composed || DEFAULT_PRIMARY_WA;
+        }
+
+        function resolveBookingAgenda(booking) {
+            const val = booking.agenda_rapat || booking.agenda || booking.keperluan || booking.deskripsi_agenda || booking.deskripsi || '';
+            return String(val || '').trim() || 'Rapat (detail agenda belum diisi)';
+        }
+
+        function resolveBookingApplicant(booking) {
+            return (
+                booking.nama_pemohon ||
+                booking.nama_pengguna ||
+                booking.nama_lengkap ||
+                localStorage.getItem('profileName') ||
+                'Pengguna'
+            );
         }
 
         function buildPicWaUrl(details) {
@@ -656,7 +750,7 @@
                 `• No. WA Pemohon: ${details.applicantWa || '-'}\n` +
                 `• Ruangan: ${details.roomName || '-'}\n` +
                 `• Tanggal & Jam: ${details.dateText || '-'}, ${details.timeText || '-'}\n` +
-                `• Agenda: ${details.agenda || '-'}\n\n` +
+                `• Agenda Rapat: ${details.agenda || '-'}\n\n` +
                 `Mohon verifikasi agar jadwal terkonfirmasi. Terima kasih.`
             );
             return `https://wa.me/${picWa}?text=${waText}`;
@@ -786,9 +880,11 @@
 
         function handleLogout() {
             const preservedWa = localStorage.getItem('primaryPicWa');
+            const preservedPicName = localStorage.getItem('primaryPicName');
             const preservedSidebar = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
             localStorage.clear();
             if (preservedWa) localStorage.setItem('primaryPicWa', preservedWa);
+            if (preservedPicName) localStorage.setItem('primaryPicName', preservedPicName);
             if (preservedSidebar !== null) localStorage.setItem(SIDEBAR_COLLAPSED_KEY, preservedSidebar);
             document.body.classList.add('page-leaving');
             setTimeout(() => {
@@ -1185,14 +1281,14 @@
                 progress.style.width = "0%";
             } else if (step === 2) {
                 const agenda = document.getElementById('agendaInput').value.trim();
-                const waNumber = document.getElementById('whatsappInput').value.trim();
+                const waNumber = getApplicantPhoneValue();
 
                 if (!agenda) {
                     alert('Silakan isi Nama Agenda / Subjek Rapat terlebih dahulu.');
                     return;
                 }
                 if (!waNumber) {
-                    alert('Silakan isi Nomor WhatsApp / Telepon pemohon terlebih dahulu.');
+                    alert('Silakan pilih kode negara dan isi Nomor WhatsApp / Telepon pemohon terlebih dahulu.');
                     return;
                 }
                 if (!validateRoomCapacity()) {
@@ -1235,7 +1331,7 @@
             const savedUnit = localStorage.getItem('profileUnit') || 'Sekretariat DEN';
 
             const agenda = document.getElementById('agendaInput').value.trim();
-            const waNumber = document.getElementById('whatsappInput').value.trim();
+            const waNumber = getApplicantPhoneValue();
             const dateVal = document.getElementById('dateInput').value;
             const participantsVal = parseInt(document.getElementById('participantsInput').value, 10) || 1;
             const timeData = getFormattedTimeRange();
@@ -1247,6 +1343,8 @@
             }
 
             localStorage.setItem('profilePhone', waNumber);
+            const selectedCode = document.getElementById('waCountryCode')?.value || '62';
+            localStorage.setItem('profilePhoneCountry', selectedCode);
 
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengunci Slot Ruangan...</span>';
@@ -1269,9 +1367,12 @@
                     id_pengguna: userId,
                     id_ruang: roomId,
                     nama_pengguna: savedName,
+                    nama_pemohon: savedName,
                     email_pengguna: savedEmail,
                     unit_kerja: savedUnit,
+                    no_wa_pemohon: waNumber,
                     agenda: agenda,
+                    agenda_rapat: agenda,
                     tanggal_rapat: dateVal,
                     jam_mulai: timeData.startStr,
                     jam_selesai: timeData.endStr,
@@ -1300,18 +1401,6 @@
                     kode_validasi: validationCode
                 }]);
 
-                const roomName = currentRoomObj ? currentRoomObj.nama_ruang : `Ruang ${roomId}`;
-                document.getElementById('btnConfirmPicWa').href = buildPicWaUrl({
-                    bookingId: newReservationId,
-                    applicantName: savedName,
-                    unitName: savedUnit,
-                    applicantWa: waNumber,
-                    roomName: roomName,
-                    dateText: formatIndoDate(dateVal),
-                    timeText: `${timeData.startStr} - ${timeData.endStr} WIB`,
-                    agenda: agenda
-                });
-
                 populateTicketView({
                     ...newBookingPayload,
                     no_wa: waNumber,
@@ -1330,6 +1419,7 @@
         }
 
         function populateTicketView(booking) {
+            lastDisplayedTicketBooking = booking;
             const roomInfo = booking.ruang || currentRoomObj || {};
             const ticketInfo = (booking.e_ticket && booking.e_ticket[0]) ? booking.e_ticket[0] : null;
             const statusUpper = (booking.status || 'LOCK').toUpperCase();
@@ -1347,22 +1437,25 @@
                 : formatIndoDate(getTodayISODate());
             document.getElementById('ticketIssuedDate').innerText = issuedStr;
 
-            const applicantName = booking.nama_pengguna || '-';
+            const applicantName = resolveBookingApplicant(booking);
             const unitName = booking.unit_kerja || localStorage.getItem('profileUnit') || '-';
-            const waVal = booking.no_wa || localStorage.getItem('profilePhone') || '-';
+            const rawWa = booking.no_wa_pemohon || booking.no_wa || booking.no_telepon || booking.whatsapp || localStorage.getItem('profilePhone') || '';
+            const formattedApplicantWa = formatDisplayPhone(rawWa);
             const roomName = cleanRoomName(roomInfo.nama_ruang, booking.id_ruang);
+            const agendaText = resolveBookingAgenda(booking);
+            const formattedPicWa = formatDisplayPhone(getActivePicWa());
 
             document.getElementById('summaryApplicant').innerText = applicantName;
             document.getElementById('summaryUnit').innerText = unitName;
-            document.getElementById('summaryWa').innerText = waVal;
-            document.getElementById('summaryEmail').innerText = booking.email_pengguna || '-';
+            document.getElementById('summaryWa').innerText = formattedApplicantWa;
+            document.getElementById('summaryEmail').innerText = booking.email_pengguna || booking.email_pemohon || '-';
 
             document.getElementById('summaryRoom').innerText = roomName;
             document.getElementById('summaryFloor').innerText = roomInfo.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
             document.getElementById('summaryCap').innerText = `${roomInfo.kapasitas || '-'} Orang`;
             document.getElementById('summaryParticipants').innerText = `${booking.jumlah_peserta || '-'} Orang`;
 
-            document.getElementById('summaryAgenda').innerText = booking.agenda || '-';
+            document.getElementById('summaryAgenda').innerText = agendaText;
             document.getElementById('summaryDate').innerText = formatIndoDate(booking.tanggal_rapat);
             document.getElementById('summaryTime').innerText = `${booking.jam_mulai} - ${booking.jam_selesai} WIB`;
 
@@ -1374,17 +1467,23 @@
             document.getElementById('summarySignatureName').innerText = applicantName;
             document.getElementById('summarySignatureUnit').innerText = unitName;
 
+            const picHintEl = document.getElementById('picWaContactHint');
+            if (picHintEl) picHintEl.innerText = `Kontak PIC: ${formattedPicWa}`;
+
+            const picInlineEl = document.getElementById('ticketPicWaInline');
+            if (picInlineEl) picInlineEl.innerText = formattedPicWa;
+
             const waBtn = document.getElementById('btnConfirmPicWa');
             if (waBtn) {
                 waBtn.href = buildPicWaUrl({
                     bookingId: booking.id_reservasi,
                     applicantName: applicantName,
                     unitName: unitName,
-                    applicantWa: waVal,
+                    applicantWa: formattedApplicantWa,
                     roomName: roomName,
                     dateText: formatIndoDate(booking.tanggal_rapat),
                     timeText: `${booking.jam_mulai} - ${booking.jam_selesai} WIB`,
-                    agenda: booking.agenda || '-'
+                    agenda: agendaText
                 });
             }
         }
@@ -1426,17 +1525,27 @@
         }
 
         function setupRealtimeSlotsListener() {
-            if (realtimeSubscribed || typeof db === 'undefined' || typeof db.channel !== 'function') return;
+            if (realtimeSubscribed) return;
             realtimeSubscribed = true;
 
-            db.channel('reservasi-slots-realtime')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, () => {
-                    fetchSlotStatesForSelectedDate(null, true);
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, () => {
-                    loadAllRoomsAndSelectCurrent();
-                })
-                .subscribe();
+            if (typeof db !== 'undefined' && typeof db.channel === 'function') {
+                db.channel('reservasi-slots-realtime')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, () => {
+                        fetchSlotStatesForSelectedDate(null, true);
+                    })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, () => {
+                        loadAllRoomsAndSelectCurrent();
+                    })
+                    .subscribe();
+            }
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'primaryPicWa' || e.key === 'primaryPicName' || e.key === 'smartMeetingRealtimeSync') {
+                    if (lastDisplayedTicketBooking) {
+                        populateTicketView(lastDisplayedTicketBooking);
+                    }
+                }
+            });
         }
 
         applySavedSidebarState(true);
@@ -1454,7 +1563,7 @@
             syncSidebarHeaderInfo();
 
             const savedPhone = localStorage.getItem('profilePhone') || '';
-            if (savedPhone) document.getElementById('whatsappInput').value = savedPhone;
+            initWaCountryDropdown(savedPhone);
 
             const params = new URLSearchParams(window.location.search);
             const dateInput = document.getElementById('dateInput');
