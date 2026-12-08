@@ -583,6 +583,7 @@
         let allReservations = [];
         let allUsers = [];
         let activeDisplayDesigns = ['semua-ruangan'];
+        let isSavingRoom = false;
 
         const BASE_FACILITIES = [
             'Touchscreen TV',
@@ -904,7 +905,14 @@
         }
 
         function getSelectedFacilitiesFromCheckboxes() {
-            return Array.from(document.querySelectorAll('.facility-checkbox:checked')).map(el => el.value.trim()).filter(Boolean);
+            const raw = Array.from(document.querySelectorAll('.facility-checkbox:checked')).map(el => el.value.trim()).filter(Boolean);
+            const seen = new Set();
+            return raw.filter(item => {
+                const key = item.toLowerCase();
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
         }
 
         function setRoomPhotoPreview(src, fileLabel = '') {
@@ -971,7 +979,16 @@
                     db.from('pengguna').select('*')
                 ]);
 
-                allRooms = roomsRes.data || [];
+                allRooms = (roomsRes.data || []).map(r => {
+                    const seenFac = new Set();
+                    const uniqueFacs = (r.fasilitas || []).filter(f => {
+                        const key = String(f.nama_fasilitas || '').trim().toLowerCase();
+                        if (!key || seenFac.has(key)) return false;
+                        seenFac.add(key);
+                        return true;
+                    });
+                    return { ...r, fasilitas: uniqueFacs };
+                });
                 allReservations = resvRes.data || [];
                 allUsers = usersRes.data || [];
             } catch (err) {
@@ -1446,49 +1463,62 @@
 
         async function syncRoomFacilities(targetRoomId, selectedFacilities) {
             try {
-                await db.from('fasilitas').delete().eq('id_ruang', targetRoomId);
-                if (selectedFacilities.length > 0) {
-                    const rows = selectedFacilities.map(nama_fasilitas => ({
+                const { error: delErr } = await db.from('fasilitas').delete().eq('id_ruang', targetRoomId);
+                if (delErr) throw delErr;
+
+                const uniqueFacilities = Array.from(new Set(
+                    (selectedFacilities || []).map(f => String(f || '').trim()).filter(Boolean)
+                ));
+
+                if (uniqueFacilities.length > 0) {
+                    const rows = uniqueFacilities.map(nama_fasilitas => ({
                         id_ruang: targetRoomId,
                         nama_fasilitas
                     }));
-                    await db.from('fasilitas').insert(rows);
+                    const { error: insErr } = await db.from('fasilitas').insert(rows);
+                    if (insErr) throw insErr;
                 }
-            } catch (_) {}
+            } catch (err) {
+                console.error('Gagal menyinkronkan fasilitas:', err);
+            }
         }
 
         async function saveRoomData(event) {
             event.preventDefault();
-            const originalId = document.getElementById('editRoomOriginalId').value.trim();
-            const roomName = document.getElementById('roomNameInput').value.trim();
-            const capacity = parseInt(document.getElementById('roomCapacityInput').value, 10) || 20;
-            const selectedFacilities = getSelectedFacilitiesFromCheckboxes();
-            const photoVal = document.getElementById('roomPhotoData').value.trim();
-
-            const floorSelectVal = document.getElementById('roomFloorSelect').value;
-            const customFloorVal = document.getElementById('roomCustomFloorInput').value.trim();
-            const chosenFloor = normalizeFloorLabel(floorSelectVal === '__custom__' ? customFloorVal : floorSelectVal);
-
-            if (!chosenFloor) {
-                showAdminAlert('Silakan isi nama lantai ruangan terlebih dahulu.', 'error');
-                return;
-            }
-
-            const customFloors = JSON.parse(localStorage.getItem('smartMeetingCustomFloors') || '[]').map(normalizeFloorLabel);
-            if (!['Lantai 4', 'Lantai 5'].includes(chosenFloor) && !customFloors.includes(chosenFloor)) {
-                customFloors.push(chosenFloor);
-                localStorage.setItem('smartMeetingCustomFloors', JSON.stringify(customFloors));
-            }
-
-            const targetRoomId = originalId || generateRoomIdFromName(roomName);
-            const payload = {
-                id_ruang: targetRoomId,
-                nama_ruang: roomName,
-                lantai: chosenFloor,
-                kapasitas: capacity
-            };
+            if (isSavingRoom) return;
+            isSavingRoom = true;
 
             try {
+                const originalId = document.getElementById('editRoomOriginalId').value.trim();
+                const roomName = document.getElementById('roomNameInput').value.trim();
+                const capacity = parseInt(document.getElementById('roomCapacityInput').value, 10) || 20;
+                const selectedFacilities = getSelectedFacilitiesFromCheckboxes();
+                const photoVal = document.getElementById('roomPhotoData').value.trim();
+
+                const floorSelectVal = document.getElementById('roomFloorSelect').value;
+                const customFloorVal = document.getElementById('roomCustomFloorInput').value.trim();
+                const chosenFloor = normalizeFloorLabel(floorSelectVal === '__custom__' ? customFloorVal : floorSelectVal);
+
+                if (!chosenFloor) {
+                    showAdminAlert('Silakan isi nama lantai ruangan terlebih dahulu.', 'error');
+                    return;
+                }
+
+                const customFloors = JSON.parse(localStorage.getItem('smartMeetingCustomFloors') || '[]').map(normalizeFloorLabel);
+                if (!['Lantai 4', 'Lantai 5'].includes(chosenFloor) && !customFloors.includes(chosenFloor)) {
+                    customFloors.push(chosenFloor);
+                    localStorage.setItem('smartMeetingCustomFloors', JSON.stringify(customFloors));
+                }
+
+                const targetRoomId = originalId || generateRoomIdFromName(roomName);
+                const payload = {
+                    id_ruang: targetRoomId,
+                    nama_ruang: roomName,
+                    lantai: chosenFloor,
+                    kapasitas: capacity,
+                    is_pimpinan: isLeaderRoom({ id_ruang: targetRoomId, nama_ruang: roomName })
+                };
+
                 if (originalId) {
                     const { error } = await db.from('ruang').update(payload).eq('id_ruang', originalId);
                     if (error) throw error;
@@ -1524,6 +1554,8 @@
                 await loadAdminData();
             } catch (err) {
                 showAdminAlert('Gagal menyimpan data ruangan: ' + err.message, 'error');
+            } finally {
+                isSavingRoom = false;
             }
         }
 
