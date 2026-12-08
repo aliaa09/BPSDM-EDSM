@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Pengguna - Smart Meeting BPSDM ESDM</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase SDK & Konfigurasi Terpusat -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        esdmNavy: '#1A365D',
+                        esdmBlue: '#254E8A',
+                        esdmYellow: '#FEDD00',
+                        esdmDark: '#1E293B',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+
+        body {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        body.page-ready {
+            opacity: 1;
+        }
+
+        body.page-leaving {
+            opacity: 0;
+        }
+
+        html.modal-locked,
+        body.modal-open {
+            overflow: hidden !important;
+        }
+
+        #leftSidebar {
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #leftSidebar.no-transition {
+            transition: none !important;
+        }
+
+        @media (min-width: 1024px) {
+            #leftSidebar.is-collapsed {
+                width: 5rem;
+            }
+            #leftSidebar.is-collapsed .sidebar-label,
+            #leftSidebar.is-collapsed .sidebar-brand-text,
+            #leftSidebar.is-collapsed .sidebar-profile-meta,
+            #leftSidebar.is-collapsed .sidebar-chevron,
+            #leftSidebar.is-collapsed .sidebar-section-title {
+                display: none;
+            }
+            #leftSidebar.is-collapsed .sidebar-brand-row {
+                justify-content: center;
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            #leftSidebar.is-collapsed .sidebar-profile-link {
+                justify-content: center;
+                padding: 0.5rem;
+            }
+            #leftSidebar.is-collapsed .sidebar-nav-link {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+
+        #sidebarBackdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        #sidebarBackdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popup-overlay {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            display: none !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 1rem !important;
+            z-index: 9999 !important;
+            background-color: rgba(15, 23, 42, 0.6) !important;
+            backdrop-filter: blur(3px);
+        }
+
+        .popup-overlay.active {
+            display: flex !important;
+        }
+
+        .popup-dialog {
+            position: relative !important;
+            margin: 0 auto !important;
+            transform: none !important;
+            max-height: calc(100vh - 2rem);
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-esdmDark min-h-screen flex">
+
+    <!-- BACKDROP SIDEBAR -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 lg:hidden"></div>
+
+    <!-- SIDEBAR KIRI TERPADU -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-esdmNavy text-white flex flex-col justify-between shadow-2xl lg:shadow-xl -translate-x-full lg:translate-x-0 shrink-0">
+
+        <div>
+            <!-- BRANDING -->
+            <div class="sidebar-brand-row px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
+                <a href="beranda.html" class="nav-link flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shrink-0">
+                        <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
+                    </div>
+                    <div class="sidebar-brand-text min-w-0">
+                        <h1 class="text-xs font-extrabold tracking-wide text-white leading-tight truncate">Smart Meeting</h1>
+                        <p class="text-[10px] text-esdmYellow font-semibold tracking-wider uppercase truncate">BPSDM ESDM</p>
+                    </div>
+                </a>
+                <button type="button" onclick="toggleSidebar(false)" aria-label="Tutup Menu" class="lg:hidden w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- KARTU PROFIL TERPADU -->
+            <div class="p-4 border-b border-white/10">
+                <a href="profil.html" class="sidebar-profile-link nav-link flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all group">
+                    <div class="relative shrink-0">
+                        <img id="userAvatarSidebar" src="https://ui-avatars.com/api/?name=Admin&background=FEDD00&color=1A365D" alt="Foto Profil" class="w-11 h-11 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
+                        <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-esdmNavy"></span>
+                    </div>
+                    <div class="sidebar-profile-meta min-w-0 flex-1">
+                        <p id="userNameSidebar" class="text-xs font-bold text-white truncate group-hover:text-esdmYellow transition-colors">Administrator</p>
+                        <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-semibold truncate mt-0.5">Administrator</p>
+                    </div>
+                    <i class="sidebar-chevron fa-solid fa-chevron-right text-[10px] text-blue-200/60 group-hover:translate-x-0.5 transition-transform"></i>
+                </a>
+            </div>
+
+            <!-- MENU NAVIGASI -->
+            <nav class="p-4 space-y-1.5 text-xs font-medium">
+                <p class="sidebar-section-title px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
+
+                <a href="beranda.html" title="Dashboard Utama" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-table-columns w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <span class="sidebar-label">Dashboard Utama</span>
+                </a>
+
+                <a href="reservasi.html" title="Reservasi Ruangan" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-calendar-plus w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <span class="sidebar-label">Reservasi Ruangan</span>
+                </a>
+
+                <a href="riwayat.html" title="Riwayat Pemesanan" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-clock-rotate-left w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <span class="sidebar-label">Riwayat Pemesanan</span>
+                </a>
+
+                <a href="profil.html" title="Profil & Kata Sandi" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-user-gear w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <span class="sidebar-label">Profil & Kata Sandi</span>
+                </a>
+
+                <div class="pt-3 mt-3 border-t border-white/10 space-y-1">
+                    <p class="sidebar-section-title px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-esdmYellow/80">Administrator</p>
+                    <a href="admin.html" title="Panel Administrator" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                        <span class="sidebar-label">Panel Administrator</span>
+                    </a>
+                    <a href="rekapitulasi.html" title="Rekapitulasi & Aksi" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-file-lines w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                        <span class="sidebar-label">Rekapitulasi & Aksi</span>
+                    </a>
+                    <a href="pengguna.html" title="Manajemen Pengguna" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
+                        <i class="fa-solid fa-users-gear w-4 text-center shrink-0"></i>
+                        <span class="sidebar-label">Manajemen Pengguna</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- LOGOUT -->
+        <div class="p-4 border-t border-white/10">
+            <button type="button" onclick="handleLogout()" title="Logout" class="sidebar-nav-link w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-right-from-bracket shrink-0"></i>
+                <span class="sidebar-label">Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- AREA KONTEN KANAN -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- TOP BAR -->
+        <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka atau Ciutkan Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+                <div>
+                    <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Manajemen Pengguna</h2>
+                    <p class="text-[11px] text-gray-500">Kelola akun Administrator, Internal DEN, Eksternal ESDM & kontak telepon/WhatsApp</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="openUserModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-esdmNavy hover:bg-esdmBlue text-white text-xs font-bold transition-all cursor-pointer">
+                    <i class="fa-solid fa-user-plus text-esdmYellow"></i>
+                    <span>Tambah Akun</span>
+                </button>
+                <span id="liveClockBadge" class="hidden sm:inline-block px-3 py-1.5 rounded-xl bg-slate-100 text-esdmNavy text-xs font-bold">
+                    --:-- WIB
+                </span>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="max-w-7xl w-full mx-auto px-4 md:px-8 py-6 md:py-8 flex-grow space-y-6">
+
+            <!-- ALERT -->
+            <div id="userAlertBox" class="hidden p-4 rounded-2xl text-xs font-semibold flex items-center gap-3">
+                <i id="userAlertIcon" class="fa-solid fa-circle-check text-sm"></i>
+                <span id="userAlertText"></span>
+            </div>
+
+            <!-- ANTREAN ACCEPT PERUBAHAN SANDI PENGGUNA (TANPA MELIHAT PASSWORD ASLI) -->
+            <div id="pwdApprovalCard" class="hidden bg-amber-50/70 rounded-2xl p-5 border border-amber-200 shadow-sm space-y-3 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-extrabold text-amber-950 flex items-center gap-2">
+                        <i class="fa-solid fa-key text-amber-600"></i>
+                        <span>Pengajuan Perubahan Kata Sandi Pengguna (Perlu Accept)</span>
+                    </h3>
+                    <span class="text-[11px] text-amber-800">Kata sandi baru dirahasiakan dari admin</span>
+                </div>
+                <div id="pwdApprovalList" class="space-y-2"></div>
+            </div>
+
+            <!-- RINGKASAN AKUN -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-bold uppercase text-gray-400">Total Akun</p>
+                    <p id="statTotalUsers" class="text-2xl font-extrabold text-esdmNavy mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-bold uppercase text-gray-400">Administrator</p>
+                    <p id="statAdminUsers" class="text-2xl font-extrabold text-esdmBlue mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-bold uppercase text-gray-400">Internal DEN</p>
+                    <p id="statInternalUsers" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-bold uppercase text-gray-400">Eksternal ESDM</p>
+                    <p id="statExternalUsers" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- FILTER PENCARIAN & ROLE -->
+            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <input type="text" id="filterUserSearch" oninput="applyUserFilters()" placeholder="Cari nama, email, unit kerja, atau nomor telepon..." class="sm:col-span-2 bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5">
+                <select id="filterUserRole" onchange="applyUserFilters()" class="bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5">
+                    <option value="">Semua Role</option>
+                    <option value="administrator">Administrator</option>
+                    <option value="internal">Internal DEN</option>
+                    <option value="eksternal">Eksternal ESDM</option>
+                </select>
+            </div>
+
+            <!-- TABEL PENGGUNA -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-gray-500 uppercase text-[10px]">
+                            <tr>
+                                <th class="py-3.5 px-4">Nama & Email</th>
+                                <th class="py-3.5 px-4">Role</th>
+                                <th class="py-3.5 px-4">Unit Kerja / Instansi</th>
+                                <th class="py-3.5 px-4">No. Telepon / WA</th>
+                                <th class="py-3.5 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody" class="divide-y divide-gray-100">
+                            <tr><td colspan="5" class="py-8 text-center text-gray-400">Memuat data pengguna...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-gray-200/70 px-4 md:px-8 py-4 text-center text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>Badan Pengembangan Sumber Daya Manusia ESDM</p>
+            <p>© 2026 Smart Meeting BPSDM ESDM. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- POP-UP MODAL TAMBAH / EDIT PENGGUNA (TENGAH LAYAR) -->
+    <div id="userModalBackdrop" onclick="handleBackdropClick(event, 'userModalBackdrop', closeUserModal)" class="popup-overlay">
+        <div class="popup-dialog bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 overflow-hidden text-xs">
+            <div class="px-5 py-3.5 bg-esdmNavy text-white flex items-center justify-between shrink-0">
+                <h3 id="userModalTitle" class="text-sm font-extrabold">Tambah Akun Admin / Pengguna</h3>
+                <button type="button" onclick="closeUserModal()" aria-label="Tutup Modal Pengguna" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveUserData(event)" class="p-5 space-y-3.5 overflow-y-auto">
+                <input type="hidden" id="editUserId">
+
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" id="userNameInput" required placeholder="Nama lengkap" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
+                        <input type="email" id="userEmailInput" required placeholder="nama@esdm.go.id" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-700 mb-1">Role <span class="text-red-500">*</span></label>
+                        <select id="userRoleInput" onchange="toggleUserUnitField()" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2">
+                            <option value="administrator">Administrator</option>
+                            <option value="internal">Internal DEN</option>
+                            <option value="eksternal">Eksternal ESDM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Nomor Telepon / WhatsApp <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                    <input type="tel" id="userPhoneInput" placeholder="Contoh: 0812xxxxxxxx" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2">
+                </div>
+
+                <div id="userUnitWrapper">
+                    <label class="block font-semibold text-gray-700 mb-1">Unit Kerja / Instansi <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                    <input type="text" id="userUnitInput" placeholder="Contoh: Sekretariat DEN / BPSDM / Geologi" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2">
+                </div>
+
+                <div id="userPasswordInfoBox" class="p-3 rounded-xl bg-slate-100 border border-slate-200 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-gray-700">Kata Sandi Awal (Dibekukan)</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-200 text-gray-700 text-[10px] font-bold"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                    </div>
+                    <input type="text" id="userPasswordInput" value="sekjenDEN" readonly tabindex="-1" class="w-full bg-white/80 border border-gray-200 text-gray-600 font-semibold rounded-lg px-2.5 py-1.5 cursor-not-allowed select-none">
+                    <p id="userPasswordHelperText" class="text-[10px] text-gray-500">Format sandi awal dibekukan. Perubahan sandi dilakukan pengguna di pengaturan akun dan cukup di-Accept admin.</p>
+                </div>
+
+                <div class="pt-2 border-t border-gray-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeUserModal()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-esdmNavy hover:bg-esdmBlue text-white font-bold cursor-pointer">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_UNIFORM_PASSWORD = 'sekjenDEN';
+        const SIDEBAR_COLLAPSED_KEY = 'sidebarDesktopCollapsed';
+        let allUsers = [];
+        let filteredUsers = [];
+
+        function ensureModalAtBodyRoot() {
+            const modal = document.getElementById('userModalBackdrop');
+            if (modal && modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+        }
+
+        function applySavedSidebarState(instant = false) {
+            const sidebar = document.getElementById('leftSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar) return;
+
+            if (instant) sidebar.classList.add('no-transition');
+
+            if (window.innerWidth >= 1024) {
+                const isCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+                sidebar.classList.toggle('is-collapsed', isCollapsed);
+                sidebar.classList.remove('-translate-x-full');
+                if (backdrop) backdrop.classList.remove('active');
+            } else {
+                sidebar.classList.remove('is-collapsed');
+                sidebar.classList.add('-translate-x-full');
+                if (backdrop) backdrop.classList.remove('active');
+            }
+
+            if (instant) {
+                requestAnimationFrame(() => sidebar.classList.remove('no-transition'));
+            }
+        }
+
+        function broadcastRealtimeUpdate(entity, payload = {}) {
+            const eventData = { entity, payload, updatedAt: new Date().toISOString() };
+            localStorage.setItem('smartMeetingRealtimeSync', JSON.stringify(eventData));
+            window.dispatchEvent(new CustomEvent('smart-meeting-sync', { detail: eventData }));
+        }
+
+        function lockBackgroundScroll(modalElement) {
+            ensureModalAtBodyRoot();
+            document.documentElement.classList.add('modal-locked');
+            document.body.classList.add('modal-open');
+            if (modalElement) {
+                const innerScroll = modalElement.querySelector('form');
+                if (innerScroll) innerScroll.scrollTop = 0;
+            }
+        }
+
+        function unlockBackgroundScroll() {
+            const modal = document.getElementById('userModalBackdrop');
+            if (modal && modal.classList.contains('active')) return;
+            document.documentElement.classList.remove('modal-locked');
+            document.body.classList.remove('modal-open');
+        }
+
+        function handleBackdropClick(event, backdropId, closeFn) {
+            if (event.target === document.getElementById(backdropId)) {
+                closeFn();
+            }
+        }
+
+        function resetPageVisibility() {
+            document.body.classList.remove('page-leaving');
+            document.body.classList.add('page-ready');
+        }
+
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('leftSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const isDesktop = window.innerWidth >= 1024;
+
+            if (isDesktop) {
+                const isCollapsed = sidebar.classList.contains('is-collapsed');
+                const shouldCollapse = typeof forceState === 'boolean' ? !forceState : !isCollapsed;
+                sidebar.classList.toggle('is-collapsed', shouldCollapse);
+                localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(shouldCollapse));
+                return;
+            }
+
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+            sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+            backdrop.classList.toggle('active', shouldOpen);
+        }
+
+        function setupSmoothNavigation() {
+            resetPageVisibility();
+            document.querySelectorAll('a.nav-link').forEach(link => {
+                if (link.dataset.navBound === 'true') return;
+                link.dataset.navBound = 'true';
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (!href || href.startsWith('#') || link.target === '_blank') return;
+                    if (window.location.pathname.endsWith(href)) {
+                        e.preventDefault();
+                        if (window.innerWidth < 1024) toggleSidebar(false);
+                        return;
+                    }
+                    e.preventDefault();
+                    document.body.classList.add('page-leaving');
+                    setTimeout(() => { window.location.href = href; }, 180);
+                });
+            });
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const el = document.getElementById('liveClockBadge');
+            if (el) el.textContent = `${hh}:${mm} WIB`;
+        }
+
+        function showUserAlert(msg, type = 'success') {
+            const box = document.getElementById('userAlertBox');
+            const icon = document.getElementById('userAlertIcon');
+            const text = document.getElementById('userAlertText');
+            box.className = type === 'error'
+                ? 'p-4 rounded-2xl text-xs font-semibold flex items-center gap-3 bg-red-50 text-red-700 border border-red-200'
+                : 'p-4 rounded-2xl text-xs font-semibold flex items-center gap-3 bg-emerald-50 text-emerald-800 border border-emerald-200';
+            icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation text-sm' : 'fa-solid fa-circle-check text-sm';
+            text.textContent = msg;
+        }
+
+        function normalizeRole(rawRole) {
+            const r = String(rawRole || '').trim().toLowerCase();
+            if (r === 'administrator' || r === 'admin' || r === 'admin_rt') return 'administrator';
+            if (r.includes('internal')) return 'internal';
+            return 'eksternal';
+        }
+
+        function formatRoleLabel(roleKey) {
+            if (roleKey === 'administrator') return 'Administrator';
+            if (roleKey === 'internal') return 'Internal DEN';
+            return 'Eksternal ESDM';
+        }
+
+        function getRoleBadge(roleKey) {
+            if (roleKey === 'administrator') {
+                return '<span class="px-2.5 py-0.5 rounded-full bg-esdmNavy text-esdmYellow font-bold text-[10px]">Administrator</span>';
+            }
+            if (roleKey === 'internal') {
+                return '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">Internal DEN</span>';
+            }
+            return '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Eksternal ESDM</span>';
+        }
+
+        function getUserPhoneValue(userObj) {
+            const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
+            const emailKey = (userObj.email || '').trim().toLowerCase();
+            if (emailKey && localPhones[emailKey]) return localPhones[emailKey];
+            if (userObj.no_telepon) return userObj.no_telepon;
+            if (userObj.no_wa) return userObj.no_wa;
+            if (userObj.telepon) return userObj.telepon;
+            if (userObj.phone) return userObj.phone;
+            const currentEmail = (localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+            if (emailKey && currentEmail && emailKey === currentEmail && localStorage.getItem('profilePhone')) {
+                return localStorage.getItem('profilePhone');
+            }
+            return '';
+        }
+
+        function saveUserPhoneLocal(email, phoneVal) {
+            const cleanEmail = (email || '').trim().toLowerCase();
+            if (!cleanEmail) return;
+            const localPhones = JSON.parse(localStorage.getItem('smartMeetingUserPhones') || '{}');
+            if (phoneVal) {
+                localPhones[cleanEmail] = phoneVal;
+            } else {
+                delete localPhones[cleanEmail];
+            }
+            localStorage.setItem('smartMeetingUserPhones', JSON.stringify(localPhones));
+
+            const currentEmail = (localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+            if (currentEmail && currentEmail === cleanEmail) {
+                if (phoneVal) localStorage.setItem('profilePhone', phoneVal);
+                else localStorage.removeItem('profilePhone');
+            }
+        }
+
+        function isCustomPasswordUser(userObj) {
+            const customFlags = JSON.parse(localStorage.getItem('userCustomPasswordFlags') || '{}');
+            const emailKey = (userObj.email || '').trim().toLowerCase();
+            return Boolean(userObj.has_custom_password) || Boolean(emailKey && customFlags[emailKey]);
+        }
+
+        function renderPasswordApprovalBox() {
+            const requests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
+            const card = document.getElementById('pwdApprovalCard');
+            const listEl = document.getElementById('pwdApprovalList');
+
+            if (!requests.length) {
+                card.classList.add('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            card.classList.remove('hidden');
+            listEl.innerHTML = requests.map((req, idx) => `
+                <div class="p-3 rounded-xl bg-white border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-esdmNavy">${req.nama_lengkap || 'Pengguna'} <span class="text-gray-500 font-normal">(${req.email})</span></p>
+                        <p class="text-[11px] text-gray-500">Mengajukan perubahan sandi baru (sandi disembunyikan)</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="acceptPasswordRequest(${idx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+                            Accept
+                        </button>
+                        <button type="button" onclick="dismissPasswordRequest(${idx})" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-gray-700 font-semibold cursor-pointer">
+                            Abaikan
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function acceptPasswordRequest(index) {
+            const requests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
+            const target = requests[index];
+            if (!target) return;
+
+            const cleanEmail = (target.email || '').trim().toLowerCase();
+            try {
+                await db.from('pengguna').update({ has_custom_password: true }).ilike('email', cleanEmail);
+            } catch (_) {}
+
+            const customFlags = JSON.parse(localStorage.getItem('userCustomPasswordFlags') || '{}');
+            if (cleanEmail) customFlags[cleanEmail] = true;
+            localStorage.setItem('userCustomPasswordFlags', JSON.stringify(customFlags));
+
+            requests.splice(index, 1);
+            localStorage.setItem('pendingPasswordRequests', JSON.stringify(requests));
+
+            broadcastRealtimeUpdate('pengguna', { email: cleanEmail, has_custom_password: true });
+            showUserAlert(`Perubahan kata sandi untuk ${cleanEmail} telah di-Accept.`);
+            renderPasswordApprovalBox();
+            renderUsersTable();
+        }
+
+        function dismissPasswordRequest(index) {
+            const requests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
+            requests.splice(index, 1);
+            localStorage.setItem('pendingPasswordRequests', JSON.stringify(requests));
+            renderPasswordApprovalBox();
+        }
+
+        async function loadUsersData() {
+            const savedName = localStorage.getItem('profileName') || 'Administrator';
+            const savedAvatar = localStorage.getItem('customAvatar');
+            document.getElementById('userNameSidebar').innerText = savedName;
+            document.getElementById('userAvatarSidebar').src = (savedAvatar && savedAvatar !== 'none')
+                ? savedAvatar
+                : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(savedName) + '&background=FEDD00&color=1A365D';
+
+            try {
+                const { data, error } = await db.from('pengguna').select('*').order('nama_lengkap', { ascending: true });
+                if (error) throw error;
+                allUsers = data || [];
+            } catch (err) {
+                console.error('Gagal memuat data pengguna:', err);
+            }
+
+            renderPasswordApprovalBox();
+            updateUserStats();
+            applyUserFilters();
+        }
+
+        function updateUserStats() {
+            let admins = 0;
+            let internals = 0;
+            let externals = 0;
+
+            allUsers.forEach(u => {
+                const rk = normalizeRole(u.role);
+                if (rk === 'administrator') admins++;
+                else if (rk === 'internal') internals++;
+                else externals++;
+            });
+
+            document.getElementById('statTotalUsers').innerText = allUsers.length;
+            document.getElementById('statAdminUsers').innerText = admins;
+            document.getElementById('statInternalUsers').innerText = internals;
+            document.getElementById('statExternalUsers').innerText = externals;
+        }
+
+        function applyUserFilters() {
+            const q = (document.getElementById('filterUserSearch').value || '').trim().toLowerCase();
+            const roleFilter = (document.getElementById('filterUserRole').value || '').trim().toLowerCase();
+
+            filteredUsers = allUsers.filter(u => {
+                const nameVal = String(u.nama_lengkap || u.nama || '').toLowerCase();
+                const emailVal = String(u.email || '').toLowerCase();
+                const unitVal = String(u.unit_kerja || '').toLowerCase();
+                const phoneVal = String(getUserPhoneValue(u) || '').toLowerCase();
+                const rk = normalizeRole(u.role);
+
+                const matchText = !q
+                    || nameVal.includes(q)
+                    || emailVal.includes(q)
+                    || unitVal.includes(q)
+                    || phoneVal.includes(q);
+                const matchRole = !roleFilter || rk === roleFilter;
+                return matchText && matchRole;
+            });
+
+            renderUsersTable();
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            if (!filteredUsers.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400">Tidak ada akun pengguna yang cocok.</td></tr>';
+                return;
+            }
+
+            const currentEmail = (localStorage.getItem('profileEmail') || '').toLowerCase();
+
+            tbody.innerHTML = filteredUsers.map((u, idx) => {
+                const id = u.id_pengguna || u.id || '';
+                const nameVal = u.nama_lengkap || u.nama || '-';
+                const emailVal = u.email || '-';
+                const rk = normalizeRole(u.role);
+                const phoneVal = getUserPhoneValue(u);
+                const isSelf = currentEmail && emailVal.toLowerCase() === currentEmail;
+
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3.5 px-4">
+                            <p class="font-bold text-esdmNavy">${nameVal}</p>
+                            <p class="text-[11px] text-gray-500">${emailVal}</p>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${getRoleBadge(rk)}</td>
+                        <td class="py-3.5 px-4 text-gray-600">${u.unit_kerja || (rk === 'administrator' ? 'Panel Admin BPSDM ESDM' : '-')}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-gray-700">
+                            ${phoneVal
+                                ? `<span class="font-medium"><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i>${phoneVal}</span>`
+                                : '<span class="text-gray-400 italic">Belum diisi</span>'}
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="openUserModal(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-esdmNavy font-semibold cursor-pointer">
+                                    Edit
+                                </button>
+                                ${!isSelf ? `
+                                    <button type="button" onclick="deleteUser('${id}', '${nameVal.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-semibold cursor-pointer">
+                                        Hapus
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleUserUnitField() {
+            const unitWrap = document.getElementById('userUnitWrapper');
+            if (unitWrap) unitWrap.classList.remove('hidden');
+        }
+
+        function openUserModal(index = null) {
+            const modal = document.getElementById('userModalBackdrop');
+            const title = document.getElementById('userModalTitle');
+            const idInp = document.getElementById('editUserId');
+            const nameInp = document.getElementById('userNameInput');
+            const emailInp = document.getElementById('userEmailInput');
+            const roleInp = document.getElementById('userRoleInput');
+            const phoneInp = document.getElementById('userPhoneInput');
+            const unitInp = document.getElementById('userUnitInput');
+            const pwdInp = document.getElementById('userPasswordInput');
+            const pwdHelper = document.getElementById('userPasswordHelperText');
+
+            if (index !== null && filteredUsers[index]) {
+                const u = filteredUsers[index];
+                const rk = normalizeRole(u.role);
+                const hasCustom = isCustomPasswordUser(u);
+
+                title.innerText = 'Edit Akun Admin / Pengguna';
+                idInp.value = u.id_pengguna || u.id || '';
+                nameInp.value = u.nama_lengkap || u.nama || '';
+                emailInp.value = u.email || '';
+                roleInp.value = rk;
+                phoneInp.value = getUserPhoneValue(u);
+                unitInp.value = u.unit_kerja || '';
+                pwdInp.value = DEFAULT_UNIFORM_PASSWORD;
+                pwdHelper.innerText = hasCustom
+                    ? 'Akun sudah memiliki sandi kustom (disembunyikan dari admin). Sandi awal seragam tetap dibekukan.'
+                    : 'Format sandi awal dibekukan. Jika pengguna mengganti sandi di pengaturan akun, admin cukup klik Accept.';
+            } else {
+                title.innerText = 'Tambah Akun Admin / Pengguna';
+                idInp.value = '';
+                nameInp.value = '';
+                emailInp.value = '';
+                roleInp.value = 'administrator';
+                phoneInp.value = '';
+                unitInp.value = '';
+                pwdInp.value = DEFAULT_UNIFORM_PASSWORD;
+                pwdHelper.innerText = 'Format sandi awal dibekukan. Perubahan sandi dilakukan pengguna di pengaturan akun dan cukup di-Accept admin.';
+            }
+
+            toggleUserUnitField();
+            lockBackgroundScroll(modal);
+            modal.classList.add('active');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModalBackdrop').classList.remove('active');
+            unlockBackgroundScroll();
+        }
+
+        async function saveUserData(event) {
+            event.preventDefault();
+            const id = document.getElementById('editUserId').value.trim();
+            const nama = document.getElementById('userNameInput').value.trim();
+            const email = document.getElementById('userEmailInput').value.trim().toLowerCase();
+            const role = document.getElementById('userRoleInput').value;
+            const phone = document.getElementById('userPhoneInput').value.trim() || null;
+            const unit = document.getElementById('userUnitInput').value.trim() || null;
+
+            saveUserPhoneLocal(email, phone || '');
+
+            const payload = {
+                nama_lengkap: nama,
+                nama: nama,
+                email: email,
+                role: role,
+                unit_kerja: unit,
+                no_telepon: phone
+            };
+
+            try {
+                if (id) {
+                    const { error } = await db.from('pengguna').update(payload).eq('id_pengguna', id);
+                    if (error) {
+                        const { error: fallbackErr } = await db.from('pengguna').update({
+                            nama_lengkap: nama,
+                            nama: nama,
+                            email: email,
+                            role: role,
+                            unit_kerja: unit
+                        }).eq('id_pengguna', id);
+                        if (fallbackErr) throw fallbackErr;
+                    }
+                    showUserAlert(`Akun "${nama}" (${formatRoleLabel(role)}) berhasil diperbarui.`);
+                } else {
+                    const { error } = await db.from('pengguna').insert([{
+                        ...payload,
+                        password: DEFAULT_UNIFORM_PASSWORD,
+                        has_custom_password: false
+                    }]);
+                    if (error) {
+                        const { error: fallbackErr } = await db.from('pengguna').insert([{
+                            nama_lengkap: nama,
+                            nama: nama,
+                            email: email,
+                            role: role,
+                            unit_kerja: unit,
+                            password: DEFAULT_UNIFORM_PASSWORD,
+                            has_custom_password: false
+                        }]);
+                        if (fallbackErr) throw fallbackErr;
+                    }
+                    showUserAlert(`Akun baru "${nama}" berhasil ditambahkan.`);
+                }
+
+                broadcastRealtimeUpdate('pengguna', { email, role, unit_kerja: unit, no_telepon: phone });
+                closeUserModal();
+                await loadUsersData();
+            } catch (err) {
+                showUserAlert('Gagal menyimpan akun: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteUser(id, nameVal) {
+            if (!confirm(`Hapus akun pengguna "${nameVal}"?`)) return;
+            try {
+                const { error } = await db.from('pengguna').delete().eq('id_pengguna', id);
+                if (error) throw error;
+                broadcastRealtimeUpdate('pengguna', { deleted: id });
+                showUserAlert(`Akun "${nameVal}" berhasil dihapus.`);
+                await loadUsersData();
+            } catch (err) {
+                showUserAlert('Gagal menghapus akun: ' + err.message, 'error');
+            }
+        }
+
+        function handleLogout() {
+            const preservedSidebar = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+            ['userId', 'profileName', 'profileEmail', 'userRole', 'profileUnit', 'profilePhone', 'profilePicture', 'customAvatar'].forEach(k => localStorage.removeItem(k));
+            if (preservedSidebar !== null) localStorage.setItem(SIDEBAR_COLLAPSED_KEY, preservedSidebar);
+            document.body.classList.add('page-leaving');
+            setTimeout(() => { window.location.href = 'index.html'; }, 180);
+        }
+
+        ensureModalAtBodyRoot();
+        applySavedSidebarState(true);
+
+        window.addEventListener('resize', () => applySavedSidebarState(true));
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('userModalBackdrop').classList.contains('active')) {
+                closeUserModal();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            ensureModalAtBodyRoot();
+            applySavedSidebarState(true);
+            setupSmoothNavigation();
+            updateLiveClock();
+            setInterval(updateLiveClock, 15000);
+            await loadUsersData();
+
+            window.addEventListener('storage', (e) => {
+                if (
+                    e.key === 'smartMeetingRealtimeSync'
+                    || e.key === 'smartMeetingUserPhones'
+                    || e.key === 'profilePhone'
+                    || e.key === 'pendingPasswordRequests'
+                    || e.key === 'userCustomPasswordFlags'
+                ) {
+                    loadUsersData();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

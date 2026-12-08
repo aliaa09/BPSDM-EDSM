@@ -56,6 +56,10 @@
             transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        #leftSidebar.no-transition {
+            transition: none !important;
+        }
+
         @media (min-width: 1024px) {
             #leftSidebar.is-collapsed {
                 width: 5rem;
@@ -161,7 +165,7 @@
                 <p class="sidebar-section-title px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
 
                 <a href="beranda.html" title="Dashboard Utama" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
-                    <i class="fa-solid fa-grid-2 w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <i class="fa-solid fa-table-columns w-4 text-center text-esdmYellow/80 shrink-0"></i>
                     <span class="sidebar-label">Dashboard Utama</span>
                 </a>
 
@@ -180,11 +184,19 @@
                     <span class="sidebar-label">Profil & Kata Sandi</span>
                 </a>
 
-                <div id="adminSidebarSection" class="hidden pt-3 mt-3 border-t border-white/10">
+                <div id="adminSidebarSection" class="hidden pt-3 mt-3 border-t border-white/10 space-y-1">
                     <p class="sidebar-section-title px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-esdmYellow/80">Administrator</p>
-                    <a href="admin.html" title="Panel Administrator" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
-                        <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow shrink-0"></i>
+                    <a href="admin.html" title="Panel Administrator" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow/80 shrink-0"></i>
                         <span class="sidebar-label">Panel Administrator</span>
+                    </a>
+                    <a href="rekapitulasi.html" title="Rekapitulasi & Aksi" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-file-lines w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                        <span class="sidebar-label">Rekapitulasi & Aksi</span>
+                    </a>
+                    <a href="pengguna.html" title="Manajemen Pengguna" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-users-gear w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                        <span class="sidebar-label">Manajemen Pengguna</span>
                     </a>
                 </div>
             </nav>
@@ -377,9 +389,38 @@
 
     <script>
         const DEFAULT_PRIMARY_WA = '6281200000000';
+        const SIDEBAR_COLLAPSED_KEY = 'sidebarDesktopCollapsed';
+
         let userHistoryCache = [];
         let isRefreshingFromBack = false;
         let savedScrollY = 0;
+
+        function applySavedSidebarState(instant = false) {
+            const sidebar = document.getElementById('leftSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar) return;
+
+            if (instant) {
+                sidebar.classList.add('no-transition');
+            }
+
+            if (window.innerWidth >= 1024) {
+                const isCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+                sidebar.classList.toggle('is-collapsed', isCollapsed);
+                sidebar.classList.remove('-translate-x-full');
+                if (backdrop) backdrop.classList.remove('active');
+            } else {
+                sidebar.classList.remove('is-collapsed');
+                sidebar.classList.add('-translate-x-full');
+                if (backdrop) backdrop.classList.remove('active');
+            }
+
+            if (instant) {
+                requestAnimationFrame(() => {
+                    sidebar.classList.remove('no-transition');
+                });
+            }
+        }
 
         function lockBodyScroll() {
             savedScrollY = window.scrollY || window.pageYOffset || 0;
@@ -443,6 +484,7 @@
                 const isCollapsed = sidebar.classList.contains('is-collapsed');
                 const shouldCollapse = typeof forceState === 'boolean' ? !forceState : !isCollapsed;
                 sidebar.classList.toggle('is-collapsed', shouldCollapse);
+                localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(shouldCollapse));
                 return;
             }
 
@@ -484,8 +526,10 @@
 
         function handleLogout() {
             const preservedWa = localStorage.getItem('primaryPicWa');
+            const preservedSidebar = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
             localStorage.clear();
             if (preservedWa) localStorage.setItem('primaryPicWa', preservedWa);
+            if (preservedSidebar !== null) localStorage.setItem(SIDEBAR_COLLAPSED_KEY, preservedSidebar);
             document.body.classList.add('page-leaving');
             setTimeout(() => {
                 window.location.href = 'index.html';
@@ -601,9 +645,15 @@
                 .subscribe();
         }
 
+        applySavedSidebarState(true);
+
+        window.addEventListener('resize', () => {
+            applySavedSidebarState(true);
+        });
+
         window.addEventListener('pageshow', async (event) => {
             resetPageTransitionState();
-            if (window.innerWidth < 1024) toggleSidebar(false);
+            applySavedSidebarState(true);
             if (event.persisted && !isRefreshingFromBack) {
                 isRefreshingFromBack = true;
                 window.location.reload();
@@ -617,7 +667,7 @@
 
         window.addEventListener('popstate', async () => {
             resetPageTransitionState();
-            if (window.innerWidth < 1024) toggleSidebar(false);
+            applySavedSidebarState(true);
             if (syncUserHeaderFromStorage()) {
                 await fetchUserHistoryFromSupabase();
             }
@@ -625,12 +675,14 @@
 
         document.addEventListener('visibilitychange', async () => {
             if (document.visibilityState === 'visible' && syncUserHeaderFromStorage()) {
+                applySavedSidebarState(true);
                 updateLiveClock();
                 await fetchUserHistoryFromSupabase();
             }
         });
 
         document.addEventListener('DOMContentLoaded', async () => {
+            applySavedSidebarState(true);
             setupSmoothNavigation();
             updateLiveClock();
             setInterval(updateLiveClock, 15000);
@@ -828,7 +880,7 @@
                         ? `<button type="button" onclick="openCancelModal('${item.id_reservasi}', false)" class="text-red-600 font-bold hover:underline flex items-center gap-1 cursor-pointer">
                                <i class="fa-solid fa-ban text-[10px]"></i> Batalkan
                            </button>`
-                        : `<button type="button" onclick="openCancelModal('${item.id_reservasi}', true)" title="Pembatalan ≤ 30 menit sebelum mulai masuk antrean ACC Admin" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer">
+                        : `<button type="button" onclick="openCancelModal('${item.id_reservasi}', true)" title="Pembatalan ≤ 30 menit sebelum mulai masuk antrean ACC Admin" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 font-bold text-[10px] inline-flex items-center gap-1 transition-colors cursor-pointer">
                                <i class="fa-solid fa-clock text-[9px]"></i> Ajukan Batal (≤30m)
                            </button>`;
 
@@ -960,7 +1012,7 @@
                 alert('Gagal memproses jadwal di database: ' + (err.message || 'Terjadi kesalahan.'));
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = 'Ya, Batalkan Jadwal';
+                btn.innerText = isLateRequest ? 'Kirim Pengajuan Batal' : 'Ya, Batalkan Jadwal';
             }
         }
 
