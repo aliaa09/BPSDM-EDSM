@@ -351,6 +351,16 @@
     <script>
         const DEFAULT_PRIMARY_WA = '6281200000000';
         let userHistoryCache = [];
+        let isRefreshingFromBack = false;
+
+        function resetPageTransitionState() {
+            document.body.classList.remove('page-leaving');
+            document.body.style.opacity = '';
+            document.body.style.transform = '';
+            requestAnimationFrame(() => {
+                document.body.classList.add('page-ready');
+            });
+        }
 
         function formatWaNumber(raw) {
             let digits = String(raw || '').replace(/\D/g, '');
@@ -394,11 +404,12 @@
         }
 
         function setupSmoothNavigation() {
-            requestAnimationFrame(() => {
-                document.body.classList.add('page-ready');
-            });
+            resetPageTransitionState();
 
             document.querySelectorAll('a.nav-link').forEach(link => {
+                if (link.dataset.navBound === 'true') return;
+                link.dataset.navBound = 'true';
+
                 link.addEventListener('click', (e) => {
                     const href = link.getAttribute('href');
                     if (!href || href.startsWith('#') || link.target === '_blank') return;
@@ -411,7 +422,7 @@
                     document.body.classList.add('page-leaving');
                     setTimeout(() => {
                         window.location.href = href;
-                    }, 230);
+                    }, 220);
                 });
             });
         }
@@ -423,7 +434,7 @@
             document.body.classList.add('page-leaving');
             setTimeout(() => {
                 window.location.href = 'index.html';
-            }, 230);
+            }, 220);
         }
 
         function updateLiveClock() {
@@ -473,15 +484,11 @@
             return 'Terjadwal';
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            setupSmoothNavigation();
-            updateLiveClock();
-            setInterval(updateLiveClock, 15000);
-
-            const savedEmail = localStorage.getItem('profileEmail');
+        function syncUserHeaderFromStorage() {
+            const savedEmail = (localStorage.getItem('profileEmail') || '').trim();
             if (!savedEmail) {
                 window.location.href = 'index.html';
-                return;
+                return false;
             }
 
             const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
@@ -490,7 +497,7 @@
             const savedUnit = localStorage.getItem('profileUnit') || '';
             const savedAvatar = localStorage.getItem('customAvatar');
             const defaultAvatarUrl = "https://ui-avatars.com/api/?name=" + encodeURIComponent(savedName) + "&background=FEDD00&color=1A365D";
-            
+
             const portalBadge = document.getElementById('portalBadge');
             const userRoleBadge = document.getElementById('userRoleBadge');
             const userUnitText = document.getElementById('userUnitText');
@@ -505,14 +512,50 @@
                 userRoleBadge.innerText = 'Administrator';
                 userUnitText.classList.add('hidden');
             } else if (role === 'eksternal') {
+                adminSidebarSection.classList.add('hidden');
                 portalBadge.innerText = 'Portal Eksternal ESDM';
                 userRoleBadge.innerText = 'Pengguna Eksternal';
+                userUnitText.classList.remove('hidden');
                 userUnitText.innerText = savedUnit || 'Instansi Eksternal ESDM';
             } else {
+                adminSidebarSection.classList.add('hidden');
                 portalBadge.innerText = 'Portal Internal DEN';
                 userRoleBadge.innerText = 'Pegawai Internal DEN';
+                userUnitText.classList.remove('hidden');
                 userUnitText.innerText = savedUnit || 'Sekretariat DEN';
             }
+
+            return true;
+        }
+
+        window.addEventListener('pageshow', async (event) => {
+            resetPageTransitionState();
+            toggleSidebar(false);
+            if (event.persisted && !isRefreshingFromBack) {
+                isRefreshingFromBack = true;
+                window.location.reload();
+                return;
+            }
+            updateLiveClock();
+            if (syncUserHeaderFromStorage()) {
+                await fetchUserHistoryFromSupabase();
+            }
+        });
+
+        window.addEventListener('popstate', async () => {
+            resetPageTransitionState();
+            toggleSidebar(false);
+            if (syncUserHeaderFromStorage()) {
+                await fetchUserHistoryFromSupabase();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupSmoothNavigation();
+            updateLiveClock();
+            setInterval(updateLiveClock, 15000);
+
+            if (!syncUserHeaderFromStorage()) return;
 
             await fetchUserHistoryFromSupabase();
 
@@ -522,7 +565,7 @@
         });
 
         async function fetchUserHistoryFromSupabase() {
-            const savedEmail = localStorage.getItem('profileEmail');
+            const savedEmail = (localStorage.getItem('profileEmail') || '').trim();
             const rawRole = (localStorage.getItem('userRole') || 'internal').toLowerCase();
             const isAdmin = (rawRole === 'admin' || rawRole === 'admin_rt' || rawRole === 'administrator');
             const tbody = document.getElementById('historyTableBody');
@@ -534,7 +577,7 @@
                     .order('tanggal_rapat', { ascending: false });
 
                 if (!isAdmin) {
-                    query = query.eq('email_pengguna', savedEmail);
+                    query = query.ilike('email_pengguna', savedEmail);
                 }
 
                 const { data, error } = await query;
