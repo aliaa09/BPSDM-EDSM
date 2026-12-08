@@ -397,23 +397,47 @@
             }
         });
 
-        // Memastikan tombol Back browser selalu memuat ulang halaman dengan bersih tanpa harus refresh manual
-        window.addEventListener('pageshow', async (event) => {
+        // Memulihkan tampilan dan memuat ulang data saat halaman ditampilkan kembali
+        async function refreshActivePageView() {
+            document.body.classList.remove('page-leaving');
+            document.body.classList.add('page-ready');
+            document.body.style.opacity = '1';
+            document.body.style.transform = 'none';
+
             resetPageTransitionState();
             toggleSidebar(false);
+            updateLiveClock();
+
+            if (typeof loadUserProfileData === 'function') {
+                await loadUserProfileData();
+            }
+
+            if (typeof loadReservationsHistory === 'function') {
+                await loadReservationsHistory();
+            }
+
+            if (typeof loadAdminDashboard === 'function') {
+                await loadAdminDashboard();
+            }
+
+            if (typeof fetchAllAdminData === 'function') {
+                await fetchAllAdminData();
+            }
+        }
+
+        // Memastikan halaman dari BFCache dimuat ulang dengan kondisi terbaru
+        window.addEventListener('pageshow', async (event) => {
             if (event.persisted && !isRefreshingFromBack) {
                 isRefreshingFromBack = true;
                 window.location.reload();
                 return;
             }
-            updateLiveClock();
-            await loadUserProfileData();
+
+            await refreshActivePageView();
         });
 
         window.addEventListener('popstate', async () => {
-            resetPageTransitionState();
-            toggleSidebar(false);
-            await loadUserProfileData();
+            await refreshActivePageView();
         });
 
         document.addEventListener('DOMContentLoaded', async () => {
