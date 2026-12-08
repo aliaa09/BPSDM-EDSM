@@ -48,7 +48,34 @@
         }
 
         #leftSidebar {
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @media (min-width: 1024px) {
+            #leftSidebar.is-collapsed {
+                width: 5rem;
+            }
+            #leftSidebar.is-collapsed .sidebar-label,
+            #leftSidebar.is-collapsed .sidebar-brand-text,
+            #leftSidebar.is-collapsed .sidebar-profile-meta,
+            #leftSidebar.is-collapsed .sidebar-chevron,
+            #leftSidebar.is-collapsed .sidebar-section-title {
+                display: none;
+            }
+            #leftSidebar.is-collapsed .sidebar-brand-row {
+                justify-content: center;
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            #leftSidebar.is-collapsed .sidebar-profile-link {
+                justify-content: center;
+                padding: 0.5rem;
+            }
+            #leftSidebar.is-collapsed .sidebar-nav-link {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
         }
 
         #sidebarBackdrop {
@@ -93,66 +120,66 @@
         
         <div>
             <!-- BRANDING -->
-            <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
-                <a href="beranda.html" class="nav-link flex items-center gap-3">
+            <div class="sidebar-brand-row px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
+                <a href="beranda.html" class="nav-link flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shrink-0">
                         <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
                     </div>
-                    <div>
-                        <h1 class="text-xs font-extrabold tracking-wide text-white leading-tight">Smart Meeting</h1>
-                        <p class="text-[10px] text-esdmYellow font-semibold tracking-wider uppercase">BPSDM ESDM</p>
+                    <div class="sidebar-brand-text min-w-0">
+                        <h1 class="text-xs font-extrabold tracking-wide text-white leading-tight truncate">Smart Meeting</h1>
+                        <p class="text-[10px] text-esdmYellow font-semibold tracking-wider uppercase truncate">BPSDM ESDM</p>
                     </div>
                 </a>
-                <button type="button" onclick="toggleSidebar(false)" aria-label="Tutup Menu" class="lg:hidden w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                <button type="button" onclick="toggleSidebar(false)" aria-label="Tutup Menu" class="lg:hidden w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer">
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
 
             <!-- KARTU PROFIL TERPADU -->
             <div class="p-4 border-b border-white/10">
-                <a href="profil.html" class="nav-link flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all group">
+                <a href="profil.html" class="sidebar-profile-link nav-link flex items-center gap-3 p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all group">
                     <div class="relative shrink-0">
                         <img id="userAvatarSidebar" src="https://ui-avatars.com/api/?name=User&background=FEDD00&color=1A365D" alt="Foto Profil" class="w-11 h-11 rounded-full object-cover border-2 border-esdmYellow shadow-sm group-hover:scale-105 transition-transform">
                         <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-esdmNavy"></span>
                     </div>
-                    <div class="min-w-0 flex-1">
+                    <div class="sidebar-profile-meta min-w-0 flex-1">
                         <p id="userNameSidebar" class="text-xs font-bold text-white truncate group-hover:text-esdmYellow transition-colors">Pengguna</p>
                         <p id="userRoleBadge" class="text-[10px] text-esdmYellow font-semibold truncate mt-0.5">Internal DEN</p>
                         <p id="userUnitText" class="text-[10px] text-blue-200/75 truncate">Sekretariat DEN</p>
                     </div>
-                    <i class="fa-solid fa-chevron-right text-[10px] text-blue-200/60 group-hover:translate-x-0.5 transition-transform"></i>
+                    <i class="sidebar-chevron fa-solid fa-chevron-right text-[10px] text-blue-200/60 group-hover:translate-x-0.5 transition-transform"></i>
                 </a>
             </div>
 
             <!-- MENU NAVIGASI -->
             <nav class="p-4 space-y-1.5 text-xs font-medium">
-                <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
+                <p class="sidebar-section-title px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Menu Utama</p>
 
-                <a href="beranda.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
-                    <i class="fa-solid fa-table-columns w-4 text-center text-esdmYellow/80"></i>
-                    <span>Dashboard Utama</span>
+                <a href="beranda.html" title="Dashboard Utama" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-table-columns w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <span class="sidebar-label">Dashboard Utama</span>
                 </a>
 
-                <a href="reservasi.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
-                    <i class="fa-solid fa-calendar-plus w-4 text-center"></i>
-                    <span>Reservasi Ruangan</span>
+                <a href="reservasi.html" title="Reservasi Ruangan" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl bg-esdmYellow text-esdmNavy font-bold shadow-sm transition-all">
+                    <i class="fa-solid fa-calendar-plus w-4 text-center shrink-0"></i>
+                    <span class="sidebar-label">Reservasi Ruangan</span>
                 </a>
 
-                <a href="riwayat.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
-                    <i class="fa-solid fa-clock-rotate-left w-4 text-center text-esdmYellow/80"></i>
-                    <span>Riwayat Pemesanan</span>
+                <a href="riwayat.html" title="Riwayat Pemesanan" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-clock-rotate-left w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <span class="sidebar-label">Riwayat Pemesanan</span>
                 </a>
 
-                <a href="profil.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
-                    <i class="fa-solid fa-user-gear w-4 text-center text-esdmYellow/80"></i>
-                    <span>Profil & Kata Sandi</span>
+                <a href="profil.html" title="Profil & Kata Sandi" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                    <i class="fa-solid fa-user-gear w-4 text-center text-esdmYellow/80 shrink-0"></i>
+                    <span class="sidebar-label">Profil & Kata Sandi</span>
                 </a>
 
                 <div id="adminSidebarSection" class="hidden pt-3 mt-3 border-t border-white/10">
-                    <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-esdmYellow/80">Administrator</p>
-                    <a href="admin.html" class="nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
-                        <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow"></i>
-                        <span>Panel Administrator</span>
+                    <p class="sidebar-section-title px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-esdmYellow/80">Administrator</p>
+                    <a href="admin.html" title="Panel Administrator" class="sidebar-nav-link nav-link flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved w-4 text-center text-esdmYellow shrink-0"></i>
+                        <span class="sidebar-label">Panel Administrator</span>
                     </a>
                 </div>
             </nav>
@@ -160,9 +187,9 @@
 
         <!-- LOGOUT -->
         <div class="p-4 border-t border-white/10">
-            <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all cursor-pointer">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Logout</span>
+            <button type="button" onclick="handleLogout()" title="Logout" class="sidebar-nav-link w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500 text-red-200 hover:text-white text-xs font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-right-from-bracket shrink-0"></i>
+                <span class="sidebar-label">Logout</span>
             </button>
         </div>
     </aside>
@@ -173,7 +200,7 @@
         <!-- TOP BAR RINGKAS -->
         <header class="bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleSidebar()" aria-label="Buka/Tutup Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all cursor-pointer">
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka atau Ciutkan Menu Navigasi" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-esdmNavy text-esdmNavy hover:text-white flex items-center justify-center transition-all cursor-pointer">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 <div>
@@ -323,7 +350,7 @@
                             </div>
                         </div>
 
-                        <div id="slotBadgesContainer" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[10px] font-bold my-4">
+                        <div id="slotBadgesContainer" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 text-center text-[10px] font-bold my-4">
                         </div>
 
                         <div class="mt-3 pt-3 border-t border-gray-200 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs">
@@ -662,6 +689,15 @@
         function toggleSidebar(forceState) {
             const sidebar = document.getElementById('leftSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
+            const isDesktop = window.innerWidth >= 1024;
+
+            if (isDesktop) {
+                const isCollapsed = sidebar.classList.contains('is-collapsed');
+                const shouldCollapse = typeof forceState === 'boolean' ? !forceState : !isCollapsed;
+                sidebar.classList.toggle('is-collapsed', shouldCollapse);
+                return;
+            }
+
             const isOpen = !sidebar.classList.contains('-translate-x-full');
             const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
 
@@ -679,6 +715,7 @@
 
             window.addEventListener('pageshow', () => {
                 resetPageVisibility();
+                if (window.innerWidth < 1024) toggleSidebar(false);
             });
 
             document.querySelectorAll('a.nav-link').forEach(link => {
@@ -687,7 +724,7 @@
                     if (!href || href.startsWith('#') || link.target === '_blank') return;
                     if (window.location.pathname.endsWith(href)) {
                         e.preventDefault();
-                        toggleSidebar(false);
+                        if (window.innerWidth < 1024) toggleSidebar(false);
                         return;
                     }
                     e.preventDefault();
@@ -841,13 +878,13 @@
             });
 
             try {
-                // Kecualikan Dibatalkan, Dihapus (Sampah), dan Kedaluwarsa agar slotnya otomatis terbuka
+                // Kecualikan Selesai, Dibatalkan, Dihapus (Sampah), dan Kedaluwarsa agar slotnya otomatis terbuka
                 const { data: bookings, error } = await db
                     .from('reservasi')
                     .select('jam_mulai, jam_selesai, status')
                     .eq('id_ruang', roomId)
                     .eq('tanggal_rapat', targetDate)
-                    .not('status', 'in', '("Dibatalkan","Dihapus","Kedaluwarsa")');
+                    .not('status', 'in', '("Selesai","Dibatalkan","Dihapus","Kedaluwarsa")');
 
                 if (error) throw error;
 
@@ -997,38 +1034,37 @@
                 const isInRange = hasSelection && idx >= selectionStartIdx && idx <= selectionEndIdx;
                 const isSingle = isStart && isEnd;
 
-                let btnClass = "w-full py-2.5 px-2 rounded-xl border transition-all select-none ";
-                let statusText = "Tersedia";
+                let btnClass = "w-full py-2.5 px-2 rounded-xl border transition-all select-none flex flex-col items-center justify-center gap-0.5 ";
+                let statusText = "TERSEDIA";
                 let isDisabled = false;
 
                 if (state === 'passed') {
                     btnClass += "bg-slate-200 text-slate-500 border-slate-300 cursor-not-allowed";
-                    statusText = "Terlewat";
+                    statusText = "TERLEWAT";
                     isDisabled = true;
                 } else if (state === 'occupied') {
                     btnClass += "bg-red-100 text-red-700 border-red-200 cursor-not-allowed opacity-85";
-                    statusText = "Dipakai";
+                    statusText = "DIPAKAI";
                     isDisabled = true;
                 } else if (state === 'locked') {
                     btnClass += "bg-amber-100 text-amber-800 border-amber-300 cursor-not-allowed opacity-90";
-                    statusText = "Lock";
+                    statusText = "LOCK";
                     isDisabled = true;
                 } else if (isStart || isEnd) {
                     btnClass += "bg-esdmNavy text-white border-esdmNavy ring-2 ring-esdmYellow shadow-sm cursor-pointer";
-                    statusText = isSingle ? "Dipilih" : (isStart ? "Mulai" : "Selesai");
+                    statusText = isSingle ? "DIPILIH" : (isStart ? "MULAI" : "SELESAI");
                 } else if (isInRange) {
                     btnClass += "bg-blue-100 text-esdmNavy border-esdmNavy/40 font-extrabold cursor-pointer";
-                    statusText = "Terpilih";
+                    statusText = "TERPILIH";
                 } else {
                     btnClass += "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 cursor-pointer";
-                    statusText = "Tersedia";
+                    statusText = "TERSEDIA";
                 }
 
                 container.innerHTML += `
                     <button type="button" ${isDisabled ? 'disabled' : `onclick="handleSlotClick(${idx})"`} class="${btnClass}">
-                        <p class="font-extrabold text-[11px]">${slotStr}</p>
-                        <p class="text-[9px] opacity-75">s/d ${endSlotStr}</p>
-                        <p class="text-[8px] font-bold uppercase mt-0.5">${statusText}</p>
+                        <span class="font-extrabold text-[11px] leading-tight">${slotStr}–${endSlotStr}</span>
+                        <span class="text-[8px] font-bold uppercase tracking-wide opacity-85">${statusText}</span>
                     </button>
                 `;
             });
@@ -1369,7 +1405,7 @@
 
             setInterval(() => {
                 fetchSlotStatesForSelectedDate(null, true);
-            }, 30000);
+            }, 15000);
         });
 
         function handleFileSelected(event) {

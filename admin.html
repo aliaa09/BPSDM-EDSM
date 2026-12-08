@@ -75,7 +75,7 @@
             position: fixed !important;
             inset: 0 !important;
             z-index: 1000 !important;
-            display: none;
+            display: none !important;
             align-items: center;
             justify-content: center;
             padding: 1rem;
@@ -90,7 +90,7 @@
         }
 
         .modal-backdrop.active {
-            display: flex;
+            display: flex !important;
             opacity: 1;
             pointer-events: auto;
         }
@@ -1854,7 +1854,7 @@
                             <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dibatalkan')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
                                 Batal
                             </button>
-                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dihapus')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pindahkan ke Sampah">
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dihapus')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pindahkan ke Sampah">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         `;
@@ -1863,7 +1863,7 @@
                             <button type="button" onclick="approveBookingByAdmin('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-esdmNavy text-esdmNavy hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pulihkan & ACC">
                                 Pulihkan
                             </button>
-                            <button type="button" onclick="purgeTrashItemPermanently('${item.id_reservasi}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Hapus Permanen dari Database">
+                            <button type="button" onclick="purgeTrashItemPermanently('${item.id_reservasi}')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Hapus Permanen dari Database">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         `;
@@ -1875,7 +1875,7 @@
                             <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dibatalkan')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer">
                                 Batal
                             </button>
-                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dihapus')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pindahkan ke Sampah">
+                            <button type="button" onclick="openAdminCancelModal('${item.id_reservasi}', 'Dihapus')" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-600 text-gray-600 hover:text-white font-bold text-[10px] transition-colors cursor-pointer" title="Pindahkan ke Sampah">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         `;
