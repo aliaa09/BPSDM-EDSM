@@ -394,6 +394,33 @@
         let allReservationsCache = [];
         let currentActiveFloor = 'lantai4';
 
+        function normalizeFloorKey(rawFloor) {
+            const digits = String(rawFloor || '').match(/\d+/);
+            return digits ? `lantai${digits[0]}` : String(rawFloor || '').trim().toLowerCase().replace(/\s+/g, '');
+        }
+
+        function formatFloorDisplay(rawFloor) {
+            const digits = String(rawFloor || '').match(/\d+/);
+            if (digits) return `Lantai ${digits[0]}`;
+            const clean = String(rawFloor || '').trim();
+            return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : 'Lantai 4';
+        }
+
+        function matchesFloor(roomFloor, targetFloorKey) {
+            return normalizeFloorKey(roomFloor) === normalizeFloorKey(targetFloorKey);
+        }
+
+        function getDashboardRoomImage(room) {
+            try {
+                const photoMap = JSON.parse(localStorage.getItem('smartMeetingRoomPhotos') || '{}');
+                if (photoMap[room.id_ruang]) return photoMap[room.id_ruang];
+            } catch (_) {}
+            if (room.gambar) return room.gambar;
+            if (room.foto) return room.foto;
+            if (room.foto_ruangan) return room.foto_ruangan;
+            return 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop';
+        }
+
         function applySavedSidebarState(instant = false) {
             const sidebar = document.getElementById('leftSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
@@ -657,12 +684,20 @@
                     renderAnalytics(role);
                 })
                 .subscribe();
+
+            window.addEventListener('storage', async (e) => {
+                if (e.key === 'smartMeetingRealtimeSync' || e.key === 'smartMeetingRoomPhotos') {
+                    await fetchDatabaseData();
+                    renderContent(currentActiveFloor);
+                    renderAnalytics(role);
+                }
+            });
         }
 
         function getSlotStatusForRoomOnDate(roomId, targetDate, slotStr) {
             const slotMin = timeToMinutes(slotStr);
             const roomBookings = allReservationsCache.filter(
-                r => r.id_ruang === roomId && r.tanggal_rapat === targetDate
+                r => String(r.id_ruang) === String(roomId) && r.tanggal_rapat === targetDate
             );
 
             for (const booking of roomBookings) {
@@ -737,7 +772,7 @@
         }
 
         function switchFloor(floor) {
-            currentActiveFloor = floor;
+            currentActiveFloor = normalizeFloorKey(floor || 'lantai4');
             const buttons = {
                 lantai4: document.getElementById('btnLantai4'),
                 lantai5: document.getElementById('btnLantai5')
@@ -746,16 +781,22 @@
             Object.entries(buttons).forEach(([key, btn]) => {
                 if (!btn) return;
                 const icon = btn.querySelector('i');
-                if (key === floor) {
+                if (key === currentActiveFloor) {
                     btn.className = "px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-esdmNavy text-white shadow-sm transition-all cursor-pointer";
-                    if (icon) icon.classList.replace('text-gray-400', 'text-esdmYellow');
+                    if (icon) {
+                        icon.classList.remove('text-gray-400');
+                        icon.classList.add('text-esdmYellow');
+                    }
                 } else {
                     btn.className = "px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-slate-50 text-gray-700 border border-gray-200 hover:bg-slate-100 transition-all cursor-pointer";
-                    if (icon) icon.classList.replace('text-esdmYellow', 'text-gray-400');
+                    if (icon) {
+                        icon.classList.remove('text-esdmYellow');
+                        icon.classList.add('text-gray-400');
+                    }
                 }
             });
 
-            renderContent(floor);
+            renderContent(currentActiveFloor);
         }
 
         function applyFilters() {
@@ -782,7 +823,7 @@
             const capFilter = document.getElementById('filterCapacity').value;
             const hourFilter = document.getElementById('filterHour').value;
             const dateFilter = document.getElementById('filterDate').value || getTodayDateString();
-            const floorLabel = floor === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+            const floorLabel = formatFloorDisplay(floor);
 
             if (capFilter !== 'all' || hourFilter !== 'all') {
                 resetFilterBtn.classList.remove('hidden');
@@ -809,7 +850,7 @@
             matrixContainer.innerHTML = '';
             cardsContainer.innerHTML = '';
 
-            let rooms = allRoomsCache.filter(r => r.lantai === floor);
+            let rooms = allRoomsCache.filter(r => matchesFloor(r.lantai, floor));
 
             if (capFilter !== 'all') {
                 const minCap = parseInt(capFilter, 10);
@@ -861,19 +902,20 @@
                 if (hourFilter === 'all' || (hourStatus === 'available' && !hourPassed)) {
                     renderedCardCount++;
                     const facs = (room.fasilitas && room.fasilitas.length > 0)
-                        ? room.fasilitas.map(f => f.nama_fasilitas)
+                        ? Array.from(new Set(room.fasilitas.map(f => f.nama_fasilitas).filter(Boolean)))
                         : ['Touchscreen TV', 'Sound System'];
 
                     const facilitiesHtml = facs.map(fac => `
                         <div class="truncate"><i class="fa-solid ${getFacilityIcon(fac)} text-gray-400 mr-1"></i> ${fac}</div>
                     `).join('');
 
+                    const roomFloorKey = normalizeFloorKey(room.lantai || floor);
                     const hourParam = hourFilter !== 'all' ? `&hour=${encodeURIComponent(hourFilter)}` : '';
                     const dateParam = dateFilter ? `&date=${encodeURIComponent(dateFilter)}` : '';
-                    const bookingUrl = `reservasi.html?id=${encodeURIComponent(room.id_ruang)}&floorKey=${encodeURIComponent(room.lantai)}${hourParam}${dateParam}`;
+                    const bookingUrl = `reservasi.html?id=${encodeURIComponent(room.id_ruang)}&floorKey=${encodeURIComponent(roomFloorKey)}${hourParam}${dateParam}`;
 
-                    const imgSrc = room.gambar || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop';
-                    const lantaiBadge = room.lantai === 'lantai5' ? 'Lantai 5' : 'Lantai 4';
+                    const imgSrc = getDashboardRoomImage(room);
+                    const lantaiBadge = formatFloorDisplay(room.lantai || floor);
 
                     const actionBtnHtml = isLockedForExternal
                         ? `<button type="button" disabled class="w-full bg-gray-100 text-gray-400 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 cursor-not-allowed">
@@ -945,11 +987,11 @@
             const container = document.getElementById('occupancyListContainer');
 
             const relevantRooms = role === 'eksternal'
-                ? allRoomsCache.filter(r => r.lantai === 'lantai5')
+                ? allRoomsCache.filter(r => matchesFloor(r.lantai, 'lantai5'))
                 : allRoomsCache;
 
-            const relevantRoomIds = new Set(relevantRooms.map(r => r.id_ruang));
-            const relevantBookings = allReservationsCache.filter(b => relevantRoomIds.has(b.id_ruang));
+            const relevantRoomIds = new Set(relevantRooms.map(r => String(r.id_ruang)));
+            const relevantBookings = allReservationsCache.filter(b => relevantRoomIds.has(String(b.id_ruang)));
 
             subtitle.innerText = role === 'eksternal'
                 ? 'Statistik Penggunaan Ruang Rapat Lantai 5'
@@ -964,7 +1006,8 @@
                 const roomCounts = {};
                 const dayCounts = {};
                 relevantBookings.forEach(b => {
-                    roomCounts[b.id_ruang] = (roomCounts[b.id_ruang] || 0) + 1;
+                    const rKey = String(b.id_ruang);
+                    roomCounts[rKey] = (roomCounts[rKey] || 0) + 1;
                     if (b.tanggal_rapat) {
                         const dayName = new Date(b.tanggal_rapat + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long' });
                         dayCounts[dayName] = (dayCounts[dayName] || 0) + 1;
@@ -972,7 +1015,7 @@
                 });
 
                 const topRoomId = Object.keys(roomCounts).sort((a, b) => roomCounts[b] - roomCounts[a])[0];
-                const topRoomObj = relevantRooms.find(r => r.id_ruang === topRoomId);
+                const topRoomObj = relevantRooms.find(r => String(r.id_ruang) === String(topRoomId));
                 favRoom.innerText = topRoomObj ? topRoomObj.nama_ruang : '-';
 
                 const topDay = Object.keys(dayCounts).sort((a, b) => dayCounts[b] - dayCounts[a])[0];
@@ -983,7 +1026,7 @@
             const totalAll = relevantBookings.length || 1;
 
             relevantRooms.forEach(room => {
-                const count = relevantBookings.filter(b => b.id_ruang === room.id_ruang).length;
+                const count = relevantBookings.filter(b => String(b.id_ruang) === String(room.id_ruang)).length;
                 const pct = relevantBookings.length === 0 ? 0 : Math.round((count / totalAll) * 100);
 
                 container.innerHTML += `
