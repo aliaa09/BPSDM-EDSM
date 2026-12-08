@@ -47,13 +47,6 @@
             height: 100vh !important;
         }
 
-        body.modal-open {
-            position: fixed !important;
-            left: 0 !important;
-            right: 0 !important;
-            width: 100% !important;
-        }
-
         #leftSidebar {
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
@@ -77,11 +70,22 @@
             pointer-events: auto;
         }
 
+        /* Satu standar tampilan untuk SELURUH popup/modal. */
         .modal-backdrop {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 1000 !important;
             display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.55) !important;
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
             opacity: 0;
             pointer-events: none;
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
             transition: opacity 0.18s ease;
         }
 
@@ -92,6 +96,8 @@
         }
 
         .modal-card {
+            position: relative;
+            margin: auto;
             transform: scale(0.97);
             transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
             max-height: calc(100vh - 2rem);
@@ -895,21 +901,34 @@
         }
 
         function syncBodyScrollLock() {
-            const anyModalActive = document.querySelectorAll('.modal-backdrop.active').length > 0;
+            const anyModalActive =
+                document.querySelectorAll('.modal-backdrop.active').length > 0;
             const htmlEl = document.documentElement;
             const bodyEl = document.body;
 
             if (anyModalActive) {
                 if (!bodyEl.classList.contains('modal-open')) {
                     savedScrollY = window.scrollY || window.pageYOffset || 0;
-                    bodyEl.style.top = `-${savedScrollY}px`;
                     htmlEl.classList.add('modal-open');
                     bodyEl.classList.add('modal-open');
                 }
-            } else if (bodyEl.classList.contains('modal-open')) {
-                const restoreY = savedScrollY;
-                forceUnlockPage();
-                requestAnimationFrame(() => window.scrollTo(0, restoreY));
+                return;
+            }
+
+            if (bodyEl.classList.contains('modal-open')) {
+                htmlEl.classList.remove('modal-open');
+                bodyEl.classList.remove('modal-open');
+
+                bodyEl.style.position = '';
+                bodyEl.style.top = '';
+                bodyEl.style.left = '';
+                bodyEl.style.right = '';
+                bodyEl.style.width = '';
+                bodyEl.style.overflow = '';
+                bodyEl.style.height = '';
+                htmlEl.style.overflow = '';
+
+                window.scrollTo(0, savedScrollY);
             }
         }
 
