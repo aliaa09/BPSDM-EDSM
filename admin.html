@@ -642,6 +642,7 @@
         let allRooms = [];
         let allReservations = [];
         let allUsers = [];
+        let userUnitMapCache = {};
         let adminAccountsList = [];
         let activeDisplayDesigns = ['semua-ruangan'];
         let isSavingRoom = false;
@@ -680,6 +681,83 @@
                 filterFloor: 'Lantai 5'
             }
         ];
+
+        function formatTitleCase(raw) {
+            const str = String(raw || '').trim();
+            if (!str) return '';
+            return str
+                .toLowerCase()
+                .split(/\s+/)
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+        }
+
+        function isGenericRoleLabel(rawText) {
+            const clean = String(rawText || '').trim().toLowerCase();
+            return !clean || [
+                'pengguna eksternal',
+                'pegawai internal den',
+                'internal den',
+                'administrator',
+                'admin',
+                'admin_rt'
+            ].includes(clean);
+        }
+
+        function rebuildUserUnitMap() {
+            userUnitMapCache = {};
+
+            (allUsers || []).forEach(u => {
+                const unit = String(u.unit_kerja || u.instansi || '').trim();
+                if (isGenericRoleLabel(unit)) return;
+
+                if (u.email) {
+                    userUnitMapCache[String(u.email).trim().toLowerCase()] = unit;
+                }
+                const fullName = formatTitleCase(u.nama_lengkap || u.nama);
+                if (fullName) {
+                    userUnitMapCache[fullName.toLowerCase()] = unit;
+                }
+            });
+
+            const activeEmail = String(localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+            const activeName = formatTitleCase(localStorage.getItem('profileName') || '').toLowerCase();
+            const activeUnit = String(localStorage.getItem('profileUnit') || '').trim();
+
+            if (!isGenericRoleLabel(activeUnit)) {
+                if (activeEmail) userUnitMapCache[activeEmail] = activeUnit;
+                if (activeName) userUnitMapCache[activeName] = activeUnit;
+            }
+        }
+
+        function resolveApplicantInstitution(item, applicantName) {
+            const emailKey = String(item.email_pemohon || item.email_pengguna || item.email || '').trim().toLowerCase();
+            const nameKey = String(applicantName || '').trim().toLowerCase();
+
+            const candidates = [
+                emailKey ? userUnitMapCache[emailKey] : '',
+                nameKey ? userUnitMapCache[nameKey] : '',
+                item.unit_kerja,
+                item.instansi
+            ];
+
+            for (const cand of candidates) {
+                const val = String(cand || '').trim();
+                if (!isGenericRoleLabel(val)) {
+                    return val;
+                }
+            }
+
+            const activeEmail = String(localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+            const activeName = formatTitleCase(localStorage.getItem('profileName') || '').toLowerCase();
+            const activeUnit = String(localStorage.getItem('profileUnit') || '').trim();
+
+            if (!isGenericRoleLabel(activeUnit) && ((emailKey && emailKey === activeEmail) || (nameKey && nameKey === activeName))) {
+                return activeUnit;
+            }
+
+            return '';
+        }
 
         function isAdminRole(rawRole) {
             const rl = String(rawRole || '').trim().toLowerCase();
@@ -739,7 +817,7 @@
         }
 
         function getRequesterName(item) {
-            return String(
+            const raw = String(
                 item.nama_pemohon ||
                 item.nama_pengguna ||
                 item.nama_lengkap ||
@@ -747,12 +825,13 @@
                 item.email_pengguna ||
                 'Pemohon'
             ).trim();
+            return formatTitleCase(raw) || 'Pemohon';
         }
 
         function getRequesterText(item) {
             const nama = getRequesterName(item);
-            const unit = item.unit_kerja || item.instansi || '';
-            return unit ? `${nama} (${unit})` : nama;
+            const unit = resolveApplicantInstitution(item, nama);
+            return unit ? `${nama} · ${unit}` : nama;
         }
 
         function getApproverPicInfo() {
@@ -787,7 +866,7 @@
 
             const matchedUser = allUsers.find(u => {
                 const uEmail = String(u.email || '').trim().toLowerCase();
-                const uName = String(u.nama_lengkap || u.nama || '').trim().toLowerCase();
+                const uName = formatTitleCase(u.nama_lengkap || u.nama).toLowerCase();
                 return (targetEmail && uEmail === targetEmail) || (targetName && uName === targetName);
             });
 
@@ -1324,6 +1403,7 @@
                 });
                 allReservations = resvRes.data || [];
                 allUsers = mergeLocalUserPhones(usersRes.data || []);
+                rebuildUserUnitMap();
 
                 if (!localStorage.getItem('primaryPicWa') && !localStorage.getItem('adminPicWa')) {
                     const adminWithPhone = allUsers.find(u => isAdminRole(u.role) && composePhoneDigits('62', getUserRawPhone(u)));
@@ -1367,7 +1447,8 @@
                     e.key === 'smartMeetingUserPhones' ||
                     e.key === 'primaryPicWa' ||
                     e.key === 'adminPicWa' ||
-                    e.key === 'primaryPicName'
+                    e.key === 'primaryPicName' ||
+                    e.key === 'profileUnit'
                 ) {
                     loadAdminData();
                 }
@@ -1968,7 +2049,8 @@
             const localPhone = document.getElementById('newAccPhoneLocal')?.value || '';
             const composedDigits = composePhoneDigits(countryCode, localPhone);
             const formattedPhone = composedDigits ? `+${composedDigits}` : null;
-            const unit = role === 'administrator' ? null : (document.getElementById('newAccUnit').value.trim() || null);
+            const rawUnit = (document.getElementById('newAccUnit').value || '').trim();
+            const unit = isGenericRoleLabel(rawUnit) ? null : rawUnit;
             const password = DEFAULT_UNIFORM_PASSWORD;
 
             try {

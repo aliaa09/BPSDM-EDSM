@@ -6,7 +6,7 @@
     <title>Display Monitor TV - Smart Meeting BPSDM ESDM</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Supabase SDK & Konfigurasi Terpusat -->
@@ -21,7 +21,7 @@
                         esdmNavy: '#1A365D',
                         esdmBlue: '#254E8A',
                         esdmYellow: '#FEDD00',
-                        esdmDark: '#0F172A',
+                        esdmDark: '#1E293B',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -33,159 +33,358 @@
 
     <style>
         html, body {
-            width: 100vw;
-            height: 100dvh;
-            margin: 0;
-            padding: 0;
-            overflow: hidden !important;
-            background:
-                radial-gradient(circle at top right, rgba(37, 78, 138, 0.08), transparent 42%),
-                radial-gradient(circle at bottom left, rgba(254, 221, 0, 0.11), transparent 38%),
-                #F1F5F9;
+            width: 100%;
+            max-width: 100vw;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            background-color: #F8FAFC;
         }
 
-        .tabular-clock {
-            font-variant-numeric: tabular-nums;
+        .tv-shell {
+            width: 100%;
+            max-width: 100%;
+            padding: clamp(0.5rem, 1.2vw, 1.35rem);
         }
 
-        @keyframes pulseDot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.85); }
+        .tv-header {
+            gap: clamp(0.45rem, 1vw, 1.15rem);
         }
 
-        .live-dot {
-            animation: pulseDot 1.4s infinite ease-in-out;
+        .tv-title {
+            font-size: clamp(0.95rem, 1.55vw, 1.45rem);
+            line-height: 1.2;
         }
 
-        #tvScheduleTable,
-        #tvScheduleTable thead,
-        #tvScheduleTable tbody,
-        #tvScheduleTable tr,
-        #tvScheduleTable th,
-        #tvScheduleTable td {
-            overflow: hidden !important;
+        .tv-subtitle {
+            font-size: clamp(0.58rem, 0.8vw, 0.76rem);
+        }
+
+        .floor-tab-btn {
+            font-size: clamp(0.68rem, 0.9vw, 0.88rem);
+            padding: clamp(0.4rem, 0.7vw, 0.65rem) clamp(0.5rem, 1vw, 1.1rem);
+        }
+
+        .schedule-grid-wrap {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .schedule-table {
+            width: 100%;
+            max-width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+
+        .time-col-head,
+        .time-slot-cell {
+            width: clamp(58px, 8vw, 112px);
+            font-size: clamp(0.56rem, 0.75vw, 0.8rem);
+        }
+
+        .room-col-head {
+            font-size: clamp(0.6rem, 0.88vw, 0.92rem);
+            padding: clamp(0.45rem, 0.75vw, 0.8rem) clamp(0.25rem, 0.55vw, 0.65rem);
+        }
+
+        .slot-cell {
+            min-height: clamp(32px, 4vh, 46px);
+            padding: clamp(2px, 0.3vw, 5px);
+            vertical-align: top;
+            border: 1px solid #E2E8F0;
+            background-color: #FFFFFF;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .slot-cell.is-current-slot {
+            background-color: rgba(254, 249, 195, 0.45);
+        }
+
+        .meeting-card {
+            border-radius: 0.6rem;
+            padding: clamp(0.3rem, 0.55vw, 0.6rem) clamp(0.35rem, 0.65vw, 0.72rem);
+            line-height: 1.22;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+
+        .meeting-card-title {
+            font-size: clamp(0.62rem, 0.85vw, 0.9rem);
+            font-weight: 800;
+            color: #1A365D;
+            overflow-wrap: anywhere;
+        }
+
+        .meeting-card-meta {
+            font-size: clamp(0.56rem, 0.74vw, 0.78rem);
+            color: #475569;
+            margin-top: 0.15rem;
+            overflow-wrap: anywhere;
+        }
+
+        .meeting-card-time {
+            font-size: clamp(0.56rem, 0.74vw, 0.78rem);
+            font-weight: 700;
+            color: #1E293B;
+            white-space: nowrap;
+        }
+
+        .status-pill {
+            font-size: clamp(0.52rem, 0.66vw, 0.7rem);
+            padding: 0.12rem 0.45rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
     </style>
 </head>
-<body class="font-sans text-esdmDark w-screen h-dvh overflow-hidden flex flex-col select-none">
+<body class="font-sans text-esdmDark">
 
-    <!-- HEADER KOMPAK FULL SCREEN -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-4 py-2 shrink-0 flex items-center justify-between gap-3">
-        <!-- BRAND & JUDUL -->
-        <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-esdmNavy text-esdmYellow p-1.5 flex items-center justify-center shadow-xs shrink-0">
-                <img src="img/logo-esdm.png" alt="Logo ESDM" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain">
-                <i class="fa-solid fa-building-columns text-sm hidden"></i>
-            </div>
-            <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-esdmBlue truncate">Sekretariat Jenderal Dewan Energi Nasional • BPSDM ESDM</span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-extrabold shrink-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
-                        AUTO-SYNC
-                    </span>
+    <div class="tv-shell space-y-3 sm:space-y-4">
+
+        <!-- HEADER DISPLAY TV -->
+        <header class="tv-header bg-white rounded-2xl border border-gray-200/80 shadow-sm px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 border border-gray-200 p-1.5 flex items-center justify-center shrink-0">
+                    <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
                 </div>
-                <h1 class="text-base xl:text-lg font-extrabold text-esdmNavy tracking-tight leading-none mt-0.5 truncate">
-                    Jadwal Agenda Kegiatan Rapat
-                </h1>
-            </div>
-        </div>
-
-        <!-- LEGENDA STATUS (TANPA DIBATALKAN) -->
-        <div class="hidden xl:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[10px] font-bold text-slate-600 shrink-0">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terkonfirmasi</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Berlangsung</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Lock</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Selesai</span>
-        </div>
-
-        <!-- JAM REAL-TIME & TANGGAL -->
-        <div class="flex items-center gap-2.5 bg-esdmNavy text-white px-3.5 py-1.5 rounded-xl shadow-xs shrink-0">
-            <div class="flex items-center gap-2 pr-2.5 border-r border-white/15">
-                <i class="fa-regular fa-clock text-esdmYellow text-xs"></i>
-                <div>
-                    <p id="tvClockTime" class="text-xs xl:text-sm font-extrabold text-esdmYellow tabular-clock leading-none">--:--:-- WIB</p>
-                    <p id="lastSyncedLabel" class="text-[9px] text-blue-200/75 mt-0.5 tabular-clock">Sinkronisasi aktif</p>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span class="tv-subtitle font-bold uppercase tracking-wider text-gray-500">
+                            SEKRETARIAT JENDERAL DEWAN ENERGI NASIONAL • BPSDM ESDM
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> AUTO-SYNC
+                        </span>
+                    </div>
+                    <h1 class="tv-title font-extrabold text-esdmNavy truncate mt-0.5">Jadwal Agenda Kegiatan Rapat</h1>
                 </div>
             </div>
-            <div class="text-right">
-                <p id="tvClockDate" class="text-[11px] font-bold text-white leading-none">Rabu, 09/12/2026</p>
-                <p id="activeViewPill" class="text-[9px] text-esdmYellow/90 font-semibold mt-0.5 truncate max-w-[130px]">Lantai 4 &amp; 5</p>
-            </div>
-        </div>
-    </header>
 
-    <!-- SWITCHER 3 TAMPILAN PERSIS REFERENSI -->
-    <div class="px-3 pt-2 shrink-0">
-        <div id="viewSwitcherBar" class="grid grid-cols-3 gap-2.5 bg-white/90 p-1.5 rounded-2xl border border-slate-200/85 shadow-2xs text-xs font-extrabold">
-            <button type="button" id="viewBtn-lantai-4" onclick="setActiveViewMode('lantai-4')" class="py-2 px-4 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer">
-                <i class="fa-regular fa-building"></i>
-                <span>Lantai 4</span>
+            <!-- LEGENDA STATUS -->
+            <div class="hidden xl:flex items-center gap-4 text-xs font-semibold text-gray-600">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terkonfirmasi</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Berlangsung</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Lock</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Selesai</span>
+            </div>
+
+            <!-- JAM & TANGGAL -->
+            <div class="bg-esdmNavy text-white rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 text-right shrink-0">
+                <div class="flex items-center justify-end gap-1.5">
+                    <i class="fa-regular fa-clock text-esdmYellow text-xs"></i>
+                    <span id="tvClockText" class="text-xs sm:text-base font-extrabold text-esdmYellow">--:--:-- WIB</span>
+                </div>
+                <p id="tvDateText" class="text-[10px] text-blue-100 font-semibold mt-0.5">-</p>
+            </div>
+        </header>
+
+        <!-- FILTER LANTAI -->
+        <div id="floorFilterTabs" class="grid grid-cols-3 gap-2 sm:gap-2.5">
+            <button type="button" id="btnFloor4" onclick="setActiveFloorTab('lantai-4')" class="floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer truncate">
+                <i class="fa-regular fa-building text-xs shrink-0"></i>
+                <span class="truncate">Lantai 4</span>
             </button>
-            <button type="button" id="viewBtn-lantai-5" onclick="setActiveViewMode('lantai-5')" class="py-2 px-4 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer">
-                <i class="fa-regular fa-building"></i>
-                <span>Lantai 5</span>
+            <button type="button" id="btnFloor5" onclick="setActiveFloorTab('lantai-5')" class="floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer truncate">
+                <i class="fa-regular fa-building text-xs shrink-0"></i>
+                <span class="truncate">Lantai 5</span>
             </button>
-            <button type="button" id="viewBtn-semua-ruangan" onclick="setActiveViewMode('semua-ruangan')" class="py-2 px-4 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer">
-                <i class="fa-solid fa-border-all"></i>
-                <span>Lantai 4 &amp; 5</span>
+            <button type="button" id="btnFloorAll" onclick="setActiveFloorTab('semua-ruangan')" class="floor-tab-btn rounded-xl bg-esdmNavy text-white font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm transition-all cursor-pointer truncate">
+                <i class="fa-solid fa-table-cells-large text-xs shrink-0"></i>
+                <span class="truncate">Lantai 4 & 5</span>
             </button>
         </div>
+
+        <!-- TABEL JADWAL DISPLAY -->
+        <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+            <div class="schedule-grid-wrap">
+                <table class="schedule-table">
+                    <thead id="tvScheduleHead" class="bg-esdmNavy text-white font-bold"></thead>
+                    <tbody id="tvScheduleBody" class="text-esdmDark"></tbody>
+                </table>
+            </div>
+        </section>
+
     </div>
-
-    <!-- AREA TABEL MENTOK FULL SCREEN TANPA SCROLL -->
-    <main id="tvMainViewport" class="flex-1 w-full h-full overflow-hidden p-3 pt-2 flex flex-col">
-        <div class="w-full h-full overflow-hidden bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col">
-            <table id="tvScheduleTable" class="w-full h-full table-fixed border-collapse text-left">
-                <thead>
-                    <tr id="tvTableHeadRow" class="bg-esdmNavy text-white text-xs">
-                        <th class="w-32 px-3 py-2 border-r border-white/10 font-extrabold">
-                            <span class="inline-flex items-center gap-1.5">
-                                <i class="fa-regular fa-clock text-esdmYellow"></i> Waktu
-                            </span>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody id="tvScheduleBody" class="divide-y divide-slate-200/75 text-[10px]">
-                    <tr>
-                        <td class="px-4 py-8 text-center text-slate-400">Memuat jadwal...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </main>
 
     <script>
         const TIME_SLOTS = [
-            ['08.00', '08.30'], ['08.30', '09.00'],
-            ['09.00', '09.30'], ['09.30', '10.00'],
-            ['10.00', '10.30'], ['10.30', '11.00'],
-            ['11.00', '11.30'], ['11.30', '12.00'],
-            ['12.00', '12.30'], ['12.30', '13.00'],
-            ['13.00', '13.30'], ['13.30', '14.00'],
-            ['14.00', '14.30'], ['14.30', '15.00'],
-            ['15.00', '15.30'], ['15.30', '16.00'],
-            ['16.00', '16.30'], ['16.30', '17.00']
+            ['08:00', '08:30'],
+            ['08:30', '09:00'],
+            ['09:00', '09:30'],
+            ['09:30', '10:00'],
+            ['10:00', '10:30'],
+            ['10:30', '11:00'],
+            ['11:00', '11:30'],
+            ['11:30', '12:00'],
+            ['12:00', '12:30'],
+            ['12:30', '13:00'],
+            ['13:00', '13:30'],
+            ['13:30', '14:00'],
+            ['14:00', '14:30'],
+            ['14:30', '15:00'],
+            ['15:00', '15:30'],
+            ['15:30', '16:00'],
+            ['16:00', '16:30'],
+            ['16:30', '17:00']
         ];
 
-        const FALLBACK_ROOMS = [
-            { id_ruang: '4.1', nama_ruang: 'Ruang 4.1', lantai: 'Lantai 4', kapasitas: 25, fasilitas: [] },
-            { id_ruang: '4.2', nama_ruang: 'Ruang 4.2', lantai: 'Lantai 4', kapasitas: 20, fasilitas: [] },
-            { id_ruang: '5.1', nama_ruang: 'Ruang 5.1 (Pimpinan)', lantai: 'Lantai 5', kapasitas: 16, fasilitas: [] },
-            { id_ruang: '5.2', nama_ruang: 'Ruang 5.2', lantai: 'Lantai 5', kapasitas: 30, fasilitas: [] }
+        const DEFAULT_ROOMS = [
+            { id_ruang: '4.1', nama_ruang: 'Ruang 4.1', lantai: 'Lantai 4' },
+            { id_ruang: '4.2', nama_ruang: 'Ruang 4.2', lantai: 'Lantai 4' },
+            { id_ruang: '5.1', nama_ruang: 'Ruang 5.1', lantai: 'Lantai 5' },
+            { id_ruang: '5.2', nama_ruang: 'Ruang 5.2', lantai: 'Lantai 5' }
         ];
 
-        let allRooms = [];
-        let allReservations = [];
-        let activeViewMode = 'semua-ruangan';
-        let isRendering = false;
+        let roomsList = [...DEFAULT_ROOMS];
+        let reservationsList = [];
+        let userUnitMapCache = {};
+        let activeFloorTab = 'semua-ruangan';
 
-        function normalizeFloorLabel(rawFloor) {
-            const clean = String(rawFloor || '').trim();
-            if (!clean) return 'Lantai 4';
-            if (/^lantai\s*\d+/i.test(clean)) return clean.replace(/^lantai\s*/i, 'Lantai ');
-            if (/^\d+$/.test(clean)) return `Lantai ${clean}`;
-            return clean;
+        function formatTitleCase(raw) {
+            const str = String(raw || '').trim();
+            if (!str) return '';
+            return str
+                .toLowerCase()
+                .split(/\s+/)
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+        }
+
+        function isGenericRoleLabel(rawText) {
+            const clean = String(rawText || '').trim().toLowerCase();
+            return !clean || [
+                'pengguna eksternal',
+                'pegawai internal den',
+                'internal den',
+                'administrator',
+                'admin',
+                'admin_rt'
+            ].includes(clean);
+        }
+
+        async function fetchUserUnitsMap() {
+            userUnitMapCache = {};
+            try {
+                if (typeof db !== 'undefined' && db) {
+                    const { data, error } = await db
+                        .from('pengguna')
+                        .select('email, nama, nama_lengkap, unit_kerja');
+
+                    if (!error && Array.isArray(data)) {
+                        data.forEach(u => {
+                            const unit = String(u.unit_kerja || '').trim();
+                            if (isGenericRoleLabel(unit)) return;
+
+                            if (u.email) {
+                                userUnitMapCache[String(u.email).trim().toLowerCase()] = unit;
+                            }
+                            const fullName = formatTitleCase(u.nama_lengkap || u.nama);
+                            if (fullName) {
+                                userUnitMapCache[fullName.toLowerCase()] = unit;
+                            }
+                        });
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memuat instansi pengguna di Display TV:', err);
+            }
+
+            const activeEmail = String(localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+            const activeName = formatTitleCase(localStorage.getItem('profileName') || '').toLowerCase();
+            const activeUnit = String(localStorage.getItem('profileUnit') || '').trim();
+
+            if (!isGenericRoleLabel(activeUnit)) {
+                if (activeEmail) userUnitMapCache[activeEmail] = activeUnit;
+                if (activeName) userUnitMapCache[activeName] = activeUnit;
+            }
+        }
+
+        function resolveApplicantInstitution(item, applicantName) {
+            const emailKey = String(item.email_pemohon || item.email_pengguna || item.email || '').trim().toLowerCase();
+            const nameKey = String(applicantName || '').trim().toLowerCase();
+
+            const candidates = [
+                emailKey ? userUnitMapCache[emailKey] : '',
+                nameKey ? userUnitMapCache[nameKey] : '',
+                item.unit_kerja,
+                item.instansi
+            ];
+
+            for (const cand of candidates) {
+                const val = String(cand || '').trim();
+                if (!isGenericRoleLabel(val)) {
+                    return val;
+                }
+            }
+
+            const activeEmail = String(localStorage.getItem('profileEmail') || '').trim().toLowerCase();
+            const activeName = formatTitleCase(localStorage.getItem('profileName') || '').toLowerCase();
+            const activeUnit = String(localStorage.getItem('profileUnit') || '').trim();
+
+            if (!isGenericRoleLabel(activeUnit) && ((emailKey && emailKey === activeEmail) || (nameKey && nameKey === activeName))) {
+                return activeUnit;
+            }
+
+            return '';
+        }
+
+        function getTodayIso() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function updateClockAndDate() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+
+            const clockEl = document.getElementById('tvClockText');
+            const dateEl = document.getElementById('tvDateText');
+
+            if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss} WIB`;
+            if (dateEl) {
+                const fullDate = now.toLocaleDateString('id-ID', {
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+                const floorLabel = activeFloorTab === 'lantai-4'
+                    ? 'Lantai 4'
+                    : activeFloorTab === 'lantai-5'
+                        ? 'Lantai 5'
+                        : 'Lantai 4 & 5';
+                dateEl.textContent = `${fullDate} · ${floorLabel}`;
+            }
+        }
+
+        function setActiveFloorTab(tabId) {
+            activeFloorTab = tabId;
+
+            const btn4 = document.getElementById('btnFloor4');
+            const btn5 = document.getElementById('btnFloor5');
+            const btnAll = document.getElementById('btnFloorAll');
+
+            const activeCls = 'floor-tab-btn rounded-xl bg-esdmNavy text-white font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm transition-all cursor-pointer truncate';
+            const inactiveCls = 'floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer truncate';
+
+            if (btn4) btn4.className = tabId === 'lantai-4' ? activeCls : inactiveCls;
+            if (btn5) btn5.className = tabId === 'lantai-5' ? activeCls : inactiveCls;
+            if (btnAll) btnAll.className = tabId === 'semua-ruangan' ? activeCls : inactiveCls;
+
+            updateClockAndDate();
+            renderScheduleMatrix();
+        }
+
+        function cleanRoomName(rawName, fallbackId) {
+            const base = rawName || (fallbackId ? `Ruang ${fallbackId}` : 'Ruang Rapat');
+            return base.replace(/\s*\(?\s*pimpinan\s*\)?/gi, '').trim();
         }
 
         function isLeaderRoom(room) {
@@ -194,401 +393,195 @@
             return idStr === '5.1' || nameStr.includes('5.1') || nameStr.includes('pimpinan');
         }
 
-        function isCancelledStatus(status) {
-            const s = String(status || '').toLowerCase();
-            return s.includes('batal') || s.includes('tolak');
+        function getFilteredRooms() {
+            if (activeFloorTab === 'lantai-4') {
+                return roomsList.filter(r => String(r.lantai || '').toLowerCase().includes('4'));
+            }
+            if (activeFloorTab === 'lantai-5') {
+                return roomsList.filter(r => String(r.lantai || '').toLowerCase().includes('5'));
+            }
+            return roomsList;
         }
 
-        function toMinutes(timeVal) {
-            const normalized = String(timeVal || '00:00').slice(0, 5).replace('.', ':');
-            const parts = normalized.split(':').map(Number);
-            return (parts[0] || 0) * 60 + (parts[1] || 0);
+        function toMinutes(hhmm) {
+            const parts = String(hhmm || '').split(':').map(Number);
+            if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return -1;
+            return parts[0] * 60 + parts[1];
         }
 
-        function formatDotTime(timeVal) {
-            return String(timeVal || '').slice(0, 5).replace(':', '.');
-        }
+        function getMeetingBadge(item) {
+            const st = String(item.status || '').toLowerCase().trim();
+            if (st.includes('menunggu') || st === 'lock') {
+                return { label: 'Lock', cls: 'bg-amber-100 text-amber-800', cardCls: 'bg-amber-50/90 border border-amber-200' };
+            }
+            if (st === 'selesai') {
+                return { label: 'Selesai', cls: 'bg-slate-200 text-slate-700', cardCls: 'bg-slate-100 border border-slate-200' };
+            }
 
-        function getAgendaText(resv) {
-            const val = resv.agenda_rapat || resv.agenda || resv.keperluan || resv.deskripsi_agenda || resv.deskripsi || '';
-            const trimmed = String(val || '').trim();
-            return trimmed || 'Agenda Rapat';
-        }
-
-        function getRequesterText(resv) {
-            const nama = resv.nama_pemohon || resv.nama_lengkap || resv.nama || resv.email_pemohon || '-';
-            const unit = resv.unit_kerja || resv.instansi || '';
-            return unit ? `${nama} • ${unit}` : String(nama);
-        }
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function updateLiveClock() {
             const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
+            const todayStr = getTodayIso();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            const startM = toMinutes(item.jam_mulai);
+            const endM = toMinutes(item.jam_selesai);
 
-            const timeEl = document.getElementById('tvClockTime');
-            const dateEl = document.getElementById('tvClockDate');
-
-            if (timeEl) timeEl.textContent = `${hh}:${mm}:${ss} WIB`;
-
-            if (dateEl) {
-                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                const dayName = days[now.getDay()];
-                const dd = String(now.getDate()).padStart(2, '0');
-                const mo = String(now.getMonth() + 1).padStart(2, '0');
-                const yyyy = now.getFullYear();
-                dateEl.textContent = `${dayName}, ${dd}/${mo}/${yyyy}`;
+            if (item.tanggal_rapat === todayStr && startM >= 0 && endM >= 0 && nowMins >= startM && nowMins <= endM) {
+                return { label: 'Berlangsung', cls: 'bg-blue-100 text-blue-700', cardCls: 'bg-blue-50/90 border border-blue-200' };
             }
+
+            return { label: 'Terkonfirmasi', cls: 'bg-emerald-100 text-emerald-800', cardCls: 'bg-emerald-50/80 border border-emerald-200' };
         }
 
-        function updateViewButtons() {
-            const modes = ['lantai-4', 'lantai-5', 'semua-ruangan'];
-            modes.forEach(mode => {
-                const btn = document.getElementById(`viewBtn-${mode}`);
-                if (!btn) return;
-                if (mode === activeViewMode) {
-                    btn.className = 'py-2 px-4 rounded-xl bg-esdmNavy text-white shadow-2xs flex items-center justify-center gap-2 transition-all cursor-pointer';
-                } else {
-                    btn.className = 'py-2 px-4 rounded-xl bg-slate-100/80 text-slate-700 hover:bg-slate-200/70 flex items-center justify-center gap-2 transition-all cursor-pointer';
-                }
-            });
+        function renderScheduleMatrix() {
+            const thead = document.getElementById('tvScheduleHead');
+            const tbody = document.getElementById('tvScheduleBody');
+            const visibleRooms = getFilteredRooms();
 
-            const pill = document.getElementById('activeViewPill');
-            if (pill) {
-                const labels = {
-                    'lantai-4': 'Lantai 4',
-                    'lantai-5': 'Lantai 5',
-                    'semua-ruangan': 'Lantai 4 & 5'
-                };
-                pill.textContent = labels[activeViewMode] || 'Lantai 4 & 5';
+            if (!visibleRooms.length) {
+                thead.innerHTML = '<tr><th class="time-col-head p-2.5 text-left">Waktu</th><th class="room-col-head">Ruangan</th></tr>';
+                tbody.innerHTML = '<tr><td colspan="2" class="py-10 text-center text-gray-400 text-sm">Tidak ada ruangan untuk lantai yang dipilih.</td></tr>';
+                return;
             }
-        }
 
-        function setActiveViewMode(mode, persist = true) {
-            activeViewMode = mode;
-            updateViewButtons();
-            if (persist) {
-                const cfg = JSON.parse(localStorage.getItem('smartMeetingTvConfig') || '{}');
-                localStorage.setItem('smartMeetingTvConfig', JSON.stringify({ ...cfg, activeTvView: mode }));
-            }
-            renderTvSchedule();
-        }
-
-        function getDisplayedRooms() {
-            const sourceRooms = allRooms.length ? allRooms : FALLBACK_ROOMS;
-            const sorted = [...sourceRooms].sort((a, b) =>
-                String(a.id_ruang).localeCompare(String(b.id_ruang), 'id', { numeric: true })
-            );
-
-            if (activeViewMode === 'lantai-4') {
-                return sorted.filter(r => normalizeFloorLabel(r.lantai).toLowerCase() === 'lantai 4');
-            }
-            if (activeViewMode === 'lantai-5') {
-                return sorted.filter(r => normalizeFloorLabel(r.lantai).toLowerCase() === 'lantai 5');
-            }
-            return sorted;
-        }
-
-        function resolveStatusMeta(resv) {
-            const rawStatus = String(resv.status || '').toLowerCase();
-            const now = new Date();
-            const nowMin = now.getHours() * 60 + now.getMinutes();
-            const startMin = toMinutes(resv.jam_mulai);
-            const endMin = toMinutes(resv.jam_selesai);
-
-            if (rawStatus === 'lock' || rawStatus.includes('lock')) {
-                return {
-                    label: 'Lock',
-                    badgeClass: 'bg-white/90 text-amber-800 border border-amber-200',
-                    cardClass: 'bg-[#FEF6DF] border-[#F4DDA0] text-esdmDark',
-                    iconHtml: '<span class="w-5 h-5 rounded-full bg-amber-400/25 text-amber-700 inline-flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-lock text-[10px]"></i></span>',
-                    subIconHtml: '<i class="fa-solid fa-lock text-amber-600/80 text-[10px]"></i>'
-                };
-            }
-            if (rawStatus.includes('selesai') || nowMin > endMin) {
-                return {
-                    label: 'Selesai',
-                    badgeClass: 'bg-white/90 text-slate-700 border border-slate-200',
-                    cardClass: 'bg-[#EEF1F5] border-[#D8DFE8] text-slate-700',
-                    iconHtml: '<span class="w-5 h-5 rounded-full bg-slate-500 text-white inline-flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-check text-[10px]"></i></span>',
-                    subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[10px]"></i>'
-                };
-            }
-            if (rawStatus.includes('berlangsung') || (nowMin >= startMin && nowMin <= endMin && (rawStatus.includes('setuju') || rawStatus === 'aktif'))) {
-                return {
-                    label: 'Berlangsung',
-                    badgeClass: 'bg-[#DCEAFE] text-[#1D4ED8] border border-[#BFDBFE]',
-                    cardClass: 'bg-[#EBF3FF] border-[#C8DDFD] text-esdmDark',
-                    iconHtml: '<span class="w-4 h-4 rounded-full bg-[#2563EB] inline-block shrink-0 mt-0.5"></span>',
-                    subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[10px]"></i>'
-                };
-            }
-            return {
-                label: 'Terkonfirmasi',
-                badgeClass: 'bg-white/90 text-emerald-800 border border-emerald-200',
-                cardClass: 'bg-[#E9F8EE] border-[#C2EBD0] text-esdmDark',
-                iconHtml: '<span class="w-5 h-5 rounded-full bg-[#16A34A] text-white inline-flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-check text-[10px]"></i></span>',
-                subIconHtml: '<i class="fa-regular fa-user text-slate-400 text-[10px]"></i>'
-            };
-        }
-
-        function fitTableToScreenHeight() {
-            const mainEl = document.getElementById('tvMainViewport');
-            const theadEl = document.querySelector('#tvScheduleTable thead');
-            const rows = document.querySelectorAll('#tvScheduleBody tr');
-            if (!mainEl || !theadEl || !rows.length) return;
-
-            const availableBodyHeight = Math.max(250, mainEl.clientHeight - 6 - theadEl.clientHeight);
-            const perRowPx = Math.max(22, Math.floor(availableBodyHeight / rows.length));
-
-            rows.forEach(tr => {
-                tr.style.height = `${perRowPx}px`;
-                tr.style.maxHeight = `${perRowPx}px`;
-            });
-        }
-
-        function renderTvSchedule() {
-            if (isRendering) return;
-            isRendering = true;
-
-            try {
-                const rooms = getDisplayedRooms();
-                const headRow = document.getElementById('tvTableHeadRow');
-                const bodyEl = document.getElementById('tvScheduleBody');
-
-                headRow.innerHTML = `
-                    <th class="w-32 px-3 py-2 border-r border-white/10 font-extrabold">
-                        <span class="inline-flex items-center gap-1.5">
-                            <i class="fa-regular fa-clock text-esdmYellow"></i> Waktu
-                        </span>
+            const headCells = visibleRooms.map(room => {
+                const cleanName = cleanRoomName(room.nama_ruang, room.id_ruang);
+                const leaderBadge = isLeaderRoom(room)
+                    ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[9px] font-extrabold uppercase align-middle">PIMPINAN</span>'
+                    : '';
+                return `
+                    <th class="room-col-head text-center border-l border-white/10 truncate">
+                        <i class="fa-regular fa-building text-[10px] text-blue-200 mr-1"></i>
+                        <span>${cleanName}</span>${leaderBadge}
                     </th>
-                    ${rooms.map(room => {
-                        const leader = isLeaderRoom(room);
-                        return `
-                            <th class="px-3 py-2 border-r border-white/10 last:border-r-0 text-center font-extrabold">
-                                <span class="inline-flex items-center justify-center gap-1.5 truncate max-w-full">
-                                    <i class="fa-regular fa-building text-blue-200/80 shrink-0"></i>
-                                    <span class="truncate">${room.nama_ruang}</span>
-                                    ${leader ? '<span class="px-1.5 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[8px] font-extrabold uppercase shrink-0">Pimpinan</span>' : ''}
-                                </span>
-                            </th>
-                        `;
-                    }).join('')}
                 `;
+            }).join('');
 
-                if (!rooms.length) {
-                    bodyEl.innerHTML = `<tr><td colspan="2" class="px-4 py-8 text-center text-slate-400">Belum ada ruangan pada tampilan ini.</td></tr>`;
-                    return;
-                }
+            thead.innerHTML = `
+                <tr>
+                    <th class="time-col-head px-2 py-2.5 text-left">
+                        <i class="fa-regular fa-clock text-esdmYellow mr-1"></i> Waktu
+                    </th>
+                    ${headCells}
+                </tr>
+            `;
 
-                const todayStr = getTodayStr();
-                const validReservations = allReservations.filter(r =>
-                    r.tanggal_rapat === todayStr && !isCancelledStatus(r.status)
-                );
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
 
-                const slotCount = TIME_SLOTS.length;
-                const cellPlan = Array.from({ length: slotCount }, () =>
-                    rooms.map(() => ({ skip: false, rowspan: 1, resv: null }))
-                );
+            const validBookings = reservationsList.filter(item => {
+                const st = String(item.status || '').toLowerCase().trim();
+                return !['dibatalkan', 'ditolak', 'kedaluwarsa'].includes(st);
+            });
 
-                rooms.forEach((room, colIdx) => {
-                    const roomResvs = validReservations
-                        .filter(r => String(r.id_ruang) === String(room.id_ruang))
-                        .sort((a, b) => toMinutes(a.jam_mulai) - toMinutes(b.jam_mulai));
+            tbody.innerHTML = TIME_SLOTS.map(([slotStart, slotEnd]) => {
+                const slotStartM = toMinutes(slotStart);
+                const slotEndM = toMinutes(slotEnd);
+                const isCurrentRow = nowMins >= slotStartM && nowMins < slotEndM;
 
-                    roomResvs.forEach(resv => {
-                        const rStart = toMinutes(resv.jam_mulai);
-                        const rEnd = toMinutes(resv.jam_selesai);
-
-                        let firstSlotIdx = -1;
-                        let lastSlotIdx = -1;
-
-                        TIME_SLOTS.forEach(([sStr, eStr], idx) => {
-                            const slotStart = toMinutes(sStr);
-                            const slotEnd = toMinutes(eStr);
-                            if (rStart < slotEnd && rEnd > slotStart) {
-                                if (firstSlotIdx === -1) firstSlotIdx = idx;
-                                lastSlotIdx = idx;
-                            }
-                        });
-
-                        if (firstSlotIdx !== -1 && lastSlotIdx !== -1) {
-                            const span = Math.max(1, lastSlotIdx - firstSlotIdx + 1);
-                            if (!cellPlan[firstSlotIdx][colIdx].skip && !cellPlan[firstSlotIdx][colIdx].resv) {
-                                cellPlan[firstSlotIdx][colIdx] = { skip: false, rowspan: span, resv };
-                                for (let k = firstSlotIdx + 1; k <= lastSlotIdx; k++) {
-                                    cellPlan[k][colIdx] = { skip: true, rowspan: 1, resv: null };
-                                }
-                            }
-                        }
+                const rowCells = visibleRooms.map(room => {
+                    const matched = validBookings.find(item => {
+                        if (String(item.id_ruang) !== String(room.id_ruang)) return false;
+                        const bStart = toMinutes(item.jam_mulai);
+                        const bEnd = toMinutes(item.jam_selesai);
+                        if (bStart < 0 || bEnd < 0) return false;
+                        return bStart <= slotStartM && slotEndM <= bEnd;
                     });
-                });
 
-                const now = new Date();
-                const nowMin = now.getHours() * 60 + now.getMinutes();
+                    if (!matched) {
+                        return `<td class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}"></td>`;
+                    }
 
-                bodyEl.innerHTML = TIME_SLOTS.map(([startStr, endStr], rowIdx) => {
-                    const slotStart = toMinutes(startStr);
-                    const slotEnd = toMinutes(endStr);
-                    const isCurrentHalfHour = nowMin >= slotStart && nowMin < slotEnd;
+                    const isFirstSlotOfMeeting = toMinutes(matched.jam_mulai) >= slotStartM && toMinutes(matched.jam_mulai) < slotEndM;
+                    if (!isFirstSlotOfMeeting) {
+                        return `<td class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}"></td>`;
+                    }
 
-                    const cellsHtml = rooms.map((room, colIdx) => {
-                        const plan = cellPlan[rowIdx][colIdx];
-                        if (plan.skip) return '';
-
-                        const rowSpanAttr = plan.rowspan > 1 ? `rowspan="${plan.rowspan}"` : '';
-
-                        if (!plan.resv) {
-                            return `<td ${rowSpanAttr} class="px-2.5 py-0.5 border-r border-slate-200/75 last:border-r-0 align-middle bg-white"></td>`;
-                        }
-
-                        const meta = resolveStatusMeta(plan.resv);
-                        const startFmt = formatDotTime(plan.resv.jam_mulai);
-                        const endFmt = formatDotTime(plan.resv.jam_selesai);
-                        const agendaText = getAgendaText(plan.resv);
-                        const requesterText = getRequesterText(plan.resv);
-
-                        return `
-                            <td ${rowSpanAttr} class="px-2 py-0.5 border-r border-slate-200/75 last:border-r-0 align-middle bg-white">
-                                <div class="w-full h-full px-3.5 py-2 rounded-xl border ${meta.cardClass} flex items-start justify-between gap-3 min-w-0">
-                                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                                        ${meta.iconHtml}
-                                        <div class="min-w-0">
-                                            <p class="font-extrabold text-xs sm:text-sm leading-snug line-clamp-2">${agendaText}</p>
-                                            <p class="text-[11px] font-medium text-slate-600 leading-tight mt-1 flex items-center gap-1.5 truncate">
-                                                ${meta.subIconHtml}
-                                                <span class="truncate">${requesterText}</span>
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div class="text-right shrink-0 flex flex-col items-end justify-between gap-1.5">
-                                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold leading-tight ${meta.badgeClass}">${meta.label}</span>
-                                        <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-tight tabular-clock whitespace-nowrap">${startFmt} - ${endFmt}</p>
-                                    </div>
-                                </div>
-                            </td>
-                        `;
-                    }).join('');
+                    const agendaTitle = matched.agenda_rapat || matched.agenda || 'Agenda Rapat';
+                    const applicantName = formatTitleCase(matched.nama_pemohon || matched.nama_pengguna) || 'Pemohon';
+                    const applicantInstansi = resolveApplicantInstitution(matched, applicantName);
+                    const pemohonLine = applicantInstansi
+                        ? `${applicantName} · ${applicantInstansi}`
+                        : applicantName;
+                    const timeLabel = `${matched.jam_mulai || ''} - ${matched.jam_selesai || ''}`;
+                    const badge = getMeetingBadge(matched);
 
                     return `
-                        <tr class="${isCurrentHalfHour ? 'bg-esdmYellow/10' : ''}">
-                            <td class="${isCurrentHalfHour ? 'bg-amber-50' : 'bg-[#F8FAFC]'} px-3 py-0.5 border-r border-slate-200/80 font-semibold text-[11px] text-slate-700 tabular-clock whitespace-nowrap text-center align-middle">
-                                ${startStr} - ${endStr}
-                            </td>
-                            ${cellsHtml}
-                        </tr>
+                        <td class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}">
+                            <div class="meeting-card ${badge.cardCls}">
+                                <div class="flex items-start justify-between gap-1.5">
+                                    <p class="meeting-card-title">${agendaTitle}</p>
+                                    <span class="status-pill ${badge.cls}">${badge.label}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-1.5 mt-1">
+                                    <p class="meeting-card-meta">${pemohonLine}</p>
+                                    <span class="meeting-card-time">${timeLabel}</span>
+                                </div>
+                            </div>
+                        </td>
                     `;
                 }).join('');
 
-                fitTableToScreenHeight();
-            } finally {
-                isRendering = false;
-            }
+                return `
+                    <tr>
+                        <td class="time-slot-cell px-2 py-1.5 font-semibold text-gray-500 border border-slate-200 whitespace-nowrap ${isCurrentRow ? 'bg-amber-50 text-esdmNavy font-bold' : 'bg-slate-50/70'}">
+                            ${slotStart} - ${slotEnd}
+                        </td>
+                        ${rowCells}
+                    </tr>
+                `;
+            }).join('');
         }
 
-        async function loadTvData(silent = false) {
+        async function loadTvScheduleData() {
+            const todayIso = getTodayIso();
+
             try {
-                const [roomsRes, resvRes] = await Promise.all([
-                    db.from('ruang').select('*, fasilitas(nama_fasilitas)').order('id_ruang', { ascending: true }),
-                    db.from('reservasi').select('*').order('jam_mulai', { ascending: true })
-                ]);
+                await fetchUserUnitsMap();
 
-                if (roomsRes.data && roomsRes.data.length) {
-                    allRooms = roomsRes.data;
-                } else if (!allRooms.length) {
-                    const tvCfg = JSON.parse(localStorage.getItem('smartMeetingTvConfig') || '{}');
-                    allRooms = Array.isArray(tvCfg.roomsSnapshot) && tvCfg.roomsSnapshot.length
-                        ? tvCfg.roomsSnapshot.map(r => ({
-                            ...r,
-                            fasilitas: (r.fasilitas || []).map(nama_fasilitas => ({ nama_fasilitas }))
-                        }))
-                        : FALLBACK_ROOMS;
+                if (typeof db !== 'undefined' && db) {
+                    const [roomsRes, resvRes] = await Promise.all([
+                        db.from('ruang').select('id_ruang, nama_ruang, lantai').order('id_ruang', { ascending: true }),
+                        db.from('reservasi').select('*').eq('tanggal_rapat', todayIso).order('jam_mulai', { ascending: true })
+                    ]);
+
+                    if (!roomsRes.error && Array.isArray(roomsRes.data) && roomsRes.data.length > 0) {
+                        roomsList = roomsRes.data;
+                    }
+                    if (!resvRes.error && Array.isArray(resvRes.data)) {
+                        reservationsList = resvRes.data;
+                    }
                 }
-
-                if (resvRes.data) {
-                    allReservations = resvRes.data;
-                }
-
-                const now = new Date();
-                const hh = String(now.getHours()).padStart(2, '0');
-                const mm = String(now.getMinutes()).padStart(2, '0');
-                const ss = String(now.getSeconds()).padStart(2, '0');
-                const syncEl = document.getElementById('lastSyncedLabel');
-                if (syncEl) syncEl.textContent = `Auto-refresh ${hh}:${mm}:${ss}`;
-
-                renderTvSchedule();
             } catch (err) {
-                if (!silent) console.error('Gagal memuat data display TV:', err);
-                if (!allRooms.length) allRooms = FALLBACK_ROOMS;
-                renderTvSchedule();
+                console.warn('Gagal memuat data jadwal TV:', err);
             }
+
+            renderScheduleMatrix();
         }
 
-        function setupAutoRefresh() {
-            if (typeof db !== 'undefined' && db && typeof db.channel === 'function') {
-                try {
-                    db.channel('display-tv-realtime')
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, () => loadTvData(true))
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'fasilitas' }, () => loadTvData(true))
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, () => loadTvData(true))
-                        .subscribe();
-                } catch (_) {}
-            }
-
-            window.addEventListener('storage', (e) => {
-                if (e.key === 'smartMeetingRealtimeSync' || e.key === 'smartMeetingTvConfig') {
-                    if (e.key === 'smartMeetingTvConfig' && e.newValue) {
-                        try {
-                            const cfg = JSON.parse(e.newValue);
-                            if (cfg.activeTvView) {
-                                activeViewMode = cfg.activeTvView;
-                                updateViewButtons();
-                            }
-                        } catch (_) {}
-                    }
-                    loadTvData(true);
-                }
-            });
-
-            window.addEventListener('smart-meeting-sync', () => loadTvData(true));
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) loadTvData(true);
-            });
-            window.addEventListener('resize', () => fitTableToScreenHeight());
-
-            setInterval(() => {
-                loadTvData(true);
-            }, 10000);
+        function subscribeTvRealtime() {
+            if (typeof db === 'undefined' || typeof db.channel !== 'function') return;
+            try {
+                db.channel('display-tv-realtime')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, () => loadTvScheduleData())
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, () => loadTvScheduleData())
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'pengguna' }, () => loadTvScheduleData())
+                    .subscribe();
+            } catch (_) {}
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const queryView = urlParams.get('view');
-            const queryFloor = urlParams.get('floor');
-            const tvCfg = JSON.parse(localStorage.getItem('smartMeetingTvConfig') || '{}');
+            updateClockAndDate();
+            setInterval(updateClockAndDate, 1000);
 
-            if (queryView && ['lantai-4', 'lantai-5', 'semua-ruangan'].includes(queryView)) {
-                activeViewMode = queryView;
-            } else if (queryFloor && queryFloor.toLowerCase().includes('4')) {
-                activeViewMode = 'lantai-4';
-            } else if (queryFloor && queryFloor.toLowerCase().includes('5')) {
-                activeViewMode = 'lantai-5';
-            } else if (tvCfg.activeTvView && ['lantai-4', 'lantai-5', 'semua-ruangan'].includes(tvCfg.activeTvView)) {
-                activeViewMode = tvCfg.activeTvView;
-            }
+            await loadTvScheduleData();
+            subscribeTvRealtime();
 
-            updateViewButtons();
-            updateLiveClock();
-            setInterval(updateLiveClock, 1000);
+            setInterval(loadTvScheduleData, 15000);
 
-            await loadTvData(false);
-            setupAutoRefresh();
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'smartMeetingRealtimeSync' || e.key === 'profileUnit') {
+                    loadTvScheduleData();
+                }
+            });
         });
     </script>
 </body>
