@@ -32,106 +32,147 @@
     </script>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         html, body {
             width: 100%;
             max-width: 100vw;
-            min-height: 100dvh;
-            overflow-x: hidden;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
             background-color: #F8FAFC;
         }
 
         .tv-shell {
             width: 100%;
+            height: 100dvh;
             max-width: 100%;
-            padding: clamp(0.5rem, 1.2vw, 1.35rem);
+            padding: clamp(0.35rem, 0.75vw, 0.85rem);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.6vw, 0.65rem);
+            overflow: hidden;
         }
 
         .tv-header {
-            gap: clamp(0.45rem, 1vw, 1.15rem);
+            gap: clamp(0.4rem, 0.8vw, 1rem);
+            flex-shrink: 0;
         }
 
         .tv-title {
-            font-size: clamp(0.95rem, 1.55vw, 1.45rem);
-            line-height: 1.2;
+            font-size: clamp(0.88rem, 1.3vw, 1.25rem);
+            line-height: 1.15;
         }
 
         .tv-subtitle {
-            font-size: clamp(0.58rem, 0.8vw, 0.76rem);
+            font-size: clamp(0.54rem, 0.7vw, 0.7rem);
         }
 
         .floor-tab-btn {
-            font-size: clamp(0.68rem, 0.9vw, 0.88rem);
-            padding: clamp(0.4rem, 0.7vw, 0.65rem) clamp(0.5rem, 1vw, 1.1rem);
+            font-size: clamp(0.64rem, 0.82vw, 0.82rem);
+            padding: clamp(0.28rem, 0.45vw, 0.48rem) clamp(0.45rem, 0.8vw, 0.9rem);
+            flex-shrink: 0;
+        }
+
+        .schedule-card-shell {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
         .schedule-grid-wrap {
             width: 100%;
-            overflow-x: hidden;
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
         }
 
         .schedule-table {
             width: 100%;
+            height: 100%;
             max-width: 100%;
             table-layout: fixed;
             border-collapse: collapse;
         }
 
+        .schedule-table thead {
+            height: clamp(28px, 3.6vh, 40px);
+        }
+
+        .schedule-table tbody tr {
+            height: calc((100% - clamp(28px, 3.6vh, 40px)) / 18);
+        }
+
         .time-col-head,
         .time-slot-cell {
-            width: clamp(58px, 8vw, 112px);
-            font-size: clamp(0.56rem, 0.75vw, 0.8rem);
+            width: clamp(68px, 8.5vw, 118px);
+            font-size: clamp(0.54rem, 0.68vw, 0.74rem);
+            padding: 0 0.35rem;
         }
 
         .room-col-head {
-            font-size: clamp(0.6rem, 0.88vw, 0.92rem);
-            padding: clamp(0.45rem, 0.75vw, 0.8rem) clamp(0.25rem, 0.55vw, 0.65rem);
+            font-size: clamp(0.58rem, 0.8vw, 0.86rem);
+            padding: 0.2rem 0.35rem;
         }
 
         .slot-cell {
-            height: clamp(32px, 4vh, 46px);
-            padding: clamp(2px, 0.3vw, 5px);
-            vertical-align: top;
+            height: 100%;
+            padding: clamp(1px, 0.18vw, 3px);
+            vertical-align: stretch;
             border: 1px solid #E2E8F0;
             background-color: #FFFFFF;
-            overflow-wrap: anywhere;
-            word-break: break-word;
+            overflow: hidden;
         }
 
         .slot-cell.is-current-slot {
-            background-color: rgba(254, 249, 195, 0.45);
+            background-color: rgba(254, 249, 195, 0.5);
         }
 
         .meeting-card {
-            border-radius: 0.6rem;
-            padding: clamp(0.35rem, 0.6vw, 0.65rem) clamp(0.4rem, 0.7vw, 0.75rem);
-            line-height: 1.25;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.45rem;
+            padding: clamp(0.18rem, 0.35vw, 0.45rem) clamp(0.28rem, 0.5vw, 0.55rem);
+            line-height: 1.15;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
         }
 
         .meeting-card-title {
-            font-size: clamp(0.64rem, 0.88vw, 0.92rem);
+            font-size: clamp(0.58rem, 0.78vw, 0.84rem);
             font-weight: 800;
             color: #1A365D;
-            overflow-wrap: anywhere;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
         }
 
         .meeting-card-meta {
-            font-size: clamp(0.58rem, 0.76vw, 0.8rem);
+            font-size: clamp(0.52rem, 0.68vw, 0.72rem);
             color: #475569;
-            margin-top: 0.2rem;
-            overflow-wrap: anywhere;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .meeting-card-time {
-            font-size: clamp(0.58rem, 0.76vw, 0.8rem);
+            font-size: clamp(0.52rem, 0.68vw, 0.72rem);
             font-weight: 700;
             color: #1E293B;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .status-pill {
-            font-size: clamp(0.52rem, 0.66vw, 0.7rem);
-            padding: 0.12rem 0.45rem;
+            font-size: clamp(0.48rem, 0.6vw, 0.64rem);
+            padding: 0.06rem 0.38rem;
             border-radius: 9999px;
             font-weight: 700;
             white-space: nowrap;
@@ -141,63 +182,63 @@
 </head>
 <body class="font-sans text-esdmDark">
 
-    <div class="tv-shell space-y-3 sm:space-y-4">
+    <div class="tv-shell">
 
         <!-- HEADER DISPLAY TV -->
-        <header class="tv-header bg-white rounded-2xl border border-gray-200/80 shadow-sm px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 border border-gray-200 p-1.5 flex items-center justify-center shrink-0">
+        <header class="tv-header bg-white rounded-xl border border-gray-200/80 shadow-sm px-3 py-2 flex flex-wrap items-center justify-between">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-100 border border-gray-200 p-1 flex items-center justify-center shrink-0">
                     <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
                 </div>
                 <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <span class="tv-subtitle font-bold uppercase tracking-wider text-gray-500">
                             SEKRETARIAT JENDERAL DEWAN ENERGI NASIONAL • BPSDM ESDM
                         </span>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> AUTO-SYNC
                         </span>
                     </div>
-                    <h1 class="tv-title font-extrabold text-esdmNavy truncate mt-0.5">Jadwal Agenda Kegiatan Rapat</h1>
+                    <h1 class="tv-title font-extrabold text-esdmNavy truncate">Jadwal Agenda Kegiatan Rapat</h1>
                 </div>
             </div>
 
             <!-- LEGENDA STATUS -->
-            <div class="hidden xl:flex items-center gap-4 text-xs font-semibold text-gray-600">
-                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terkonfirmasi</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Berlangsung</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Lock</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Selesai</span>
+            <div class="hidden xl:flex items-center gap-3 text-[11px] font-semibold text-gray-600">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terkonfirmasi</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Berlangsung</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Lock</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Selesai</span>
             </div>
 
             <!-- JAM & TANGGAL -->
-            <div class="bg-esdmNavy text-white rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 text-right shrink-0">
+            <div class="bg-esdmNavy text-white rounded-lg px-3 py-1.5 text-right shrink-0">
                 <div class="flex items-center justify-end gap-1.5">
                     <i class="fa-regular fa-clock text-esdmYellow text-xs"></i>
-                    <span id="tvClockText" class="text-xs sm:text-base font-extrabold text-esdmYellow">--:--:-- WIB</span>
+                    <span id="tvClockText" class="text-xs sm:text-sm font-extrabold text-esdmYellow">--:--:-- WIB</span>
                 </div>
-                <p id="tvDateText" class="text-[10px] text-blue-100 font-semibold mt-0.5">-</p>
+                <p id="tvDateText" class="text-[9px] text-blue-100 font-semibold mt-0.5">-</p>
             </div>
         </header>
 
         <!-- FILTER LANTAI -->
-        <div id="floorFilterTabs" class="grid grid-cols-3 gap-2 sm:gap-2.5">
-            <button type="button" id="btnFloor4" onclick="setActiveFloorTab('lantai-4')" class="floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer truncate">
+        <div id="floorFilterTabs" class="grid grid-cols-3 gap-2 shrink-0">
+            <button type="button" id="btnFloor4" onclick="setActiveFloorTab('lantai-4')" class="floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer truncate">
                 <i class="fa-regular fa-building text-xs shrink-0"></i>
                 <span class="truncate">Lantai 4</span>
             </button>
-            <button type="button" id="btnFloor5" onclick="setActiveFloorTab('lantai-5')" class="floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer truncate">
+            <button type="button" id="btnFloor5" onclick="setActiveFloorTab('lantai-5')" class="floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer truncate">
                 <i class="fa-regular fa-building text-xs shrink-0"></i>
                 <span class="truncate">Lantai 5</span>
             </button>
-            <button type="button" id="btnFloorAll" onclick="setActiveFloorTab('semua-ruangan')" class="floor-tab-btn rounded-xl bg-esdmNavy text-white font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm transition-all cursor-pointer truncate">
+            <button type="button" id="btnFloorAll" onclick="setActiveFloorTab('semua-ruangan')" class="floor-tab-btn rounded-xl bg-esdmNavy text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer truncate">
                 <i class="fa-solid fa-table-cells-large text-xs shrink-0"></i>
                 <span class="truncate">Lantai 4 & 5</span>
             </button>
         </div>
 
-        <!-- TABEL JADWAL DISPLAY -->
-        <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+        <!-- TABEL JADWAL DISPLAY (FIT 1 LAYAR TANPA SCROLL) -->
+        <section class="schedule-card-shell bg-white rounded-xl border border-gray-200/80 shadow-sm">
             <div class="schedule-grid-wrap">
                 <table class="schedule-table">
                     <thead id="tvScheduleHead" class="bg-esdmNavy text-white font-bold"></thead>
@@ -241,6 +282,18 @@
         let reservationsList = [];
         let userUnitMapCache = {};
         let activeFloorTab = 'semua-ruangan';
+
+        function resolveInitialFloorTabFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const rawView = (params.get('view') || params.get('floor') || '').trim().toLowerCase();
+            if (rawView.includes('lantai 4') || rawView === 'lantai-4' || rawView === '4') {
+                return 'lantai-4';
+            }
+            if (rawView.includes('lantai 5') || rawView === 'lantai-5' || rawView === '5') {
+                return 'lantai-5';
+            }
+            return 'semua-ruangan';
+        }
 
         function formatTitleCase(raw) {
             const str = String(raw || '').trim();
@@ -371,8 +424,8 @@
             const btn5 = document.getElementById('btnFloor5');
             const btnAll = document.getElementById('btnFloorAll');
 
-            const activeCls = 'floor-tab-btn rounded-xl bg-esdmNavy text-white font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm transition-all cursor-pointer truncate';
-            const inactiveCls = 'floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer truncate';
+            const activeCls = 'floor-tab-btn rounded-xl bg-esdmNavy text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer truncate';
+            const inactiveCls = 'floor-tab-btn rounded-xl bg-white hover:bg-slate-50 border border-gray-200 text-esdmNavy font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer truncate';
 
             if (btn4) btn4.className = tabId === 'lantai-4' ? activeCls : inactiveCls;
             if (btn5) btn5.className = tabId === 'lantai-5' ? activeCls : inactiveCls;
@@ -437,15 +490,15 @@
             const visibleRooms = getFilteredRooms();
 
             if (!visibleRooms.length) {
-                thead.innerHTML = '<tr><th class="time-col-head p-2.5 text-left">Waktu</th><th class="room-col-head">Ruangan</th></tr>';
-                tbody.innerHTML = '<tr><td colspan="2" class="py-10 text-center text-gray-400 text-sm">Tidak ada ruangan untuk lantai yang dipilih.</td></tr>';
+                thead.innerHTML = '<tr><th class="time-col-head text-left">Waktu</th><th class="room-col-head">Ruangan</th></tr>';
+                tbody.innerHTML = '<tr><td colspan="2" class="text-center text-gray-400 text-sm">Tidak ada ruangan untuk lantai yang dipilih.</td></tr>';
                 return;
             }
 
             const headCells = visibleRooms.map(room => {
                 const cleanName = cleanRoomName(room.nama_ruang, room.id_ruang);
                 const leaderBadge = isLeaderRoom(room)
-                    ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[9px] font-extrabold uppercase align-middle">PIMPINAN</span>'
+                    ? '<span class="ml-1 px-1 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[8px] font-extrabold uppercase align-middle">PIMPINAN</span>'
                     : '';
                 return `
                     <th class="room-col-head text-center border-l border-white/10 truncate">
@@ -457,7 +510,7 @@
 
             thead.innerHTML = `
                 <tr>
-                    <th class="time-col-head px-2 py-2.5 text-left">
+                    <th class="time-col-head text-left">
                         <i class="fa-regular fa-clock text-esdmYellow mr-1"></i> Waktu
                     </th>
                     ${headCells}
@@ -472,7 +525,6 @@
                 return !['dibatalkan', 'ditolak', 'kedaluwarsa'].includes(st);
             });
 
-            // Catat sel (rowIndex, roomIndex) yang sudah tertutup rowspan dari slot awal
             const coveredCells = new Set();
 
             tbody.innerHTML = TIME_SLOTS.map(([slotStart, slotEnd], rowIdx) => {
@@ -521,12 +573,12 @@
 
                     return `
                         <td rowspan="${spanCount}" class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}">
-                            <div class="meeting-card ${badge.cardCls} h-full flex flex-col justify-between">
-                                <div class="flex items-start justify-between gap-1.5">
+                            <div class="meeting-card ${badge.cardCls} flex flex-col justify-between">
+                                <div class="flex items-start justify-between gap-1">
                                     <p class="meeting-card-title">${agendaTitle}</p>
                                     <span class="status-pill ${badge.cls}">${badge.label}</span>
                                 </div>
-                                <div class="flex flex-wrap items-center justify-between gap-1.5 mt-1">
+                                <div class="flex items-center justify-between gap-1.5 mt-0.5">
                                     <p class="meeting-card-meta">${pemohonLine}</p>
                                     <span class="meeting-card-time">${timeLabel}</span>
                                 </div>
@@ -537,7 +589,7 @@
 
                 return `
                     <tr>
-                        <td class="time-slot-cell px-2 py-1.5 font-semibold text-gray-500 border border-slate-200 whitespace-nowrap ${isCurrentRow ? 'bg-amber-50 text-esdmNavy font-bold' : 'bg-slate-50/70'}">
+                        <td class="time-slot-cell font-semibold text-gray-500 border border-slate-200 whitespace-nowrap ${isCurrentRow ? 'bg-amber-50 text-esdmNavy font-bold' : 'bg-slate-50/70'}">
                             ${slotStart} - ${slotEnd}
                         </td>
                         ${rowCells}
@@ -584,6 +636,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            setActiveFloorTab(resolveInitialFloorTabFromUrl());
             updateClockAndDate();
             setInterval(updateClockAndDate, 1000);
 
