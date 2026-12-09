@@ -775,7 +775,7 @@
             }
         }
 
-        // GANTI KATA SANDI MANDIRI (LANGSUNG UPDATE KE DATABASE TABEL PENGGUNA)
+        // GANTI KATA SANDI MANDIRI (VIA RPC SECURITY DEFINER DENGAN FALLBACK UPDATE LANGSUNG)
         async function submitPasswordChangeRequest(event) {
             event.preventDefault();
             const newPwd = document.getElementById('newPasswordInput').value;
@@ -807,41 +807,58 @@
                     throw new Error('Koneksi database Supabase tidak tersedia.');
                 }
 
-                const updatePayload = {
-                    password: newPwd,
-                    password_hash: newPwd,
-                    has_custom_password: true,
-                    status_sandi: 'Custom',
-                    diperbarui_pada: new Date().toISOString()
-                };
+                let updatedViaRpc = false;
 
-                let query = db.from('pengguna').update(updatePayload);
                 if (email) {
-                    query = query.ilike('email', email);
-                } else {
-                    query = query.eq('id_pengguna', userId);
+                    const { error: rpcError } = await db.rpc('ganti_kata_sandi_user', {
+                        p_email: email,
+                        p_sandi_baru: newPwd
+                    });
+
+                    if (!rpcError) {
+                        updatedViaRpc = true;
+                    } else if (!/function public\.ganti_kata_sandi_user|does not exist/i.test(rpcError.message || '')) {
+                        throw rpcError;
+                    }
                 }
 
-                let { error } = await query;
-
-                if (error && /(has_custom_password|status_sandi|diperbarui_pada)/i.test(error.message || '')) {
-                    const fallbackPayload = {
+                if (!updatedViaRpc) {
+                    const updatePayload = {
                         password: newPwd,
-                        password_hash: newPwd
+                        password_hash: newPwd,
+                        has_custom_password: true,
+                        status_sandi: 'Custom',
+                        diperbarui_pada: new Date().toISOString()
                     };
-                    let retryQuery = db.from('pengguna').update(fallbackPayload);
-                    retryQuery = email ? retryQuery.ilike('email', email) : retryQuery.eq('id_pengguna', userId);
-                    const retry = await retryQuery;
-                    error = retry.error;
-                }
 
-                if (error) throw error;
+                    let query = db.from('pengguna').update(updatePayload);
+                    if (email) {
+                        query = query.ilike('email', email);
+                    } else {
+                        query = query.eq('id_pengguna', userId);
+                    }
+
+                    let { error } = await query;
+
+                    if (error && /(has_custom_password|status_sandi|diperbarui_pada)/i.test(error.message || '')) {
+                        const fallbackPayload = {
+                            password: newPwd,
+                            password_hash: newPwd
+                        };
+                        let retryQuery = db.from('pengguna').update(fallbackPayload);
+                        retryQuery = email ? retryQuery.ilike('email', email) : retryQuery.eq('id_pengguna', userId);
+                        const retry = await retryQuery;
+                        error = retry.error;
+                    }
+
+                    if (error) throw error;
+                }
 
                 clearLegacyPendingRequest(email);
                 document.getElementById('newPasswordInput').value = '';
                 document.getElementById('confirmPasswordInput').value = '';
 
-                showProfileAlert('Kata sandi baru berhasil diperbarui dan disimpan ke database.');
+                showProfileAlert('Kata sandi baru berhasil diperbarui dan langsung aktif untuk login berikutnya.');
             } catch (err) {
                 console.error(err);
                 showProfileAlert('Gagal memperbarui kata sandi: ' + (err.message || 'Terjadi kesalahan.'), 'error');
