@@ -127,7 +127,7 @@
             display: flex;
             align-items: center;
             padding: 0 0.4rem;
-            font-size: clamp(0.54rem, 0.68vw, 0.74rem);
+            font-size: clamp(0.52rem, 0.65vw, 0.72rem);
             font-weight: 600;
             color: #64748B;
             background-color: rgba(248, 250, 252, 0.85);
@@ -155,13 +155,13 @@
         }
 
         .matrix-event-slot {
-            padding: clamp(1.5px, 0.22vw, 3.5px);
+            padding: 1px 2px;
             border-right: 1px solid #E2E8F0;
             border-bottom: 1px solid #E2E8F0;
             background-color: #FFFFFF;
             min-height: 0;
-            overflow: hidden;
             display: flex;
+            align-items: stretch;
         }
 
         .matrix-event-slot.is-current-slot {
@@ -171,29 +171,28 @@
         .meeting-card {
             width: 100%;
             height: 100%;
-            border-radius: 0.45rem;
-            padding: clamp(0.18rem, 0.35vw, 0.42rem) clamp(0.28rem, 0.48vw, 0.55rem);
-            line-height: 1.15;
+            min-height: 0;
+            border-radius: 0.4rem;
+            padding: clamp(0.12rem, 0.22vw, 0.3rem) clamp(0.24rem, 0.42vw, 0.48rem);
+            line-height: 1.08;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
+            justify-content: center;
+            gap: clamp(1px, 0.25vh, 3px);
         }
 
         .meeting-card-title {
-            font-size: clamp(0.58rem, 0.76vw, 0.82rem);
+            font-size: clamp(0.54rem, 0.72vw, 0.78rem);
             font-weight: 800;
             color: #1A365D;
+            white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
         }
 
         .meeting-card-meta {
-            font-size: clamp(0.52rem, 0.66vw, 0.72rem);
+            font-size: clamp(0.48rem, 0.62vw, 0.68rem);
             color: #475569;
             white-space: nowrap;
             overflow: hidden;
@@ -201,7 +200,7 @@
         }
 
         .meeting-card-time {
-            font-size: clamp(0.52rem, 0.66vw, 0.72rem);
+            font-size: clamp(0.48rem, 0.62vw, 0.68rem);
             font-weight: 700;
             color: #1E293B;
             white-space: nowrap;
@@ -209,8 +208,8 @@
         }
 
         .status-pill {
-            font-size: clamp(0.48rem, 0.58vw, 0.64rem);
-            padding: 0.06rem 0.38rem;
+            font-size: clamp(0.45rem, 0.55vw, 0.6rem);
+            padding: 0.04rem 0.32rem;
             border-radius: 9999px;
             font-weight: 700;
             white-space: nowrap;
@@ -627,11 +626,11 @@
                     htmlParts.push(`
                         <div class="matrix-event-slot ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: ${gridColNum}; grid-row: ${gridRowNum} / span ${spanCount};">
                             <div class="meeting-card ${badge.cardCls}">
-                                <div class="flex items-start justify-between gap-1">
+                                <div class="flex items-center justify-between gap-1">
                                     <p class="meeting-card-title">${agendaTitle}</p>
                                     <span class="status-pill ${badge.cls}">${badge.label}</span>
                                 </div>
-                                <div class="flex items-center justify-between gap-1.5 mt-0.5">
+                                <div class="flex items-center justify-between gap-1.5">
                                     <p class="meeting-card-meta">${pemohonLine}</p>
                                     <span class="meeting-card-time">${timeLabel}</span>
                                 </div>
