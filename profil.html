@@ -202,7 +202,7 @@
                 </button>
                 <div>
                     <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Profil & Keamanan Akun</h2>
-                    <p id="portalBadge" class="text-[11px] text-gray-500">Identitas kedinasan dan pengajuan perubahan kata sandi</p>
+                    <p id="portalBadge" class="text-[11px] text-gray-500">Identitas kedinasan dan pengaturan kata sandi akun</p>
                 </div>
             </div>
 
@@ -290,7 +290,7 @@
 
             </div>
 
-            <!-- KARTU 2: PENGAJUAN PERUBAHAN KATA SANDI (DENGAN PERSETUJUAN / ACCEPT ADMINISTRATOR) -->
+            <!-- KARTU 2: GANTI KATA SANDI MANDIRI (LANGSUNG KE DATABASE) -->
             <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-4">
                     <div class="flex items-center gap-3">
@@ -298,13 +298,10 @@
                             <i class="fa-solid fa-key text-base"></i>
                         </div>
                         <div>
-                            <h3 class="text-sm font-extrabold text-esdmNavy">Pengajuan Ubah Kata Sandi</h3>
-                            <p class="text-[11px] text-gray-500">Perubahan kata sandi memerlukan persetujuan (<em>Accept</em>) dari Administrator</p>
+                            <h3 class="text-sm font-extrabold text-esdmNavy">Ganti Kata Sandi</h3>
+                            <p class="text-[11px] text-gray-500">Perbarui kata sandi akun Anda secara langsung dan tersimpan ke database</p>
                         </div>
                     </div>
-                    <span id="pendingPwdStatusBadge" class="hidden px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                        <i class="fa-solid fa-hourglass-half mr-1"></i> Menunggu ACC Administrator
-                    </span>
                 </div>
 
                 <form onsubmit="submitPasswordChangeRequest(event)" class="space-y-4">
@@ -331,14 +328,14 @@
                     </div>
 
                     <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-[11px] text-esdmNavy leading-relaxed">
-                        <i class="fa-solid fa-bell mr-1"></i>
-                        Setelah diajukan, pemberitahuan akan muncul di pusat notifikasi <strong>Administrator</strong>. Kata sandi baru akan diproses setelah Administrator menyetujui (<strong>Accept</strong>).
+                        <i class="fa-solid fa-circle-info mr-1"></i>
+                        Kata sandi baru akan langsung aktif dan tersimpan ke database akun Anda setelah disimpan.
                     </div>
 
                     <div class="flex justify-end">
                         <button type="submit" id="btnRequestPwd" class="bg-esdmYellow hover:bg-yellow-400 text-esdmNavy font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            <span>Ajukan Perubahan Kata Sandi</span>
+                            <i class="fa-solid fa-check"></i>
+                            <span>Simpan Kata Sandi Baru</span>
                         </button>
                     </div>
                 </form>
@@ -501,20 +498,13 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function syncPendingPasswordBadge(email) {
-            const badge = document.getElementById('pendingPwdStatusBadge');
-            if (!badge) return;
-            const pendingList = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
-            const hasPending = pendingList.some(item => (item.email || '').trim().toLowerCase() === (email || '').trim().toLowerCase());
-            badge.classList.toggle('hidden', !hasPending);
+        function clearLegacyPendingRequest(email) {
+            try {
+                const pendingList = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
+                const filtered = pendingList.filter(item => (item.email || '').trim().toLowerCase() !== (email || '').trim().toLowerCase());
+                localStorage.setItem('pendingPasswordRequests', JSON.stringify(filtered));
+            } catch (_) {}
         }
-
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'pendingPasswordRequests') {
-                const email = localStorage.getItem('profileEmail') || '';
-                syncPendingPasswordBadge(email);
-            }
-        });
 
         async function refreshActivePageView() {
             document.body.classList.remove('page-leaving');
@@ -681,7 +671,7 @@
                 profileRoleBadgeBig.className = 'px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold';
             }
 
-            syncPendingPasswordBadge(savedEmail);
+            clearLegacyPendingRequest(savedEmail);
         }
 
         function previewAvatar(event) {
@@ -785,14 +775,23 @@
             }
         }
 
-        // PENGAJUAN PERUBAHAN KATA SANDI (MENUNGGU ACC / ACCEPT ADMINISTRATOR)
+        // GANTI KATA SANDI MANDIRI (LANGSUNG UPDATE KE DATABASE TABEL PENGGUNA)
         async function submitPasswordChangeRequest(event) {
             event.preventDefault();
             const newPwd = document.getElementById('newPasswordInput').value;
             const confirmPwd = document.getElementById('confirmPasswordInput').value;
             const email = (localStorage.getItem('profileEmail') || '').trim().toLowerCase();
-            const nama = localStorage.getItem('profileName') || 'Pengguna';
-            const userId = localStorage.getItem('userId') || '';
+            const userId = (localStorage.getItem('userId') || '').trim();
+
+            if (!email && !userId) {
+                showProfileAlert('Sesi pengguna tidak ditemukan. Silakan login ulang.', 'error');
+                return;
+            }
+
+            if (newPwd.length < 6) {
+                showProfileAlert('Kata sandi baru minimal 6 karakter.', 'error');
+                return;
+            }
 
             if (newPwd !== confirmPwd) {
                 showProfileAlert('Konfirmasi kata sandi baru tidak cocok. Silakan periksa kembali.', 'error');
@@ -801,29 +800,54 @@
 
             const btn = document.getElementById('btnRequestPwd');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memproses...</span>';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
 
             try {
-                const pendingRequests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
-                const filtered = pendingRequests.filter(item => (item.email || '').toLowerCase() !== email);
-                filtered.push({
-                    id_pengguna: userId,
-                    nama_lengkap: nama,
-                    email: email,
-                    waktu_pengajuan: new Date().toISOString()
-                });
-                localStorage.setItem('pendingPasswordRequests', JSON.stringify(filtered));
+                if (typeof db === 'undefined' || !db) {
+                    throw new Error('Koneksi database Supabase tidak tersedia.');
+                }
 
+                const updatePayload = {
+                    password: newPwd,
+                    password_hash: newPwd,
+                    has_custom_password: true,
+                    status_sandi: 'Custom',
+                    diperbarui_pada: new Date().toISOString()
+                };
+
+                let query = db.from('pengguna').update(updatePayload);
+                if (email) {
+                    query = query.ilike('email', email);
+                } else {
+                    query = query.eq('id_pengguna', userId);
+                }
+
+                let { error } = await query;
+
+                if (error && /(has_custom_password|status_sandi|diperbarui_pada)/i.test(error.message || '')) {
+                    const fallbackPayload = {
+                        password: newPwd,
+                        password_hash: newPwd
+                    };
+                    let retryQuery = db.from('pengguna').update(fallbackPayload);
+                    retryQuery = email ? retryQuery.ilike('email', email) : retryQuery.eq('id_pengguna', userId);
+                    const retry = await retryQuery;
+                    error = retry.error;
+                }
+
+                if (error) throw error;
+
+                clearLegacyPendingRequest(email);
                 document.getElementById('newPasswordInput').value = '';
                 document.getElementById('confirmPasswordInput').value = '';
-                syncPendingPasswordBadge(email);
 
-                showProfileAlert('Pengajuan perubahan kata sandi telah dikirim untuk ditinjau Administrator.');
+                showProfileAlert('Kata sandi baru berhasil diperbarui dan disimpan ke database.');
             } catch (err) {
-                showProfileAlert('Gagal mengajukan perubahan kata sandi: ' + err.message, 'error');
+                console.error(err);
+                showProfileAlert('Gagal memperbarui kata sandi: ' + (err.message || 'Terjadi kesalahan.'), 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Ajukan Perubahan Kata Sandi</span>';
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Simpan Kata Sandi Baru</span>';
             }
         }
 

@@ -237,7 +237,7 @@
                 </button>
                 <div>
                     <h2 class="text-sm md:text-base font-extrabold text-esdmNavy leading-tight">Panel Administrator</h2>
-                    <p class="text-[11px] text-gray-500">Persetujuan reservasi, verifikasi kata sandi, ruangan & kontrol monitor</p>
+                    <p class="text-[11px] text-gray-500">Persetujuan reservasi, pengaturan ruangan & kontrol monitor</p>
                 </div>
             </div>
 
@@ -246,10 +246,6 @@
                     <i class="fa-solid fa-user-plus text-esdmYellow"></i>
                     <span>Tambah Admin / User</span>
                 </button>
-                <span id="pwdNotifBadge" onclick="switchAdminTab('acc')" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold cursor-pointer">
-                    <i class="fa-solid fa-key text-[10px]"></i>
-                    <span id="pwdNotifCount">0</span> Pengajuan Sandi
-                </span>
                 <span id="liveClockBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-esdmNavy text-xs font-bold">
                     --:-- WIB
                 </span>
@@ -270,7 +266,7 @@
                 <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
                     <p class="text-[10px] font-bold uppercase text-gray-400">Menunggu ACC</p>
                     <p id="statPendingAcc" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">Reservasi, batal & sandi</p>
+                    <p class="text-[10px] text-gray-400 mt-0.5">Reservasi & pembatalan</p>
                 </div>
                 <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
                     <p class="text-[10px] font-bold uppercase text-gray-400">Reservasi Hari Ini</p>
@@ -292,7 +288,7 @@
             <!-- NAVIGASI TAB PANEL ADMIN -->
             <div class="bg-white rounded-2xl p-2 border border-gray-100 shadow-sm flex flex-wrap gap-2 text-xs font-bold">
                 <button type="button" id="tabBtn-acc" onclick="switchAdminTab('acc')" class="px-4 py-2.5 rounded-xl bg-esdmNavy text-white cursor-pointer">
-                    <i class="fa-solid fa-clipboard-check mr-1.5 text-esdmYellow"></i> Menunggu ACC & Sandi
+                    <i class="fa-solid fa-clipboard-check mr-1.5 text-esdmYellow"></i> Menunggu ACC
                 </button>
                 <button type="button" id="tabBtn-today" onclick="switchAdminTab('today')" class="px-4 py-2.5 rounded-xl text-gray-600 hover:bg-slate-100 cursor-pointer">
                     <i class="fa-solid fa-calendar-day mr-1.5"></i> Reservasi Hari Ini
@@ -365,13 +361,6 @@
                     <h3 class="text-sm font-extrabold text-esdmNavy mb-4">Antrean Persetujuan Reservasi & Pembatalan</h3>
                     <div id="pendingReservationsList" class="space-y-3 text-xs">
                         <p class="text-gray-400 py-4 text-center">Memuat antrean reservasi...</p>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                    <h3 class="text-sm font-extrabold text-esdmNavy mb-4">Notifikasi Pengajuan Ubah Kata Sandi Pengguna</h3>
-                    <div id="passwordRequestsList" class="space-y-3 text-xs">
-                        <p class="text-gray-400 py-4 text-center">Tidak ada pengajuan perubahan kata sandi saat ini.</p>
                     </div>
                 </div>
             </section>
@@ -1376,7 +1365,6 @@
                     e.key === 'smartMeetingRealtimeSync' ||
                     e.key === 'smartMeetingTvConfig' ||
                     e.key === 'smartMeetingUserPhones' ||
-                    e.key === 'pendingPasswordRequests' ||
                     e.key === 'primaryPicWa' ||
                     e.key === 'adminPicWa' ||
                     e.key === 'primaryPicName'
@@ -1393,7 +1381,6 @@
 
         function renderStatsAndLists() {
             const todayStr = getTodayStr();
-            const pwdRequests = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
 
             const pendingRes = allReservations.filter(r => {
                 const st = String(r.status || '').toLowerCase().trim();
@@ -1415,18 +1402,12 @@
 
             const adminCount = allUsers.filter(u => isAdminRole(u.role)).length;
 
-            document.getElementById('statPendingAcc').innerText = pendingRes.length + pwdRequests.length;
+            document.getElementById('statPendingAcc').innerText = pendingRes.length;
             document.getElementById('statTodayMeetings').innerText = todayRes.length;
             document.getElementById('statTotalAdmins').innerText = adminCount;
             document.getElementById('statTrashCount').innerText = trashRes.length;
 
-            const pwdBadge = document.getElementById('pwdNotifBadge');
-            document.getElementById('pwdNotifCount').innerText = pwdRequests.length;
-            pwdBadge.classList.toggle('hidden', pwdRequests.length === 0);
-            pwdBadge.classList.toggle('inline-flex', pwdRequests.length > 0);
-
             renderPendingReservations(pendingRes);
-            renderPasswordRequests(pwdRequests);
             renderTodayReservations(todayRes);
             renderRoomsManager();
             renderDisplayDesignCards();
@@ -1496,57 +1477,6 @@
             } catch (err) {
                 showAdminAlert('Gagal memperbarui status reservasi: ' + err.message, 'error');
             }
-        }
-
-        function renderPasswordRequests(requests) {
-            const container = document.getElementById('passwordRequestsList');
-            if (!requests.length) {
-                container.innerHTML = '<p class="text-gray-400 py-4 text-center">Tidak ada pengajuan perubahan kata sandi saat ini.</p>';
-                return;
-            }
-            container.innerHTML = requests.map((req, idx) => `
-                <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <p class="font-bold text-esdmNavy">${req.nama_lengkap || 'Pengguna'} <span class="text-gray-500 font-normal">(${req.email})</span></p>
-                        <p class="text-[11px] text-gray-500 mt-0.5">Diajukan: ${new Date(req.waktu_pengajuan).toLocaleString('id-ID')}</p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="acceptPasswordRequest(${idx})" class="px-3.5 py-2 rounded-xl bg-esdmNavy hover:bg-esdmBlue text-white font-bold cursor-pointer">
-                            Accept Sandi
-                        </button>
-                        <button type="button" onclick="rejectPasswordRequest(${idx})" class="px-3.5 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold cursor-pointer">
-                            Abaikan
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        async function acceptPasswordRequest(index) {
-            const list = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
-            const target = list[index];
-            if (!target) return;
-
-            try {
-                await db.from('pengguna').update({ has_custom_password: true }).ilike('email', target.email);
-            } catch (_) {}
-
-            const customFlags = JSON.parse(localStorage.getItem('userCustomPasswordFlags') || '{}');
-            customFlags[(target.email || '').toLowerCase()] = true;
-            localStorage.setItem('userCustomPasswordFlags', JSON.stringify(customFlags));
-
-            list.splice(index, 1);
-            localStorage.setItem('pendingPasswordRequests', JSON.stringify(list));
-            broadcastRealtimeUpdate('pengguna', { email: target.email, has_custom_password: true });
-            showAdminAlert(`Pengajuan kata sandi untuk ${target.email} telah di-Accept.`);
-            renderStatsAndLists();
-        }
-
-        function rejectPasswordRequest(index) {
-            const list = JSON.parse(localStorage.getItem('pendingPasswordRequests') || '[]');
-            list.splice(index, 1);
-            localStorage.setItem('pendingPasswordRequests', JSON.stringify(list));
-            renderStatsAndLists();
         }
 
         function renderTodayReservations(list) {
