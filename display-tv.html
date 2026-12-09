@@ -50,10 +50,10 @@
             width: 100%;
             height: 100dvh;
             max-width: 100%;
-            padding: clamp(0.35rem, 0.7vw, 0.75rem);
+            padding: clamp(0.3rem, 0.65vw, 0.7rem);
             display: flex;
             flex-direction: column;
-            gap: clamp(0.3rem, 0.55vw, 0.6rem);
+            gap: clamp(0.25rem, 0.5vw, 0.55rem);
             overflow: hidden;
         }
 
@@ -73,7 +73,7 @@
 
         .floor-tab-btn {
             font-size: clamp(0.64rem, 0.8vw, 0.8rem);
-            padding: clamp(0.26rem, 0.42vw, 0.45rem) clamp(0.45rem, 0.8vw, 0.9rem);
+            padding: clamp(0.24rem, 0.4vw, 0.42rem) clamp(0.45rem, 0.8vw, 0.9rem);
             flex-shrink: 0;
         }
 
@@ -91,7 +91,7 @@
             background-color: #1A365D;
             color: #FFFFFF;
             font-weight: 700;
-            height: clamp(28px, 3.5vh, 38px);
+            height: clamp(26px, 3.2vh, 36px);
             flex-shrink: 0;
         }
 
@@ -126,8 +126,8 @@
         .matrix-time-cell {
             display: flex;
             align-items: center;
-            padding: 0 0.4rem;
-            font-size: clamp(0.52rem, 0.65vw, 0.72rem);
+            padding: 0 0.38rem;
+            font-size: clamp(0.5rem, 0.62vw, 0.68rem);
             font-weight: 600;
             color: #64748B;
             background-color: rgba(248, 250, 252, 0.85);
@@ -172,18 +172,40 @@
             width: 100%;
             height: 100%;
             min-height: 0;
-            border-radius: 0.4rem;
-            padding: clamp(0.12rem, 0.22vw, 0.3rem) clamp(0.24rem, 0.42vw, 0.48rem);
-            line-height: 1.08;
+            border-radius: 0.35rem;
+            padding: 1px clamp(0.24rem, 0.42vw, 0.48rem);
+            line-height: 1.05;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: clamp(1px, 0.25vh, 3px);
+            gap: 2px;
+        }
+
+        .meeting-card--compact {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem;
+        }
+
+        .meeting-card-inline-text {
+            font-size: clamp(0.5rem, 0.65vw, 0.72rem);
+            font-weight: 700;
+            color: #1A365D;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+
+        .meeting-card-inline-sub {
+            font-weight: 500;
+            color: #475569;
         }
 
         .meeting-card-title {
-            font-size: clamp(0.54rem, 0.72vw, 0.78rem);
+            font-size: clamp(0.56rem, 0.75vw, 0.8rem);
             font-weight: 800;
             color: #1A365D;
             white-space: nowrap;
@@ -192,7 +214,7 @@
         }
 
         .meeting-card-meta {
-            font-size: clamp(0.48rem, 0.62vw, 0.68rem);
+            font-size: clamp(0.5rem, 0.65vw, 0.7rem);
             color: #475569;
             white-space: nowrap;
             overflow: hidden;
@@ -200,7 +222,7 @@
         }
 
         .meeting-card-time {
-            font-size: clamp(0.48rem, 0.62vw, 0.68rem);
+            font-size: clamp(0.5rem, 0.65vw, 0.7rem);
             font-weight: 700;
             color: #1E293B;
             white-space: nowrap;
@@ -208,8 +230,8 @@
         }
 
         .status-pill {
-            font-size: clamp(0.45rem, 0.55vw, 0.6rem);
-            padding: 0.04rem 0.32rem;
+            font-size: clamp(0.44rem, 0.54vw, 0.58rem);
+            padding: 0.03rem 0.3rem;
             border-radius: 9999px;
             font-weight: 700;
             white-space: nowrap;
@@ -222,7 +244,7 @@
     <div class="tv-shell">
 
         <!-- HEADER DISPLAY TV -->
-        <header class="tv-header bg-white rounded-xl border border-gray-200/80 shadow-sm px-3 py-2 flex flex-wrap items-center justify-between">
+        <header class="tv-header bg-white rounded-xl border border-gray-200/80 shadow-sm px-3 py-1.5 flex flex-wrap items-center justify-between">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-100 border border-gray-200 p-1 flex items-center justify-center shrink-0">
                     <img src="img/logo-esdm.png" alt="Logo ESDM" class="w-full h-full object-contain">
@@ -498,7 +520,7 @@
         function getMeetingBadge(item) {
             const st = String(item.status || '').toLowerCase().trim();
             if (st.includes('menunggu') || st === 'lock') {
-                return { label: 'Lock', cls: 'bg-amber-100 text-amber-800', cardCls: 'bg-amber-50/90 border border-amber-200' };
+                return { label: 'Lock', cls: 'bg-amber-100 text-amber-800', cardCls: 'bg-amber-50/95 border border-amber-300' };
             }
             if (st === 'selesai') {
                 return { label: 'Selesai', cls: 'bg-slate-200 text-slate-700', cardCls: 'bg-slate-100 border border-slate-200' };
@@ -511,10 +533,10 @@
             const endM = toMinutes(item.jam_selesai);
 
             if (item.tanggal_rapat === todayStr && startM >= 0 && endM >= 0 && nowMins >= startM && nowMins <= endM) {
-                return { label: 'Berlangsung', cls: 'bg-blue-100 text-blue-700', cardCls: 'bg-blue-50/90 border border-blue-200' };
+                return { label: 'Berlangsung', cls: 'bg-blue-100 text-blue-700', cardCls: 'bg-blue-50/95 border border-blue-200' };
             }
 
-            return { label: 'Terkonfirmasi', cls: 'bg-emerald-100 text-emerald-800', cardCls: 'bg-emerald-50/80 border border-emerald-200' };
+            return { label: 'Terkonfirmasi', cls: 'bg-emerald-100 text-emerald-800', cardCls: 'bg-emerald-50/90 border border-emerald-200' };
         }
 
         function renderScheduleMatrix() {
@@ -623,8 +645,17 @@
                     const timeLabel = `${matched.jam_mulai || ''} - ${matched.jam_selesai || ''}`;
                     const badge = getMeetingBadge(matched);
 
-                    htmlParts.push(`
-                        <div class="matrix-event-slot ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: ${gridColNum}; grid-row: ${gridRowNum} / span ${spanCount};">
+                    const cardInner = spanCount === 1
+                        ? `
+                            <div class="meeting-card meeting-card--compact ${badge.cardCls}">
+                                <p class="meeting-card-inline-text">
+                                    <span>${agendaTitle}</span>
+                                    <span class="meeting-card-inline-sub"> · ${pemohonLine} · ${timeLabel}</span>
+                                </p>
+                                <span class="status-pill ${badge.cls}">${badge.label}</span>
+                            </div>
+                        `
+                        : `
                             <div class="meeting-card ${badge.cardCls}">
                                 <div class="flex items-center justify-between gap-1">
                                     <p class="meeting-card-title">${agendaTitle}</p>
@@ -635,6 +666,11 @@
                                     <span class="meeting-card-time">${timeLabel}</span>
                                 </div>
                             </div>
+                        `;
+
+                    htmlParts.push(`
+                        <div class="matrix-event-slot ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: ${gridColNum}; grid-row: ${gridRowNum} / span ${spanCount};">
+                            ${cardInner}
                         </div>
                     `);
                 });
