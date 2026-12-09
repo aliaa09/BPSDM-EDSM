@@ -329,7 +329,7 @@
                     <div class="bg-slate-50 rounded-xl p-4 border border-gray-100">
                         <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Total Rapat Aktif</p>
                         <p id="totalMeetingsCount" class="text-xl md:text-2xl font-extrabold text-esdmNavy">0 Rapat</p>
-                        <p class="text-[10px] text-gray-400 mt-1">Tidak termasuk yang kedaluwarsa/batal</p>
+                        <p class="text-[10px] text-gray-400 mt-1">Tidak termasuk yang kedaluwarsa/batal/selesai</p>
                     </div>
                     <div class="bg-slate-50 rounded-xl p-4 border border-gray-100">
                         <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Ruangan Terfavorit</p>
@@ -623,10 +623,17 @@
             initDashboard();
             setupRealtimeListeners();
 
-            setInterval(() => {
+            setInterval(async () => {
+                await fetchDatabaseData();
                 renderContent(currentActiveFloor);
-            }, 30000);
+                renderAnalytics(localStorage.getItem('userRole') || 'internal');
+            }, 15000);
         });
+
+        function isInactiveBookingStatus(statusRaw) {
+            const st = String(statusRaw || '').trim().toLowerCase();
+            return st === 'dibatalkan' || st === 'kedaluwarsa' || st === 'selesai';
+        }
 
         async function fetchDatabaseData() {
             try {
@@ -653,10 +660,15 @@
                 const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
                 allReservationsCache = (resData || []).filter(r => {
+                    if (isInactiveBookingStatus(r.status)) return false;
+
                     const statusLower = (r.status || '').toLowerCase();
                     if (statusLower.includes('menunggu') || statusLower === 'lock') {
                         if (r.tanggal_rapat < todayStr) return false;
                         if (r.tanggal_rapat === todayStr && timeToMinutes(r.jam_mulai) <= nowMinutes) return false;
+                    }
+                    if (r.tanggal_rapat === todayStr && r.jam_selesai && timeToMinutes(r.jam_selesai) <= nowMinutes) {
+                        return false;
                     }
                     return true;
                 });
@@ -665,31 +677,27 @@
             }
         }
 
-        function setupRealtimeListeners() {
-            if (typeof db === 'undefined' || typeof db.channel !== 'function') return;
+        async function refreshFromRealtimeSync() {
             const role = localStorage.getItem('userRole') || 'internal';
-            db.channel('beranda-realtime')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, async () => {
-                    await fetchDatabaseData();
-                    renderContent(currentActiveFloor);
-                    renderAnalytics(role);
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'fasilitas' }, async () => {
-                    await fetchDatabaseData();
-                    renderContent(currentActiveFloor);
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, async () => {
-                    await fetchDatabaseData();
-                    renderContent(currentActiveFloor);
-                    renderAnalytics(role);
-                })
-                .subscribe();
+            await fetchDatabaseData();
+            renderContent(currentActiveFloor);
+            renderAnalytics(role);
+        }
 
-            window.addEventListener('storage', async (e) => {
+        function setupRealtimeListeners() {
+            if (typeof db !== 'undefined' && typeof db.channel === 'function') {
+                db.channel('beranda-realtime')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'ruang' }, refreshFromRealtimeSync)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'fasilitas' }, refreshFromRealtimeSync)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'reservasi' }, refreshFromRealtimeSync)
+                    .subscribe();
+            }
+
+            window.addEventListener('smart-meeting-sync', refreshFromRealtimeSync);
+
+            window.addEventListener('storage', (e) => {
                 if (e.key === 'smartMeetingRealtimeSync' || e.key === 'smartMeetingRoomPhotos') {
-                    await fetchDatabaseData();
-                    renderContent(currentActiveFloor);
-                    renderAnalytics(role);
+                    refreshFromRealtimeSync();
                 }
             });
         }
@@ -697,7 +705,7 @@
         function getSlotStatusForRoomOnDate(roomId, targetDate, slotStr) {
             const slotMin = timeToMinutes(slotStr);
             const roomBookings = allReservationsCache.filter(
-                r => String(r.id_ruang) === String(roomId) && r.tanggal_rapat === targetDate
+                r => String(r.id_ruang) === String(roomId) && r.tanggal_rapat === targetDate && !isInactiveBookingStatus(r.status)
             );
 
             for (const booking of roomBookings) {
