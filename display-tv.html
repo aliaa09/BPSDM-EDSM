@@ -88,7 +88,7 @@
         }
 
         .slot-cell {
-            min-height: clamp(32px, 4vh, 46px);
+            height: clamp(32px, 4vh, 46px);
             padding: clamp(2px, 0.3vw, 5px);
             vertical-align: top;
             border: 1px solid #E2E8F0;
@@ -103,27 +103,27 @@
 
         .meeting-card {
             border-radius: 0.6rem;
-            padding: clamp(0.3rem, 0.55vw, 0.6rem) clamp(0.35rem, 0.65vw, 0.72rem);
-            line-height: 1.22;
+            padding: clamp(0.35rem, 0.6vw, 0.65rem) clamp(0.4rem, 0.7vw, 0.75rem);
+            line-height: 1.25;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
         }
 
         .meeting-card-title {
-            font-size: clamp(0.62rem, 0.85vw, 0.9rem);
+            font-size: clamp(0.64rem, 0.88vw, 0.92rem);
             font-weight: 800;
             color: #1A365D;
             overflow-wrap: anywhere;
         }
 
         .meeting-card-meta {
-            font-size: clamp(0.56rem, 0.74vw, 0.78rem);
+            font-size: clamp(0.58rem, 0.76vw, 0.8rem);
             color: #475569;
-            margin-top: 0.15rem;
+            margin-top: 0.2rem;
             overflow-wrap: anywhere;
         }
 
         .meeting-card-time {
-            font-size: clamp(0.56rem, 0.74vw, 0.78rem);
+            font-size: clamp(0.58rem, 0.76vw, 0.8rem);
             font-weight: 700;
             color: #1E293B;
             white-space: nowrap;
@@ -472,27 +472,42 @@
                 return !['dibatalkan', 'ditolak', 'kedaluwarsa'].includes(st);
             });
 
-            tbody.innerHTML = TIME_SLOTS.map(([slotStart, slotEnd]) => {
+            // Catat sel (rowIndex, roomIndex) yang sudah tertutup rowspan dari slot awal
+            const coveredCells = new Set();
+
+            tbody.innerHTML = TIME_SLOTS.map(([slotStart, slotEnd], rowIdx) => {
                 const slotStartM = toMinutes(slotStart);
                 const slotEndM = toMinutes(slotEnd);
                 const isCurrentRow = nowMins >= slotStartM && nowMins < slotEndM;
 
-                const rowCells = visibleRooms.map(room => {
+                const rowCells = visibleRooms.map((room, colIdx) => {
+                    const cellKey = `${rowIdx}-${colIdx}`;
+                    if (coveredCells.has(cellKey)) {
+                        return '';
+                    }
+
                     const matched = validBookings.find(item => {
                         if (String(item.id_ruang) !== String(room.id_ruang)) return false;
                         const bStart = toMinutes(item.jam_mulai);
                         const bEnd = toMinutes(item.jam_selesai);
                         if (bStart < 0 || bEnd < 0) return false;
-                        return bStart <= slotStartM && slotEndM <= bEnd;
+                        return bStart >= slotStartM && bStart < slotEndM;
                     });
 
                     if (!matched) {
                         return `<td class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}"></td>`;
                     }
 
-                    const isFirstSlotOfMeeting = toMinutes(matched.jam_mulai) >= slotStartM && toMinutes(matched.jam_mulai) < slotEndM;
-                    if (!isFirstSlotOfMeeting) {
-                        return `<td class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}"></td>`;
+                    const bStart = toMinutes(matched.jam_mulai);
+                    const bEnd = toMinutes(matched.jam_selesai);
+                    const durationMins = Math.max(30, bEnd > bStart ? bEnd - bStart : 30);
+                    const spanCount = Math.min(
+                        TIME_SLOTS.length - rowIdx,
+                        Math.max(1, Math.ceil(durationMins / 30))
+                    );
+
+                    for (let offset = 1; offset < spanCount; offset++) {
+                        coveredCells.add(`${rowIdx + offset}-${colIdx}`);
                     }
 
                     const agendaTitle = matched.agenda_rapat || matched.agenda || 'Agenda Rapat';
@@ -505,8 +520,8 @@
                     const badge = getMeetingBadge(matched);
 
                     return `
-                        <td class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}">
-                            <div class="meeting-card ${badge.cardCls}">
+                        <td rowspan="${spanCount}" class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}">
+                            <div class="meeting-card ${badge.cardCls} h-full flex flex-col justify-between">
                                 <div class="flex items-start justify-between gap-1.5">
                                     <p class="meeting-card-title">${agendaTitle}</p>
                                     <span class="status-pill ${badge.cls}">${badge.label}</span>

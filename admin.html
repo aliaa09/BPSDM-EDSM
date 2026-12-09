@@ -262,7 +262,7 @@
             </div>
 
             <!-- RINGKASAN STATISTIK -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
                     <p class="text-[10px] font-bold uppercase text-gray-400">Menunggu ACC</p>
                     <p id="statPendingAcc" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
@@ -271,17 +271,12 @@
                 <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
                     <p class="text-[10px] font-bold uppercase text-gray-400">Reservasi Hari Ini</p>
                     <p id="statTodayMeetings" class="text-2xl font-extrabold text-esdmNavy mt-1">0</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">Jadwal aktif hari ini</p>
+                    <p class="text-[10px] text-gray-400 mt-0.5">Seluruh reservasi hari ini</p>
                 </div>
                 <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
                     <p class="text-[10px] font-bold uppercase text-gray-400">Total Akun Admin</p>
                     <p id="statTotalAdmins" class="text-2xl font-extrabold text-esdmBlue mt-1">0</p>
                     <p class="text-[10px] text-gray-400 mt-0.5">Dinamis tanpa batas kuota</p>
-                </div>
-                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-                    <p class="text-[10px] font-bold uppercase text-gray-400">Arsip / Sampah</p>
-                    <p id="statTrashCount" class="text-2xl font-extrabold text-slate-600 mt-1">0</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">Selesai, batal & kedaluwarsa</p>
                 </div>
             </div>
 
@@ -298,9 +293,6 @@
                 </button>
                 <button type="button" id="tabBtn-monitor" onclick="switchAdminTab('monitor')" class="px-4 py-2.5 rounded-xl text-gray-600 hover:bg-slate-100 cursor-pointer">
                     <i class="fa-solid fa-tv mr-1.5"></i> Kontrol Monitor
-                </button>
-                <button type="button" id="tabBtn-trash" onclick="switchAdminTab('trash')" class="px-4 py-2.5 rounded-xl text-gray-600 hover:bg-slate-100 cursor-pointer">
-                    <i class="fa-solid fa-trash-can mr-1.5"></i> Sampah / Arsip
                 </button>
             </div>
 
@@ -365,9 +357,12 @@
                 </div>
             </section>
 
-            <!-- TAB 2: RESERVASI HARI INI -->
+            <!-- TAB 2: RESERVASI HARI INI (MENCAKUP SEMUA RESERVASI HARI INI & STATUS) -->
             <section id="panel-today" class="hidden bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                <h3 class="text-sm font-extrabold text-esdmNavy mb-4">Jadwal & Reservasi Aktif Hari Ini</h3>
+                <div class="mb-4">
+                    <h3 class="text-sm font-extrabold text-esdmNavy">Semua Reservasi Hari Ini</h3>
+                    <p class="text-[11px] text-gray-500">Mencakup seluruh pengajuan dan jadwal reservasi hari ini beserta status terkininya.</p>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-50 text-gray-500 uppercase text-[10px]">
@@ -376,7 +371,6 @@
                                 <th class="py-3 px-4">Agenda / Pemohon</th>
                                 <th class="py-3 px-4">Waktu</th>
                                 <th class="py-3 px-4">Status</th>
-                                <th class="py-3 px-4">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="todayReservationsBody" class="divide-y divide-gray-100"></tbody>
@@ -444,12 +438,6 @@
 
                     <div id="monitorDynamicRoomsContainer" class="space-y-6"></div>
                 </div>
-            </section>
-
-            <!-- TAB 5: SAMPAH / ARSIP -->
-            <section id="panel-trash" class="hidden bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                <h3 class="text-sm font-extrabold text-esdmNavy mb-4">Arsip Reservasi (Selesai, Dibatalkan, Kedaluwarsa)</h3>
-                <div id="trashReservationsList" class="space-y-2.5 text-xs"></div>
             </section>
 
         </main>
@@ -1158,10 +1146,11 @@
         }
 
         function switchAdminTab(tabName) {
-            const tabs = ['acc', 'today', 'rooms', 'monitor', 'trash'];
+            const tabs = ['acc', 'today', 'rooms', 'monitor'];
             tabs.forEach(t => {
                 document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tabName);
                 const btn = document.getElementById(`tabBtn-${t}`);
+                if (!btn) return;
                 if (t === tabName) {
                     btn.className = 'px-4 py-2.5 rounded-xl bg-esdmNavy text-white cursor-pointer';
                 } else {
@@ -1460,6 +1449,28 @@
             return s.includes('menunggu') && s.includes('batal');
         }
 
+        function getStatusBadgeStyle(statusRaw) {
+            const st = String(statusRaw || 'Menunggu ACC').trim();
+            const lower = st.toLowerCase();
+
+            if (lower.includes('menunggu') && lower.includes('batal')) {
+                return { label: st, cls: 'bg-orange-100 text-orange-800' };
+            }
+            if (lower.includes('menunggu') || lower === 'lock') {
+                return { label: st, cls: 'bg-amber-100 text-amber-800' };
+            }
+            if (lower.includes('setuju') || lower === 'aktif' || lower === 'terkonfirmasi') {
+                return { label: st, cls: 'bg-emerald-100 text-emerald-700' };
+            }
+            if (lower === 'selesai') {
+                return { label: 'Selesai', cls: 'bg-slate-200 text-slate-700' };
+            }
+            if (lower === 'dibatalkan' || lower === 'ditolak' || lower === 'kedaluwarsa') {
+                return { label: st, cls: 'bg-red-100 text-red-700' };
+            }
+            return { label: st, cls: 'bg-blue-100 text-blue-700' };
+        }
+
         function renderStatsAndLists() {
             const todayStr = getTodayStr();
 
@@ -1471,29 +1482,20 @@
                 return st.includes('menunggu') || st === 'lock';
             });
 
-            const todayRes = allReservations.filter(r => {
-                const st = String(r.status || '').toLowerCase().trim();
-                return r.tanggal_rapat === todayStr && !['dibatalkan', 'ditolak', 'kedaluwarsa', 'selesai'].includes(st);
-            });
-
-            const trashRes = allReservations.filter(r => {
-                const st = String(r.status || '').toLowerCase().trim();
-                return ['dibatalkan', 'ditolak', 'kedaluwarsa', 'selesai'].includes(st);
-            });
+            // Mencakup seluruh reservasi hari ini tanpa memisahkan ke sampah/arsip
+            const todayRes = allReservations.filter(r => r.tanggal_rapat === todayStr);
 
             const adminCount = allUsers.filter(u => isAdminRole(u.role)).length;
 
             document.getElementById('statPendingAcc').innerText = pendingRes.length;
             document.getElementById('statTodayMeetings').innerText = todayRes.length;
             document.getElementById('statTotalAdmins').innerText = adminCount;
-            document.getElementById('statTrashCount').innerText = trashRes.length;
 
             renderPendingReservations(pendingRes);
             renderTodayReservations(todayRes);
             renderRoomsManager();
             renderDisplayDesignCards();
             renderDynamicMonitorRooms();
-            renderTrashList(trashRes);
         }
 
         function renderPendingReservations(list) {
@@ -1563,23 +1565,19 @@
         function renderTodayReservations(list) {
             const tbody = document.getElementById('todayReservationsBody');
             if (!list.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-400">Belum ada reservasi aktif hari ini.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-gray-400">Belum ada reservasi hari ini.</td></tr>';
                 return;
             }
             tbody.innerHTML = list.map(r => {
                 const agenda = getAgendaText(r);
                 const pemohon = getRequesterText(r);
+                const badge = getStatusBadgeStyle(r.status);
                 return `
                     <tr>
                         <td class="py-3 px-4 font-bold text-esdmNavy">Ruang ${r.id_ruang}</td>
                         <td class="py-3 px-4"><span class="font-semibold text-esdmDark">${agenda}</span><br><span class="text-[11px] text-gray-500">${pemohon}</span></td>
-                        <td class="py-3 px-4">${r.jam_mulai} - ${r.jam_selesai}</td>
-                        <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">${r.status}</span></td>
-                        <td class="py-3 px-4">
-                            <button type="button" onclick="updateReservationStatus('${r.id_reservasi || r.id}', 'Selesai')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-esdmNavy hover:text-white font-semibold cursor-pointer">
-                                Tandai Selesai
-                            </button>
-                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">${r.jam_mulai} - ${r.jam_selesai}</td>
+                        <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full ${badge.cls} font-bold text-[10px] whitespace-nowrap">${badge.label}</span></td>
                     </tr>
                 `;
             }).join('');
@@ -2085,30 +2083,6 @@
             } catch (err) {
                 showAdminAlert('Gagal menambah akun: ' + err.message, 'error');
             }
-        }
-
-        function renderTrashList(list) {
-            const container = document.getElementById('trashReservationsList');
-            if (!list.length) {
-                container.innerHTML = '<p class="text-gray-400 py-4 text-center">Arsip kosong.</p>';
-                return;
-            }
-            container.innerHTML = list.map(r => {
-                const idVal = r.id_reservasi || r.id;
-                const stLower = String(r.status || '').toLowerCase();
-                const canRestore = stLower === 'dibatalkan' || stLower === 'ditolak';
-                return `
-                    <div class="p-3.5 rounded-xl border border-gray-100 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <span class="font-bold text-esdmNavy">Ruang ${r.id_ruang}</span> — ${getAgendaText(r)} <span class="text-gray-500">(${getRequesterText(r)} • ${r.tanggal_rapat})</span>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">${r.status}</span>
-                            ${canRestore ? `<button type="button" onclick="updateReservationStatus('${idVal}', 'Menunggu ACC')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-esdmNavy text-esdmNavy hover:text-white border border-gray-200 font-semibold text-[10px] cursor-pointer">Pulihkan ke Antrean</button>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
 
         function handleLogout() {
