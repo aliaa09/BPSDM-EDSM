@@ -255,7 +255,7 @@
                             SEKRETARIAT JENDERAL DEWAN ENERGI NASIONAL • BPSDM ESDM
                         </span>
                         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> AUTO-SYNC
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> REALTIME INSTAN
                         </span>
                     </div>
                     <h1 class="tv-title font-extrabold text-esdmNavy truncate">Jadwal Agenda Kegiatan Rapat</h1>
@@ -337,6 +337,11 @@
         let reservationsList = [];
         let userUnitMapCache = {};
         let activeFloorTab = 'semua-ruangan';
+        let isReloadingSchedule = false;
+        let hasPendingReload = false;
+        let lastRenderedDateIso = '';
+        let lastRenderedMinuteOfDay = -1;
+        let tvBroadcastChannel = null;
 
         function resolveInitialFloorTabFromUrl() {
             const params = new URLSearchParams(window.location.search);
@@ -446,11 +451,13 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
-        function updateClockAndDate() {
+        function tickClockAndRealtimeState() {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, '0');
             const mm = String(now.getMinutes()).padStart(2, '0');
             const ss = String(now.getSeconds()).padStart(2, '0');
+            const minuteOfDay = now.getHours() * 60 + now.getMinutes();
+            const todayIso = getTodayIso();
 
             const clockEl = document.getElementById('tvClockText');
             const dateEl = document.getElementById('tvDateText');
@@ -470,6 +477,16 @@
                         : 'Lantai 4 & 5';
                 dateEl.textContent = `${fullDate} · ${floorLabel}`;
             }
+
+            if (lastRenderedDateIso && todayIso !== lastRenderedDateIso) {
+                loadTvScheduleData();
+                return;
+            }
+
+            if (minuteOfDay !== lastRenderedMinuteOfDay) {
+                lastRenderedMinuteOfDay = minuteOfDay;
+                renderScheduleMatrix();
+            }
         }
 
         function setActiveFloorTab(tabId) {
@@ -486,7 +503,7 @@
             if (btn5) btn5.className = tabId === 'lantai-5' ? activeCls : inactiveCls;
             if (btnAll) btnAll.className = tabId === 'semua-ruangan' ? activeCls : inactiveCls;
 
-            updateClockAndDate();
+            tickClockAndRealtimeState();
             renderScheduleMatrix();
         }
 
@@ -515,6 +532,35 @@
             const parts = String(hhmm || '').split(':').map(Number);
             if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return -1;
             return parts[0] * 60 + parts[1];
+        }
+
+        function isApprovedStatus(item) {
+            const st = String(item.status || '').toLowerCase().trim();
+            return ['disetujui', 'approved', 'diterima', 'terkonfirmasi'].includes(st);
+        }
+
+        function isHiddenOrExpiredStatus(item) {
+            const st = String(item.status || '').toLowerCase().trim();
+            return ['dibatalkan', 'ditolak', 'kedaluwarsa', 'terlewat', 'expired'].includes(st);
+        }
+
+        function parseTimestampSafe(item) {
+            const raw = item.approved_at || item.diacc_at || item.updated_at || item.created_at || item.tanggal_dibuat || '';
+            const ts = Date.parse(raw);
+            return Number.isNaN(ts) ? Number.MAX_SAFE_INTEGER : ts;
+        }
+
+        function pickWinningBookingForSlot(candidates) {
+            if (!candidates || !candidates.length) return null;
+
+            const approvedList = candidates.filter(isApprovedStatus);
+            const pool = approvedList.length > 0 ? approvedList : candidates;
+
+            return [...pool].sort((a, b) => {
+                const tsDiff = parseTimestampSafe(a) - parseTimestampSafe(b);
+                if (tsDiff !== 0) return tsDiff;
+                return String(a.id || a.id_reservasi || '').localeCompare(String(b.id || b.id_reservasi || ''));
+            })[0];
         }
 
         function getMeetingBadge(item) {
@@ -581,10 +627,7 @@
             const now = new Date();
             const nowMins = now.getHours() * 60 + now.getMinutes();
 
-            const validBookings = reservationsList.filter(item => {
-                const st = String(item.status || '').toLowerCase().trim();
-                return !['dibatalkan', 'ditolak', 'kedaluwarsa'].includes(st);
-            });
+            const validBookings = reservationsList.filter(item => !isHiddenOrExpiredStatus(item));
 
             const coveredCells = new Set();
             const htmlParts = [];
@@ -609,14 +652,15 @@
                         return;
                     }
 
-                    const matched = validBookings.find(item => {
+                    const overlappingInSlot = validBookings.filter(item => {
                         if (String(item.id_ruang) !== String(room.id_ruang)) return false;
                         const bStart = toMinutes(item.jam_mulai);
                         const bEnd = toMinutes(item.jam_selesai);
                         if (bStart < 0 || bEnd < 0) return false;
-                        return bStart >= slotStartM && bStart < slotEndM;
+                        return bStart < slotEndM && bEnd > slotStartM;
                     });
 
+                    const matched = pickWinningBookingForSlot(overlappingInSlot);
                     if (!matched) {
                         htmlParts.push(`
                             <div class="matrix-empty-cell ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: ${gridColNum}; grid-row: ${gridRowNum};"></div>
@@ -624,7 +668,18 @@
                         return;
                     }
 
-                    const bStart = toMinutes(matched.jam_mulai);
+                    const mStart = toMinutes(matched.jam_mulai);
+                    const startsInThisSlot = mStart >= slotStartM && mStart < slotEndM;
+                    const startsBeforeGridAndFirstRow = mStart < toMinutes(TIME_SLOTS[0][0]) && rowIdx === 0;
+
+                    if (!startsInThisSlot && !startsBeforeGridAndFirstRow) {
+                        htmlParts.push(`
+                            <div class="matrix-empty-cell ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: ${gridColNum}; grid-row: ${gridRowNum};"></div>
+                        `);
+                        return;
+                    }
+
+                    const bStart = mStart;
                     const bEnd = toMinutes(matched.jam_selesai);
                     const durationMins = Math.max(30, bEnd > bStart ? bEnd - bStart : 30);
                     const spanCount = Math.min(
@@ -680,7 +735,14 @@
         }
 
         async function loadTvScheduleData() {
+            if (isReloadingSchedule) {
+                hasPendingReload = true;
+                return;
+            }
+
+            isReloadingSchedule = true;
             const todayIso = getTodayIso();
+            lastRenderedDateIso = todayIso;
 
             try {
                 await fetchUserUnitsMap();
@@ -700,12 +762,26 @@
                 }
             } catch (err) {
                 console.warn('Gagal memuat data jadwal TV:', err);
+            } finally {
+                isReloadingSchedule = false;
+                renderScheduleMatrix();
+                if (hasPendingReload) {
+                    hasPendingReload = false;
+                    loadTvScheduleData();
+                }
             }
-
-            renderScheduleMatrix();
         }
 
         function subscribeTvRealtime() {
+            if (typeof BroadcastChannel !== 'undefined') {
+                try {
+                    tvBroadcastChannel = new BroadcastChannel('smart-meeting-tv-sync');
+                    tvBroadcastChannel.onmessage = () => {
+                        loadTvScheduleData();
+                    };
+                } catch (_) {}
+            }
+
             if (typeof db === 'undefined' || typeof db.channel !== 'function') return;
             try {
                 db.channel('display-tv-realtime')
@@ -718,13 +794,23 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             setActiveFloorTab(resolveInitialFloorTabFromUrl());
-            updateClockAndDate();
-            setInterval(updateClockAndDate, 1000);
+            tickClockAndRealtimeState();
+            setInterval(tickClockAndRealtimeState, 1000);
 
             await loadTvScheduleData();
             subscribeTvRealtime();
 
             setInterval(loadTvScheduleData, 15000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    loadTvScheduleData();
+                }
+            });
+
+            window.addEventListener('focus', () => {
+                loadTvScheduleData();
+            });
 
             window.addEventListener('storage', (e) => {
                 if (e.key === 'smartMeetingRealtimeSync' || e.key === 'profileUnit') {
