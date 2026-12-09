@@ -76,6 +76,12 @@
                     <p class="text-xs text-gray-500 mt-1">Gunakan email resmi ESDM dan kata sandi yang terdaftar.</p>
                 </div>
 
+                <!-- PESAN ERROR LOGIN -->
+                <div id="loginAlertBox" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-start gap-2">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
+                    <span id="loginAlertText">Email kedinasan atau kata sandi tidak sesuai. Silakan periksa kembali atau hubungi Admin.</span>
+                </div>
+
                 <form id="esdmLoginForm" onsubmit="handleManualLogin(event)" autocomplete="off" class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Email Kedinasan</label>
@@ -90,7 +96,7 @@
                     <div>
                         <div class="flex justify-between items-center mb-1">
                             <label class="text-xs font-semibold text-gray-700">Kata Sandi</label>
-                            <a href="#" onclick="alert('Silakan hubungi Administrator untuk reset kata sandi akun kedinasan Anda.')" class="text-[11px] text-esdmNavy font-medium hover:underline">Lupa kata sandi?</a>
+                            <a href="#" onclick="handleForgotPasswordClick(event)" class="text-[11px] text-esdmNavy font-medium hover:underline">Lupa kata sandi?</a>
                         </div>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 text-xs">
@@ -103,14 +109,18 @@
                         </div>
                     </div>
 
-                    <button type="submit" id="btnLoginSubmit" class="w-full bg-esdmNavy hover:bg-blue-900 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-md">
+                    <button type="submit" id="btnLoginSubmit" class="w-full bg-esdmNavy hover:bg-blue-900 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer">
                         Masuk Ke Sistem <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </button>
                 </form>
 
-                <!-- INFORMASI PENDAFTARAN AKUN OLEH ADMINISTRATOR -->
+                <!-- INFORMASI PENDAFTARAN AKUN OLEH ADMIN -->
                 <div class="text-center text-xs text-gray-500 border-t border-gray-100 pt-4 mt-6">
-                    Belum memiliki akun kedinasan? Silakan hubungi <span class="font-bold text-esdmNavy">Administrator</span> untuk pendaftaran akun.
+                    Belum memiliki akun kedinasan? Silakan hubungi
+                    <a id="hubungiAdminWaLink" href="https://wa.me/6281211119706" target="_blank" rel="noopener noreferrer" class="font-bold text-esdmNavy hover:underline">
+                        Admin
+                    </a>
+                    untuk pendaftaran akun.
                 </div>
             </div>
 
@@ -124,6 +134,102 @@
     </div>
 
     <script>
+        const DEFAULT_ADMIN_WA = '6281211119706';
+
+        function normalizeWaDigits(rawPhone) {
+            let digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            return digits;
+        }
+
+        function resolveAdminPicWaDigits() {
+            const candidates = [
+                localStorage.getItem('adminPicWa'),
+                localStorage.getItem('adminWaNumber'),
+                localStorage.getItem('picWaNumber'),
+                localStorage.getItem('profilePhone')
+            ];
+
+            for (const c of candidates) {
+                const digits = normalizeWaDigits(c);
+                if (digits) return digits;
+            }
+            return DEFAULT_ADMIN_WA;
+        }
+
+        function applyAdminWaLink(waDigits) {
+            const cleanDigits = normalizeWaDigits(waDigits) || DEFAULT_ADMIN_WA;
+            const linkEl = document.getElementById('hubungiAdminWaLink');
+            if (!linkEl) return;
+
+            const text = encodeURIComponent('Halo Admin Smart Meeting BPSDM ESDM, saya ingin mengajukan bantuan terkait akun kedinasan.');
+            linkEl.href = `https://wa.me/${cleanDigits}?text=${text}`;
+            linkEl.title = `Hubungi Admin via WhatsApp (+${cleanDigits})`;
+        }
+
+        async function syncAdminContactFromSupabase() {
+            applyAdminWaLink(resolveAdminPicWaDigits());
+
+            try {
+                if (typeof db === 'undefined' || !db) return;
+
+                const { data, error } = await db
+                    .from('pengguna')
+                    .select('nama_lengkap, nama, role, no_wa, no_telepon, dibuat_pada')
+                    .order('dibuat_pada', { ascending: true });
+
+                if (error || !Array.isArray(data) || !data.length) return;
+
+                const preferredWa = normalizeWaDigits(localStorage.getItem('adminPicWa'));
+                let targetAdmin = null;
+
+                if (preferredWa) {
+                    targetAdmin = data.find(u =>
+                        normalizeWaDigits(u.no_wa || u.no_telepon) === preferredWa
+                    );
+                }
+
+                if (!targetAdmin) {
+                    targetAdmin = data.find(u => {
+                        const r = String(u.role || '').toLowerCase();
+                        return (r.includes('admin') || r.includes('pic')) &&
+                            Boolean(normalizeWaDigits(u.no_wa || u.no_telepon));
+                    });
+                }
+
+                if (!targetAdmin) {
+                    targetAdmin = data.find(u => Boolean(normalizeWaDigits(u.no_wa || u.no_telepon)));
+                }
+
+                const resolvedDigits = normalizeWaDigits(targetAdmin?.no_wa || targetAdmin?.no_telepon);
+                if (resolvedDigits) {
+                    localStorage.setItem('adminPicWa', resolvedDigits);
+                    applyAdminWaLink(resolvedDigits);
+                }
+            } catch (_) {}
+        }
+
+        function showLoginError(message) {
+            const box = document.getElementById('loginAlertBox');
+            const text = document.getElementById('loginAlertText');
+            if (!box || !text) return;
+            text.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function hideLoginError() {
+            const box = document.getElementById('loginAlertBox');
+            if (box) box.classList.add('hidden');
+        }
+
+        function handleForgotPasswordClick(event) {
+            event.preventDefault();
+            const waDigits = resolveAdminPicWaDigits();
+            const msg = `Silakan hubungi Admin (+${waDigits}) untuk reset kata sandi akun kedinasan Anda.`;
+            showLoginError(msg);
+        }
+
         function clearAutofillInputs() {
             const emailEl = document.getElementById('loginEmail');
             const pwdEl = document.getElementById('loginPwd');
@@ -137,10 +243,26 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', clearAutofillInputs);
+        window.addEventListener('DOMContentLoaded', () => {
+            clearAutofillInputs();
+            syncAdminContactFromSupabase();
+
+            const emailEl = document.getElementById('loginEmail');
+            const pwdEl = document.getElementById('loginPwd');
+            if (emailEl) emailEl.addEventListener('input', hideLoginError);
+            if (pwdEl) pwdEl.addEventListener('input', hideLoginError);
+        });
+
         window.addEventListener('pageshow', () => {
             clearAutofillInputs();
+            syncAdminContactFromSupabase();
             setTimeout(clearAutofillInputs, 100);
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'adminPicWa' || e.key === 'smartMeetingRealtimeSync') {
+                syncAdminContactFromSupabase();
+            }
         });
 
         function togglePassword(inputId, eyeId) {
@@ -169,11 +291,19 @@
             const displayName = userRecord.nama || userRecord.nama_lengkap || 'Pengguna';
             const displayAvatar = userRecord.avatar || userRecord.foto_profil || '';
             const normalizedRole = normalizeUserRole(userRecord.role);
+            const phoneVal = (userRecord.no_wa || userRecord.no_telepon || '').trim();
 
             localStorage.setItem('profileName', displayName);
             localStorage.setItem('profileEmail', userRecord.email);
             localStorage.setItem('userRole', normalizedRole);
             localStorage.setItem('profileUnit', userRecord.unit_kerja || '');
+            if (phoneVal) {
+                localStorage.setItem('profilePhone', phoneVal);
+                if (normalizedRole === 'administrator') {
+                    const digits = normalizeWaDigits(phoneVal);
+                    if (digits) localStorage.setItem('adminPicWa', digits);
+                }
+            }
             if (userRecord.jabatan) {
                 localStorage.setItem('profileJabatan', userRecord.jabatan);
             }
@@ -190,6 +320,8 @@
         // LOGIN TUNGGAL VIA EMAIL RESMI ESDM & KATA SANDI (VERIFIKASI VIA RPC)
         async function handleManualLogin(event) {
             event.preventDefault();
+            hideLoginError();
+
             const btn = document.getElementById('btnLoginSubmit');
             const email = document.getElementById('loginEmail').value.trim().toLowerCase();
             const pwd = document.getElementById('loginPwd').value;
@@ -211,14 +343,14 @@
 
                 const user = Array.isArray(data) && data.length > 0 ? data[0] : null;
                 if (!user) {
-                    alert('Email kedinasan atau kata sandi tidak sesuai. Silakan periksa kembali atau hubungi Administrator.');
+                    showLoginError('Email kedinasan atau kata sandi tidak sesuai. Silakan periksa kembali atau hubungi Admin.');
                     return;
                 }
 
                 saveSessionAndRedirect(user);
             } catch (err) {
                 console.error('Detail error login:', err);
-                alert('Gagal login: ' + (err.message || err.details || JSON.stringify(err)));
+                showLoginError('Gagal login: ' + (err.message || err.details || 'Terjadi kendala koneksi.'));
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = 'Masuk Ke Sistem <i class="fa-solid fa-arrow-right text-[10px]"></i>';

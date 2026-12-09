@@ -560,6 +560,7 @@
             const box = document.getElementById('userAlertBox');
             const icon = document.getElementById('userAlertIcon');
             const text = document.getElementById('userAlertText');
+            if (!box || !icon || !text) return;
             box.className = type === 'error'
                 ? 'p-4 rounded-2xl text-xs font-semibold flex items-center gap-3 bg-red-50 text-red-700 border border-red-200'
                 : 'p-4 rounded-2xl text-xs font-semibold flex items-center gap-3 bg-emerald-50 text-emerald-800 border border-emerald-200';
@@ -629,20 +630,25 @@
             }
         }
 
-        function syncPrimaryPicAfterChange(targetUser, newRole, newPhone) {
-            if (!targetUser) return;
-            const activeWa = normalizeWaDigits(localStorage.getItem('primaryPicWa') || '');
-            const userWa = normalizeWaDigits(getUserPhoneValue(targetUser));
+        function syncPrimaryPicAfterChange(targetUser, newName, newRole, newPhone) {
+            const activeWa = normalizeWaDigits(localStorage.getItem('primaryPicWa') || localStorage.getItem('adminPicWa') || '');
+            const userWa = normalizeWaDigits(targetUser ? getUserPhoneValue(targetUser) : '');
             const updatedWa = normalizeWaDigits(newPhone || '');
 
-            if (activeWa && userWa && activeWa === userWa) {
-                if (newRole !== 'administrator') {
-                    localStorage.removeItem('primaryPicWa');
-                    localStorage.removeItem('primaryPicName');
-                } else if (updatedWa) {
+            if (newRole === 'administrator' && updatedWa) {
+                if (!activeWa || (targetUser && activeWa === userWa)) {
+                    localStorage.setItem('primaryPicName', newName || '');
                     localStorage.setItem('primaryPicWa', updatedWa);
-                } else {
+                    localStorage.setItem('adminPicWa', updatedWa);
+                }
+                return;
+            }
+
+            if (activeWa && userWa && activeWa === userWa) {
+                if (newRole !== 'administrator' || !updatedWa) {
                     localStorage.removeItem('primaryPicWa');
+                    localStorage.removeItem('adminPicWa');
+                    localStorage.removeItem('primaryPicName');
                 }
             }
         }
@@ -732,6 +738,15 @@
             renderPasswordApprovalBox();
             updateUserStats();
             applyUserFilters();
+        }
+
+        function subscribeRealtimeUsers() {
+            if (typeof db === 'undefined' || !db || typeof db.channel !== 'function') return;
+            try {
+                db.channel('pengguna-realtime-sync')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'pengguna' }, () => loadUsersData())
+                    .subscribe();
+            } catch (_) {}
         }
 
         function updateUserStats() {
@@ -898,13 +913,7 @@
             );
 
             saveUserPhoneLocal(email, phone || '');
-            syncPrimaryPicAfterChange(existingUser, role, phone || '');
-
-            const waDigits = normalizeWaDigits(phone);
-            if (waDigits && role === 'administrator' && !existingUser) {
-                localStorage.setItem('primaryPicName', nama);
-                localStorage.setItem('primaryPicWa', waDigits);
-            }
+            syncPrimaryPicAfterChange(existingUser, nama, role, phone || '');
 
             const payload = {
                 nama_lengkap: nama,
@@ -976,10 +985,11 @@
                         delete localPhones[emailKey];
                         localStorage.setItem('smartMeetingUserPhones', JSON.stringify(localPhones));
                     }
-                    const activeWa = normalizeWaDigits(localStorage.getItem('primaryPicWa') || '');
+                    const activeWa = normalizeWaDigits(localStorage.getItem('primaryPicWa') || localStorage.getItem('adminPicWa') || '');
                     const userWa = normalizeWaDigits(getUserPhoneValue(targetUser));
                     if (activeWa && userWa && activeWa === userWa) {
                         localStorage.removeItem('primaryPicWa');
+                        localStorage.removeItem('adminPicWa');
                         localStorage.removeItem('primaryPicName');
                     }
                 }
@@ -1017,6 +1027,7 @@
             updateLiveClock();
             setInterval(updateLiveClock, 15000);
             await loadUsersData();
+            subscribeRealtimeUsers();
 
             window.addEventListener('storage', (e) => {
                 if (

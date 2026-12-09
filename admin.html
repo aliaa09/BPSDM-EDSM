@@ -310,7 +310,7 @@
 
             <!-- TAB 1: MENUNGGU ACC -->
             <section id="panel-acc" class="space-y-6">
-                <!-- PENGATURAN PIC / ADMIN YANG MENG-ACC (UNTUK KONTAK PEMOHON DI TIKET) -->
+                <!-- PENGATURAN PIC / ADMIN YANG MENG-ACC (UNTUK KONTAK PEMOHON DI TIKET & LOGIN) -->
                 <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3 text-xs">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
@@ -318,7 +318,7 @@
                                 <i class="fa-solid fa-user-shield text-esdmYellow mr-1.5"></i> PIC / Admin ACC (Nomor WA yang Dihubungi Pemohon)
                             </h3>
                             <p class="text-[11px] text-gray-500">
-                                Pilih akun admin dari daftar (otomatis mengisi nama & nomor WA jika tersedia) atau isi manual dengan nama PIC/Admin. Nomor ini dipakai untuk tombol WA di tiket pemohon.
+                                Pilih akun admin dari daftar (otomatis mengisi nama & nomor WA jika tersedia) atau isi manual dengan nama PIC/Admin. Nomor ini dipakai untuk tombol WA di tiket pemohon & tautan Admin di halaman masuk.
                             </p>
                         </div>
                         <span id="activePicSummary" class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold shrink-0">
@@ -767,10 +767,25 @@
         }
 
         function getApproverPicInfo() {
-            const storedWa = localStorage.getItem('primaryPicWa') || DEFAULT_PRIMARY_WA;
+            const storedWa = localStorage.getItem('primaryPicWa') || localStorage.getItem('adminPicWa') || DEFAULT_PRIMARY_WA;
             const wa = composePhoneDigits('62', storedWa) || DEFAULT_PRIMARY_WA;
             const name = String(localStorage.getItem('primaryPicName') || DEFAULT_APPROVER_NAME).trim();
             return { name, wa };
+        }
+
+        function persistActiveAdminPic(nameVal, composedWa) {
+            const cleanWa = composePhoneDigits('62', composedWa) || DEFAULT_PRIMARY_WA;
+            const cleanName = String(nameVal || '').trim();
+            if (cleanName) {
+                localStorage.setItem('primaryPicName', cleanName);
+            }
+            localStorage.setItem('primaryPicWa', cleanWa);
+            localStorage.setItem('adminPicWa', cleanWa);
+            broadcastRealtimeUpdate('pic-approver', {
+                pic_name: cleanName,
+                pic_wa: cleanWa,
+                adminPicWa: cleanWa
+            });
         }
 
         function getRequesterWaDigits(item) {
@@ -900,6 +915,7 @@
                 const parsed = parseInternationalPhone(composedDigits, '62');
                 countrySel.value = parsed.code;
                 localInp.value = parsed.localNumber;
+                persistActiveAdminPic(chosenName, composedDigits);
             } else {
                 localInp.value = '';
                 localInp.focus();
@@ -924,16 +940,10 @@
             }
 
             clearPicNoWaNotice();
-            localStorage.setItem('primaryPicName', nameVal);
-            localStorage.setItem('primaryPicWa', composedWa);
-
-            broadcastRealtimeUpdate('pic-approver', {
-                pic_name: nameVal,
-                pic_wa: composedWa
-            });
+            persistActiveAdminPic(nameVal, composedWa);
 
             populatePicApproverControls();
-            showAdminAlert(`PIC/Admin ACC diperbarui menjadi "${nameVal}" (${formatDisplayPhone(composedWa)}). Nomor ini akan tampil di sisi pemohon.`);
+            showAdminAlert(`PIC/Admin ACC diperbarui menjadi "${nameVal}" (${formatDisplayPhone(composedWa)}). Nomor ini akan tampil di sisi pemohon & halaman login.`);
         }
 
         function ensurePopupsAtBodyRoot() {
@@ -1326,16 +1336,21 @@
                 allReservations = resvRes.data || [];
                 allUsers = mergeLocalUserPhones(usersRes.data || []);
 
-                if (!localStorage.getItem('primaryPicWa')) {
+                if (!localStorage.getItem('primaryPicWa') && !localStorage.getItem('adminPicWa')) {
                     const adminWithPhone = allUsers.find(u => isAdminRole(u.role) && composePhoneDigits('62', getUserRawPhone(u)));
                     if (adminWithPhone) {
                         const rawAdminPh = getUserRawPhone(adminWithPhone);
                         const normalizedAdminPh = composePhoneDigits('62', rawAdminPh);
                         if (normalizedAdminPh) {
                             localStorage.setItem('primaryPicWa', normalizedAdminPh);
+                            localStorage.setItem('adminPicWa', normalizedAdminPh);
                             localStorage.setItem('primaryPicName', String(adminWithPhone.nama_lengkap || adminWithPhone.nama || '').trim());
                         }
                     }
+                } else {
+                    const syncedWa = composePhoneDigits('62', localStorage.getItem('primaryPicWa') || localStorage.getItem('adminPicWa')) || DEFAULT_PRIMARY_WA;
+                    localStorage.setItem('primaryPicWa', syncedWa);
+                    localStorage.setItem('adminPicWa', syncedWa);
                 }
             } catch (err) {
                 console.error('Gagal memuat data admin:', err);
@@ -1363,6 +1378,7 @@
                     e.key === 'smartMeetingUserPhones' ||
                     e.key === 'pendingPasswordRequests' ||
                     e.key === 'primaryPicWa' ||
+                    e.key === 'adminPicWa' ||
                     e.key === 'primaryPicName'
                 ) {
                     loadAdminData();
@@ -2047,8 +2063,7 @@
                 }
 
                 if (composedDigits && isAdminRole(role)) {
-                    localStorage.setItem('primaryPicName', nama);
-                    localStorage.setItem('primaryPicWa', composedDigits);
+                    persistActiveAdminPic(nama, composedDigits);
                 }
 
                 broadcastRealtimeUpdate('pengguna', { email, role, no_wa: formattedPhone });
