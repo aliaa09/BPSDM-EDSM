@@ -50,10 +50,10 @@
             width: 100%;
             height: 100dvh;
             max-width: 100%;
-            padding: clamp(0.35rem, 0.75vw, 0.85rem);
+            padding: clamp(0.35rem, 0.7vw, 0.75rem);
             display: flex;
             flex-direction: column;
-            gap: clamp(0.3rem, 0.6vw, 0.65rem);
+            gap: clamp(0.3rem, 0.55vw, 0.6rem);
             overflow: hidden;
         }
 
@@ -63,17 +63,17 @@
         }
 
         .tv-title {
-            font-size: clamp(0.88rem, 1.3vw, 1.25rem);
+            font-size: clamp(0.88rem, 1.25vw, 1.2rem);
             line-height: 1.15;
         }
 
         .tv-subtitle {
-            font-size: clamp(0.54rem, 0.7vw, 0.7rem);
+            font-size: clamp(0.52rem, 0.68vw, 0.68rem);
         }
 
         .floor-tab-btn {
-            font-size: clamp(0.64rem, 0.82vw, 0.82rem);
-            padding: clamp(0.28rem, 0.45vw, 0.48rem) clamp(0.45rem, 0.8vw, 0.9rem);
+            font-size: clamp(0.64rem, 0.8vw, 0.8rem);
+            padding: clamp(0.26rem, 0.42vw, 0.45rem) clamp(0.45rem, 0.8vw, 0.9rem);
             flex-shrink: 0;
         }
 
@@ -85,66 +85,104 @@
             overflow: hidden;
         }
 
-        .schedule-grid-wrap {
+        .matrix-head-row {
+            display: grid;
             width: 100%;
-            height: 100%;
+            background-color: #1A365D;
+            color: #FFFFFF;
+            font-weight: 700;
+            height: clamp(28px, 3.5vh, 38px);
+            flex-shrink: 0;
+        }
+
+        .matrix-head-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            padding: 0 0.35rem;
+            font-size: clamp(0.58rem, 0.8vw, 0.85rem);
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .matrix-head-cell.is-time {
+            justify-content: flex-start;
+            font-size: clamp(0.54rem, 0.68vw, 0.74rem);
+            border-left: none;
+        }
+
+        .matrix-body-grid {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-rows: repeat(18, minmax(0, 1fr));
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .matrix-time-cell {
+            display: flex;
+            align-items: center;
+            padding: 0 0.4rem;
+            font-size: clamp(0.54rem, 0.68vw, 0.74rem);
+            font-weight: 600;
+            color: #64748B;
+            background-color: rgba(248, 250, 252, 0.85);
+            border-right: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .matrix-time-cell.is-current-slot {
+            background-color: #FEF9C3;
+            color: #1A365D;
+            font-weight: 700;
+        }
+
+        .matrix-empty-cell {
+            border-right: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+            background-color: #FFFFFF;
+            min-height: 0;
+        }
+
+        .matrix-empty-cell.is-current-slot {
+            background-color: rgba(254, 249, 195, 0.45);
+        }
+
+        .matrix-event-slot {
+            padding: clamp(1.5px, 0.22vw, 3.5px);
+            border-right: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+            background-color: #FFFFFF;
             min-height: 0;
             overflow: hidden;
+            display: flex;
         }
 
-        .schedule-table {
-            width: 100%;
-            height: 100%;
-            max-width: 100%;
-            table-layout: fixed;
-            border-collapse: collapse;
-        }
-
-        .schedule-table thead {
-            height: clamp(28px, 3.6vh, 40px);
-        }
-
-        .schedule-table tbody tr {
-            height: calc((100% - clamp(28px, 3.6vh, 40px)) / 18);
-        }
-
-        .time-col-head,
-        .time-slot-cell {
-            width: clamp(68px, 8.5vw, 118px);
-            font-size: clamp(0.54rem, 0.68vw, 0.74rem);
-            padding: 0 0.35rem;
-        }
-
-        .room-col-head {
-            font-size: clamp(0.58rem, 0.8vw, 0.86rem);
-            padding: 0.2rem 0.35rem;
-        }
-
-        .slot-cell {
-            height: 100%;
-            padding: clamp(1px, 0.18vw, 3px);
-            vertical-align: stretch;
-            border: 1px solid #E2E8F0;
-            background-color: #FFFFFF;
-            overflow: hidden;
-        }
-
-        .slot-cell.is-current-slot {
-            background-color: rgba(254, 249, 195, 0.5);
+        .matrix-event-slot.is-current-slot {
+            background-color: rgba(254, 249, 195, 0.45);
         }
 
         .meeting-card {
             width: 100%;
             height: 100%;
             border-radius: 0.45rem;
-            padding: clamp(0.18rem, 0.35vw, 0.45rem) clamp(0.28rem, 0.5vw, 0.55rem);
+            padding: clamp(0.18rem, 0.35vw, 0.42rem) clamp(0.28rem, 0.48vw, 0.55rem);
             line-height: 1.15;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             overflow: hidden;
         }
 
         .meeting-card-title {
-            font-size: clamp(0.58rem, 0.78vw, 0.84rem);
+            font-size: clamp(0.58rem, 0.76vw, 0.82rem);
             font-weight: 800;
             color: #1A365D;
             overflow: hidden;
@@ -155,7 +193,7 @@
         }
 
         .meeting-card-meta {
-            font-size: clamp(0.52rem, 0.68vw, 0.72rem);
+            font-size: clamp(0.52rem, 0.66vw, 0.72rem);
             color: #475569;
             white-space: nowrap;
             overflow: hidden;
@@ -163,7 +201,7 @@
         }
 
         .meeting-card-time {
-            font-size: clamp(0.52rem, 0.68vw, 0.72rem);
+            font-size: clamp(0.52rem, 0.66vw, 0.72rem);
             font-weight: 700;
             color: #1E293B;
             white-space: nowrap;
@@ -171,7 +209,7 @@
         }
 
         .status-pill {
-            font-size: clamp(0.48rem, 0.6vw, 0.64rem);
+            font-size: clamp(0.48rem, 0.58vw, 0.64rem);
             padding: 0.06rem 0.38rem;
             border-radius: 9999px;
             font-weight: 700;
@@ -237,14 +275,10 @@
             </button>
         </div>
 
-        <!-- TABEL JADWAL DISPLAY (FIT 1 LAYAR TANPA SCROLL) -->
+        <!-- MATRIKS JADWAL DISPLAY (18 BARIS PROPORSIONAL FIT 1 LAYAR) -->
         <section class="schedule-card-shell bg-white rounded-xl border border-gray-200/80 shadow-sm">
-            <div class="schedule-grid-wrap">
-                <table class="schedule-table">
-                    <thead id="tvScheduleHead" class="bg-esdmNavy text-white font-bold"></thead>
-                    <tbody id="tvScheduleBody" class="text-esdmDark"></tbody>
-                </table>
-            </div>
+            <div id="tvScheduleHead" class="matrix-head-row"></div>
+            <div id="tvScheduleBody" class="matrix-body-grid text-esdmDark"></div>
         </section>
 
     </div>
@@ -485,36 +519,42 @@
         }
 
         function renderScheduleMatrix() {
-            const thead = document.getElementById('tvScheduleHead');
-            const tbody = document.getElementById('tvScheduleBody');
+            const headEl = document.getElementById('tvScheduleHead');
+            const bodyEl = document.getElementById('tvScheduleBody');
             const visibleRooms = getFilteredRooms();
 
             if (!visibleRooms.length) {
-                thead.innerHTML = '<tr><th class="time-col-head text-left">Waktu</th><th class="room-col-head">Ruangan</th></tr>';
-                tbody.innerHTML = '<tr><td colspan="2" class="text-center text-gray-400 text-sm">Tidak ada ruangan untuk lantai yang dipilih.</td></tr>';
+                headEl.style.gridTemplateColumns = '92px 1fr';
+                headEl.innerHTML = '<div class="matrix-head-cell is-time">Waktu</div><div class="matrix-head-cell">Ruangan</div>';
+                bodyEl.style.gridTemplateColumns = '92px 1fr';
+                bodyEl.innerHTML = '<div class="matrix-empty-cell" style="grid-column: 1 / -1; grid-row: 1 / -1; display:flex; align-items:center; justify-content:center; color:#94A3B8;">Tidak ada ruangan untuk lantai yang dipilih.</div>';
                 return;
             }
 
-            const headCells = visibleRooms.map(room => {
-                const cleanName = cleanRoomName(room.nama_ruang, room.id_ruang);
-                const leaderBadge = isLeaderRoom(room)
-                    ? '<span class="ml-1 px-1 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[8px] font-extrabold uppercase align-middle">PIMPINAN</span>'
-                    : '';
-                return `
-                    <th class="room-col-head text-center border-l border-white/10 truncate">
-                        <i class="fa-regular fa-building text-[10px] text-blue-200 mr-1"></i>
-                        <span>${cleanName}</span>${leaderBadge}
-                    </th>
-                `;
-            }).join('');
+            const timeColWidth = 'clamp(72px, 8.5vw, 116px)';
+            const gridTemplateCols = `${timeColWidth} repeat(${visibleRooms.length}, minmax(0, 1fr))`;
 
-            thead.innerHTML = `
-                <tr>
-                    <th class="time-col-head text-left">
-                        <i class="fa-regular fa-clock text-esdmYellow mr-1"></i> Waktu
-                    </th>
-                    ${headCells}
-                </tr>
+            headEl.style.gridTemplateColumns = gridTemplateCols;
+            bodyEl.style.gridTemplateColumns = gridTemplateCols;
+
+            headEl.innerHTML = `
+                <div class="matrix-head-cell is-time">
+                    <i class="fa-regular fa-clock text-esdmYellow"></i>
+                    <span>Waktu</span>
+                </div>
+                ${visibleRooms.map(room => {
+                    const cleanName = cleanRoomName(room.nama_ruang, room.id_ruang);
+                    const leaderBadge = isLeaderRoom(room)
+                        ? '<span class="px-1 py-0.5 rounded bg-esdmYellow text-esdmNavy text-[8px] font-extrabold uppercase">PIMPINAN</span>'
+                        : '';
+                    return `
+                        <div class="matrix-head-cell">
+                            <i class="fa-regular fa-building text-[10px] text-blue-200 shrink-0"></i>
+                            <span class="truncate">${cleanName}</span>
+                            ${leaderBadge}
+                        </div>
+                    `;
+                }).join('')}
             `;
 
             const now = new Date();
@@ -526,16 +566,26 @@
             });
 
             const coveredCells = new Set();
+            const htmlParts = [];
 
-            tbody.innerHTML = TIME_SLOTS.map(([slotStart, slotEnd], rowIdx) => {
+            TIME_SLOTS.forEach(([slotStart, slotEnd], rowIdx) => {
                 const slotStartM = toMinutes(slotStart);
                 const slotEndM = toMinutes(slotEnd);
                 const isCurrentRow = nowMins >= slotStartM && nowMins < slotEndM;
+                const gridRowNum = rowIdx + 1;
 
-                const rowCells = visibleRooms.map((room, colIdx) => {
+                htmlParts.push(`
+                    <div class="matrix-time-cell ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: 1; grid-row: ${gridRowNum};">
+                        ${slotStart} - ${slotEnd}
+                    </div>
+                `);
+
+                visibleRooms.forEach((room, colIdx) => {
+                    const gridColNum = colIdx + 2;
                     const cellKey = `${rowIdx}-${colIdx}`;
+
                     if (coveredCells.has(cellKey)) {
-                        return '';
+                        return;
                     }
 
                     const matched = validBookings.find(item => {
@@ -547,7 +597,10 @@
                     });
 
                     if (!matched) {
-                        return `<td class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}"></td>`;
+                        htmlParts.push(`
+                            <div class="matrix-empty-cell ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: ${gridColNum}; grid-row: ${gridRowNum};"></div>
+                        `);
+                        return;
                     }
 
                     const bStart = toMinutes(matched.jam_mulai);
@@ -571,9 +624,9 @@
                     const timeLabel = `${matched.jam_mulai || ''} - ${matched.jam_selesai || ''}`;
                     const badge = getMeetingBadge(matched);
 
-                    return `
-                        <td rowspan="${spanCount}" class="slot-cell ${isCurrentRow ? 'is-current-slot' : ''}">
-                            <div class="meeting-card ${badge.cardCls} flex flex-col justify-between">
+                    htmlParts.push(`
+                        <div class="matrix-event-slot ${isCurrentRow ? 'is-current-slot' : ''}" style="grid-column: ${gridColNum}; grid-row: ${gridRowNum} / span ${spanCount};">
+                            <div class="meeting-card ${badge.cardCls}">
                                 <div class="flex items-start justify-between gap-1">
                                     <p class="meeting-card-title">${agendaTitle}</p>
                                     <span class="status-pill ${badge.cls}">${badge.label}</span>
@@ -583,19 +636,12 @@
                                     <span class="meeting-card-time">${timeLabel}</span>
                                 </div>
                             </div>
-                        </td>
-                    `;
-                }).join('');
+                        </div>
+                    `);
+                });
+            });
 
-                return `
-                    <tr>
-                        <td class="time-slot-cell font-semibold text-gray-500 border border-slate-200 whitespace-nowrap ${isCurrentRow ? 'bg-amber-50 text-esdmNavy font-bold' : 'bg-slate-50/70'}">
-                            ${slotStart} - ${slotEnd}
-                        </td>
-                        ${rowCells}
-                    </tr>
-                `;
-            }).join('');
+            bodyEl.innerHTML = htmlParts.join('');
         }
 
         async function loadTvScheduleData() {
